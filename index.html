@@ -63,7 +63,9 @@ button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .fb.good{background:var(--okbg);border-left:4px solid var(--ok)}
 .fb.miss{background:var(--badbg);border-left:4px solid var(--bad)}
 .score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
-.score b{font:22px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--ink);display:block}
+.score b{font:22px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--ink);display:block;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.score{gap:12px;font-size:12.5px}.score b{font-size:18px}}
+.score .clock b{color:var(--wine)}.score .clock.stopped b{color:var(--soft)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:40px;font-size:14px;padding:6px 12px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -375,8 +377,23 @@ const stepName=d=>d===1?'H':d===2?'W':d===3?'W+H':d<=0?'×':'?';
 /* scores */
 let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
-function score(k,right){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;try{localStorage.setItem('kss',JSON.stringify(S))}catch(e){}drawScore(k)}
-function drawScore(k){const s=sc(k);$(k+'-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`}
+/* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
+let view='notes';
+const TV={nr:'notes',nk:'name-key',ws:'write-sig',bs:'build-scale',tr:'triads',sv:'sevenths',fb:'figured-bass'},T={};
+const tOn=k=>TV[k]===view&&!document.hidden;
+const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
+function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
+function tStop(k){const t=T[k];if(!t||t.stopped)return 0;const ms=tMs(k);t.acc=ms;t.since=null;t.stopped=true;tPaint(k);return ms}
+function tSync(){for(const k in T){const t=T[k];if(t.stopped)continue;
+  if(tOn(k)&&t.since==null)t.since=performance.now();else if(!tOn(k)&&t.since!=null){t.acc+=performance.now()-t.since;t.since=null}}}
+const fmt=ms=>{const x=Math.floor(ms/100)/10;return x<60?x.toFixed(1)+'s':Math.floor(x/60)+':'+(x%60).toFixed(1).padStart(4,'0')};
+function tPaint(k){const el=document.getElementById(k+'-clock');if(!el)return;el.querySelector('b').textContent=fmt(tMs(k));el.classList.toggle('stopped',!!T[k]?.stopped)}
+setInterval(()=>{for(const k in TV)if(TV[k]===view&&T[k]&&!T[k].stopped)tPaint(k)},100);
+document.addEventListener('visibilitychange',tSync);
+function score(k,right){const ms=tStop(k),s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st);
+  if(ms>0){s.n=(s.n||0)+1;s.sum=(s.sum||0)+ms;s.fast=s.fast?Math.min(s.fast,ms):ms}}else s.st=0;try{localStorage.setItem('kss',JSON.stringify(S))}catch(e){}drawScore(k)}
+function drawScore(k){const s=sc(k);$(k+'-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`+
+  `<span class="clock" id="${k}-clock" title="Time on this question"><b>${fmt(tMs(k))}</b>time</span><span title="Fastest correct answer"><b>${s.fast?fmt(s.fast):'–'}</b>fastest</span><span title="Average time for correct answers"><b>${s.n?fmt(s.sum/s.n):'–'}</b>average</span>`;tPaint(k)}
 function seg(id,get,set){const el=$(id);const paint=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===get()));
   el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.m);paint()}};paint()}
 function trick(s,minor){
@@ -441,7 +458,7 @@ window.addEventListener('keydown',e=>{if(view!=='learn'||e.target.closest('input
 
 /* ---------- Name the key ---------- */
 let nk={mode:'major'};
-function nkNew(){
+function nkNew(){tStart('nk');
   const minor=nk.mode==='both'?Math.random()<.5:nk.mode==='minor';
   let s;do{s=Math.floor(Math.random()*15)-7}while(nk.s===s&&nk.minor===minor);
   const clef=Math.random()<.5?'treble':'bass';
@@ -469,7 +486,7 @@ $('nk-help').innerHTML=`<h3 style="font-size:24px;margin-bottom:8px">Reading a k
 /* ---------- Write the signature ---------- */
 let ws={mode:'major',cur:0};
 function wsDraw(){staff($('ws-staff'),{clef:ws.clef,sig:sigList(ws.cur),sigCls:'you'});$('ws-list').textContent=ws.cur?sigText(ws.cur):'Empty: add sharps or flats.'}
-function wsNew(){
+function wsNew(){tStart('ws');
   const minor=ws.mode==='both'?Math.random()<.5:ws.mode==='minor';let s;
   do{s=Math.floor(Math.random()*15)-7}while(s===ws.s&&minor===ws.minor);
   Object.assign(ws,{s,minor,clef:Math.random()<.5?'treble':'bass',cur:0,done:false});
@@ -492,7 +509,7 @@ staff($('ws-ref1'),{clef:'treble',sig:sigList(7)});staff($('ws-ref2'),{clef:'tre
 /* ---------- Build the scale ---------- */
 let bs={pick:'random'};
 $('bs-pick').innerHTML='<option value="random">Random major scale</option>'+MAJ.map((k,i)=>`<option value="${k}">${keyName(i-7,false)}</option>`).join('');
-function bsNew(){
+function bsNew(){tStart('bs');
   let key=bs.pick;if(key==='random'){do{key=rnd(MAJ)}while(key===bs.key&&bs.pick==='random')}
   const clef=Math.random()<.5?'treble':'bass',ans=spell(key,false,clef);
   Object.assign(bs,{key,clef,ans,acc:ans.map((n,k)=>k===0||k===7?n.a:0),done:false});
@@ -528,7 +545,7 @@ $('bs-check').onclick=()=>{if(bs.done)return;bs.done=true;const wrong=bs.ans.fil
   const fb=$('bs-fb');fb.className='fb show '+(wrong?'miss':'good');
   fb.innerHTML=wrong?`<b>${wrong} note${wrong>1?'s':''} off.</b> ${keyName(MAJ.indexOf(bs.key)-7,false)} is ${bs.ans.map(n=>nn(n.l,n.a)).join(' ')}. Its signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`:
    `<b>Correct.</b> Two W W H tetrachords joined by a whole step, using the accidentals of its key signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`};
-$('bs-show').onclick=()=>{bs.acc=bs.ans.map(n=>n.a);bs.done=true;bsDraw();const fb=$('bs-fb');fb.className='fb show miss';fb.innerHTML=`<b>Answer shown</b> (not scored). Try another scale.`};
+$('bs-show').onclick=()=>{tStop('bs');bs.acc=bs.ans.map(n=>n.a);bs.done=true;bsDraw();const fb=$('bs-fb');fb.className='fb show miss';fb.innerHTML=`<b>Answer shown</b> (not scored). Try another scale.`};
 $('bs-next').onclick=bsNew;
 $('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
 
@@ -585,7 +602,7 @@ function chordView(p,size,title){
    <div class="tip"><h3>Spell in thirds</h3>${ex?'Use every other letter: root, third, fifth (D F A). Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3.':'Use every other letter: root, third, fifth, seventh (G B D F). MM7 (major seventh) = major triad + M7; Mm7 (dominant seventh) = major triad + m7; mm7 (minor seventh) = minor triad + m7; ø7 (half-diminished) = diminished triad + m7; °7 (fully diminished) = diminished triad + d7.'}</div>
   </div></div>`;
   const st={mode:'major',inv:'all',notes:[]};
-  function next(){
+  function next(){tStart(p);
     const minor=st.mode==='both'?Math.random()<.5:st.mode==='minor';let key,deg,inv;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==="root"?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
@@ -692,7 +709,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
    <div class="tip"><h3>Raised means "from the key signature"</h3>Raising a note can call for a sharp or a natural. In C minor the raised 7th is B♮, so V can show ♮, a slashed 6 or a +. In minor keys, the raised 7th of harmonic minor is where these symbols appear most: ♯ or ♮ under V, a slashed 6 under vii°6 5 and V4 3, 4+ under V4 2, 2+ under vii°4 2.</div>
    <div class="tip"><h3>From figures to Roman numeral</h3>Spell the notes above the bass, stack them in thirds to find the root, then name the chord on that scale degree. The figure tells you the inversion.</div>
   </div></div>`;
-  function next(){
+  function next(){tStart(p);
     const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv);
@@ -758,7 +775,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     if(d===-1)return 'in the space just below the staff';if(d===9)return 'in the space just above the staff';
     const n=d<0?Math.floor(-d/2):Math.floor((d-8)/2),dir=d<0?'below':'above';
     return d%2===0?`on the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`:`${dir} the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`;}
-  function next(){
+  function next(){tStart('nr');
     const clef=st.clef==='both'?(Math.random()<.5?'treble':'bass'):st.clef,[lo,hi]=R[clef][st.range];let i;
     do{i=lo+Math.floor(Math.random()*(hi-lo+1))}while(i===st.i&&clef===st.c);
     Object.assign(st,{i,c:clef,done:false});
@@ -785,9 +802,9 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
 }
 
 /* ---------- routing ---------- */
-const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];let view='notes';
+const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
-  VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
+  VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
   $('v-'+view).querySelectorAll('svg.staff').forEach(g=>g._o&&staff(g,g._o));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 window.addEventListener('hashchange',route);
