@@ -326,8 +326,8 @@ function trick(s,minor){
   if(s===0)t='No sharps or flats is C major.';
   else if(s===1)t='One sharp (F♯). Go up a half step from the last sharp: G major.';
   else if(s>1){const l=sigList(s).pop();t=`The last sharp is ${nn(l.l,1)}. Go up a half step: ${keyName(s,false)}.`}
-  else if(s===-1)t='One flat (B♭) is F major. Memorize this one.';
-  else{const l=sigList(s).at(-2);t=`The second-to-last flat is ${nn(l.l,-1)}, which names the key: ${keyName(s,false)}.`}
+  else{const l=sigList(s).at(-1),sc=spell(MAJ[s+7],false,'treble');
+    t=`The last flat, ${nn(l.l,-1)}, is Fa, the 4th note of the key. Count down four notes, ${[3,2,1,0].map(k=>nn(sc[k].l,sc[k].a)).join('–')}, to reach Do: ${keyName(s,false)}.`}
   if(minor)t+=` The relative minor is three half steps (a minor third) down from the major tonic, its 6th degree: ${keyName(s,true)}.`;
   return t;
 }
@@ -404,7 +404,7 @@ $('nk-next').onclick=nkNew;
 seg('nk-mode',()=>nk.mode,m=>{nk.mode=m;nkNew()});
 $('nk-help').innerHTML=`<h3 style="font-size:24px;margin-bottom:8px">Reading a key signature</h3>
   <div class="tip"><h3>Sharp keys</h3>Find the last sharp (farthest right). The major key is a half step above it. Four sharps end on D♯, so the key is E major.</div>
-  <div class="tip"><h3>Flat keys</h3>The second-to-last flat names the major key. Three flats are B♭ E♭ A♭, so the key is E♭ major. One flat is F major.</div>
+  <div class="tip"><h3>Flat keys</h3>The last flat is Fa, the 4th note of the major key. Count down four notes from it to reach Do. Three flats are B♭ E♭ A♭; A♭ is Fa, so count A♭–G–F–E♭: the key is E♭ major. One flat works the same way: B♭–A–G–F is F major.</div>
   <div class="tip"><h3>Minor keys share signatures</h3>Every signature belongs to a major key and its relative minor, a minor third lower. The signature never shows the raised 7th of harmonic minor; that is written as an accidental in the music. On the AP exam, look at the music: a raised leading tone (G♯ in A minor) or a melody that settles on the 6th degree points to minor.</div>
   <div class="tip"><h3>Watch the clef</h3>In bass clef every accidental sits one step lower than in treble, but the order and the pattern never change.</div>`;
 
