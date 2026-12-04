@@ -79,7 +79,14 @@ button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .notes span{font:18px Lato,"Helvetica Neue",Arial,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:14px 0}
 .tip h3{font-size:19px;margin-bottom:4px}
-.degs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+.degs,.tetra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));gap:6px}
+.degs{margin:4px 0 12px}
+.tetra{margin-top:12px;align-items:end}
+.tetra div{grid-column:1/5;border:2px solid var(--goldd);border-bottom:0;border-radius:8px 8px 0 0;padding:3px 4px 5px;text-align:center;font:700 13px/1.25 Lato,"Helvetica Neue",Arial,sans-serif}
+.tetra div+span+div{grid-column:6/10}
+.tetra span{grid-column:5;text-align:center;font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--soft);padding-bottom:5px}
+.tet{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tet+.tet{margin-left:4px;padding-left:10px;border-left:2px solid var(--goldd)}
 .degs button{padding:4px 0;font:18px Lato,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}
 .degs button small{font:700 11px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--soft)}
 .degs button:disabled{cursor:default;opacity:1;background:var(--panel)}
@@ -203,6 +210,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
       <p class="muted" style="margin:0">Add accidentals to spell the major scale</p>
       <div class="big" id="bs-prompt"></div><p class="muted" id="bs-clef" style="margin:2px 0 0"></p>
       <svg class="staff" id="bs-staff" viewBox="0 0 520 185" aria-label="Scale on a staff"></svg>
+      <div class="tetra" aria-hidden="true"><div>Tetrachord 1 · W W H</div><span>W</span><div>Tetrachord 2 · W W H</div></div>
       <div class="degs" id="bs-degs"></div>
       <p class="muted" style="margin:0;font-size:14px">Tap a note to cycle ♮ → ♯ → ♭. Degrees 1 and 8 are given.</p>
       <div class="row" style="margin-top:14px"><button class="pri" id="bs-check">Check</button><button id="bs-show">Show answer</button><button id="bs-next">Next scale</button></div>
@@ -210,10 +218,10 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
     </div>
     <div class="card">
       <h3 style="font-size:24px;margin-bottom:6px">Your scale on the keyboard</h3>
-      <p class="pattern">Target: W W H W W W H</p>
+      <p class="pattern">Target: W W H + W + W W H</p>
       <div class="kb" id="bs-kb" aria-label="Piano keyboard showing your notes"></div>
       <div class="tip"><h3>One letter per degree</h3>A major scale uses every letter A–G exactly once, in order, then repeats the tonic. Never skip or repeat a letter: write E♯, not F, in F♯ major.</div>
-      <div class="tip"><h3>Half steps fall between 3–4 and 7–8</h3>Every other step is a whole step. The blue labels under the staff show the steps your notes make right now.</div>
+      <div class="tip"><h3>Two tetrachords joined by a whole step</h3>A tetrachord is four notes in a row. The major scale is two matching tetrachords, each built W W H, joined by a whole step: 1 2 3 4 + W + 5 6 7 8. In C major that is C D E F, then G A B C. So the half steps always fall between 3–4 and 7–8. The blue labels under the staff show the steps your notes make right now.</div>
       <div class="tip"><h3>Never mix sharps and flats</h3>A major scale uses only sharps or only flats, the same ones as its key signature.</div>
     </div>
   </div>
@@ -369,7 +377,7 @@ function drawDetail(){
     <p style="margin:6px 0 10px">Relative ${minor?'major':'minor'}: <b>${rel}</b>${Math.abs(s)>=5?` · Enharmonic: <b>${keyName(s>0?s-12:s+12,minor)}</b>`:''}</p>
     <div class="pair"><svg class="staff" id="d-t" viewBox="0 0 260 170"></svg><svg class="staff" id="d-b" viewBox="0 0 260 170"></svg></div>
     <h3 style="font-size:20px;margin-top:8px">${minor?'Harmonic minor':'Major'} scale</h3>
-    <div class="notes">${sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>
+    <div class="notes">${minor?sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join(''):[sc8.slice(0,4),sc8.slice(4)].map(g=>`<div class="tet">${g.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>`).join('')}</div>${minor?'':'<p class="muted" style="margin:-4px 0 8px;font-size:14px">Two W W H tetrachords joined by a whole step.</p>'}
     <svg class="staff" id="d-s" viewBox="0 0 520 185"></svg>
     <div class="tip"><h3>How to recognize it</h3>${trick(s,minor)}</div>`;
   const sig=sigList(s);
@@ -445,7 +453,7 @@ function bsDraw(){
   const ps=notes.map(n=>pitch(n.i,n.a));
   const steps=ps.slice(1).map((p,k)=>{const d=p-ps[k],want=MAJI[k+1]-MAJI[k];return{t:stepName(d),cls:bs.done?(d===want?'okc':'badc'):'you'}});
   staff($('bs-staff'),{clef:bs.clef,notes,steps,bot:126});
-  $('bs-degs').innerHTML=notes.map((n,k)=>`<button data-k="${k}" ${k===0||k===7||bs.done?'disabled':''} class="${bs.done&&k%7?(bs.acc[k]===bs.ans[k].a?'ok':'bad'):''}" aria-label="Degree ${k+1}: ${nn(n.i%7,n.a)}">${nn(n.i%7,n.a)}<small>${k+1}</small></button>`).join('');
+  $('bs-degs').innerHTML=notes.map((n,k)=>`<button data-k="${k}" ${k===0||k===7||bs.done?'disabled':''} class="${bs.done&&k%7?(bs.acc[k]===bs.ans[k].a?'ok':'bad'):''}" aria-label="Degree ${k+1}: ${nn(n.i%7,n.a)}">${nn(n.i%7,n.a)}<small>${k+1}</small></button>${k===3?'<span aria-hidden="true"></span>':''}`).join('');
   const lo=Math.floor(Math.min(...ps)/12)*12,whites=[];for(let p=lo;p<=lo+24;p++)if([0,2,4,5,7,9,11].includes(p%12))whites.push(p);
   const ww=100/whites.length;let kb='';
   whites.forEach((p,j)=>{const d=ps.indexOf(p);kb+=`<div class="w${d>=0?' on':''}" style="left:${j*ww}%;width:${ww}%">${d>=0?d+1:''}</div>`;
@@ -457,7 +465,7 @@ $('bs-degs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)re
 $('bs-check').onclick=()=>{if(bs.done)return;bs.done=true;const wrong=bs.ans.filter((n,k)=>bs.acc[k]!==n.a).length;score('bs',!wrong);bsDraw();
   const fb=$('bs-fb');fb.className='fb show '+(wrong?'miss':'good');
   fb.innerHTML=wrong?`<b>${wrong} note${wrong>1?'s':''} off.</b> ${keyName(MAJ.indexOf(bs.key)-7,false)} is ${bs.ans.map(n=>nn(n.l,n.a)).join(' ')}. Its signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`:
-   `<b>Correct.</b> W W H W W W H, using the accidentals of its key signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`};
+   `<b>Correct.</b> Two W W H tetrachords joined by a whole step, using the accidentals of its key signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`};
 $('bs-show').onclick=()=>{bs.acc=bs.ans.map(n=>n.a);bs.done=true;bsDraw();const fb=$('bs-fb');fb.className='fb show miss';fb.innerHTML=`<b>Answer shown</b> (not scored). Try another scale.`};
 $('bs-next').onclick=bsNew;
 $('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
