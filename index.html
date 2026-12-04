@@ -39,6 +39,7 @@ main{padding-block:28px 56px}
 .staff .g{font-family:"Noto Music","Bravura","Apple Symbols",serif}
 .staff .you{fill:var(--sel)}
 .staff .okc{fill:var(--ok)}.staff .badc{fill:var(--bad)}
+.staff .figt{font:700 18px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
 .staff .step{font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
 .staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
 .big{font-weight:700;font-family:Lato,"Helvetica Neue",Arial,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1.05}
@@ -52,6 +53,7 @@ button.pri:hover{background:var(--wine2)}
 button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.choices button.sel{border:2px solid var(--sel);color:var(--sel)}
 .choices button{font:20px Lato,"Helvetica Neue",Arial,sans-serif;min-height:56px}
 .fb{border-radius:12px;padding:14px 16px;margin-top:14px;display:none}
 .fb.show{display:block}
@@ -125,7 +127,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
 <header class="band">
   <div class="wrap">
     <h1>Key Signature Studio</h1>
-    <p>Learn every major and minor key signature, then drill naming keys, writing signatures, spelling major scales and building diatonic triads and seventh chords.</p>
+    <p>Learn every major and minor key signature, then drill naming keys, writing signatures, spelling major scales, building diatonic triads and seventh chords, and reading figured bass.</p>
   </div>
 </header>
 <div class="navbar band"><div class="wrap">
@@ -136,6 +138,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
       <a href="#build-scale">Build the Scale</a>
       <a href="#triads">Triads</a>
       <a href="#sevenths">Seventh Chords</a>
+      <a href="#figured-bass">Figured Bass</a>
     </nav>
 </div></div>
 
@@ -229,6 +232,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
 
 <section id="v-triads" class="view"></section>
 <section id="v-sevenths" class="view"></section>
+<section id="v-figured-bass" class="view"></section>
 
 </div></main>
 <footer class="band"><div class="wrap">Scores are saved in this browser only. Covers the 15 major and 15 minor key signatures tested in AP Music Theory. Minor keys use harmonic minor: the 7th degree is always raised.</div></footer>
@@ -316,6 +320,7 @@ function staff(svg,o){
     for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
     const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
+    if(o.figs){const fy=Math.max(bot+36,y(ch[0].i)+32);o.figs.forEach((r,k)=>{h+=`<text class="figt" x="${cx+4}" y="${fy+k*19}" text-anchor="middle">${r}</text>`})}
   }
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
@@ -543,7 +548,7 @@ function chordView(p,size,title){
   $(p+'-undo').onclick=()=>{if(st.done)return;st.notes.pop();draw()};
   function explain(){
     const names=t=>t.map(x=>nn(x.l,x.a)).join(' '),ex=`${rnText(st.rn)} in ${keyName(st.s,st.minor)}`;
-    let t=`${ex}: ${names(st.tones)}, a ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
+    let t=`${ex}: ${names(st.tones)}, ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
     const lt=st.minor&&st.tones.find(x=>x.l===(parse(st.key).l+6)%7);if(lt)t+=` Harmonic minor raises the 7th degree to ${nn(lt.l,lt.a)}.`;
     return t;
   }
@@ -561,8 +566,111 @@ function chordView(p,size,title){
 }
 const trDraw=chordView('tr',3,'Triads'),svDraw=chordView('sv',4,'Seventh chords');
 
+/* ---------- Figured bass ---------- */
+const ORD={2:'2nd',3:'3rd',4:'4th',5:'5th',6:'6th',7:'7th'};
+const accS=a=>a===0?'♮':SYM[a];
+/* figure rows (top to bottom) for a chord in a key: abbreviated figure, plus any interval the key signature doesn't supply */
+function figRows(ans,size,inv,s){
+  const b=ans[0],full=size===3?[[5,3],[6,3],[6,4]][inv]:[[7,5,3],[6,5,3],[6,4,3],[6,4,2]][inv],abbr=size===3?[[],[6],[6,4]][inv]:[[7],[6,5],[4,3],[4,2]][inv];
+  const alt={};ans.slice(1).forEach(t=>{const n=(t.l-b.l+7)%7+1;if(t.a!==kSig(s,t.l))alt[n]=t.a});
+  const rows=abbr.map(n=>({n,a:alt[n]}));
+  full.forEach(n=>{if(alt[n]!==undefined&&!abbr.includes(n))rows.push({n:n===3?null:n,a:alt[n]})});
+  rows.sort((x,y)=>(y.n??3)-(x.n??3));
+  return rows.map(r=>(r.a!==undefined?accS(r.a):'')+(r.n??''));
+}
+const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
+{
+  const p='fb',st={mode:'notes',keys:'major',chords:'both',notes:[]};
+  $('v-figured-bass').innerHTML=`<div class="grid"><div class="card">
+   <div class="toolbar"><div class="row">
+     <div class="seg" id="fb-mode" role="group" aria-label="Question type"><button data-m="notes">Notes above the bass</button><button data-m="rn">Roman numeral</button></div>
+     <div class="seg" id="fb-keys" role="group" aria-label="Keys to practice"><button data-m="major">Major</button><button data-m="minor">Minor</button><button data-m="both">Both</button></div>
+     <div class="seg" id="fb-chords" role="group" aria-label="Chords"><button data-m="3">Triads</button><button data-m="4">Sevenths</button><button data-m="both">Both</button></div>
+   </div><div class="score" id="fb-score"></div></div>
+   <p class="muted" style="margin:0" id="fb-key"></p>
+   <div class="big" id="fb-prompt" style="font-size:clamp(26px,3.6vw,34px)"></div>
+   <svg class="staff" id="fb-staff" viewBox="0 0 400 220" aria-label="Bass note with figures"></svg>
+   <p class="muted" id="fb-blank" style="margin:0;font-size:14px"></p>
+   <div id="fb-notesui">
+     <div class="chips" id="fb-chips" aria-live="polite"></div>
+     <div class="letters" id="fb-letters">${[...LET].map((L,i)=>`<button data-l="${i}" aria-label="Add ${L}">${L}</button>`).join('')}</div>
+     <p class="muted" style="margin:0;font-size:14px">Tap letters to add the notes above the bass, in any order. Tap a note to cycle ♮ → ♯ → ♭ → 𝄪 → 𝄫. Notes follow the key signature.</p>
+   </div>
+   <div class="choices" id="fb-choices"></div>
+   <div class="row" style="margin-top:14px"><button class="pri" id="fb-check">Check</button><button id="fb-undo">Remove last note</button><button id="fb-show">Show answer</button><button id="fb-next">Next</button></div>
+   <div class="fb" id="fb-fb" aria-live="polite"></div>
+  </div><div class="card">
+   <h3 style="font-size:24px;margin-bottom:6px">Reading figured bass</h3>
+   <p style="margin:0">Figures are intervals above the bass note, counted in the key signature. They are not chord members: a 6 means "a 6th above the bass", not "the 6th of the chord".</p>
+   <div class="scroll"><table class="ref"><thead><tr><th>Figure</th><th>Short for</th><th>Bass is the</th><th>Above C</th></tr></thead><tbody>
+    <tr><td>none</td><td>5 3</td><td>root</td><td>E G</td></tr>
+    <tr><td>6</td><td>6 3</td><td>3rd</td><td>E A</td></tr>
+    <tr><td>6 4</td><td>6 4</td><td>5th</td><td>F A</td></tr>
+    <tr><td>7</td><td>7 5 3</td><td>root</td><td>E G B</td></tr>
+    <tr><td>6 5</td><td>6 5 3</td><td>3rd</td><td>E G A</td></tr>
+    <tr><td>4 3</td><td>6 4 3</td><td>5th</td><td>E F A</td></tr>
+    <tr><td>4 2</td><td>6 4 2</td><td>7th</td><td>D F A</td></tr>
+   </tbody></table></div>
+   <div class="tip"><h3>Accidentals in figures</h3>An accidental next to a number changes that interval: ♯6 means a raised 6th above the bass. An accidental alone means the 3rd above the bass. In minor keys, the raised 7th of harmonic minor shows up this way, for example ♯ under V, or ♯6 5 under vii°6 5.</div>
+   <div class="tip"><h3>From figures to Roman numeral</h3>Spell the notes above the bass, stack them in thirds to find the root, then name the chord on that scale degree. The figure tells you the inversion.</div>
+  </div></div>`;
+  function next(){
+    const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
+    const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
+    do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv);
+    const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones),ans=[...tones.slice(inv),...tones.slice(0,inv)];
+    Object.assign(st,{key,minor,s,deg,inv,size,tones,q,ans,rn:rnParts(deg,q,inv,size),figs:figRows(ans,size,inv,s),notes:[],done:false,picked:null});
+    $(p+'-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, bass clef`;
+    $(p+'-prompt').textContent=st.mode==='notes'?'Write the notes above the bass':'Which Roman numeral is this?';
+    $(p+'-blank').textContent=st.figs.length?'':'No figure under the bass means 5 3 (root position triad).';
+    $(p+'-notesui').style.display=st.mode==='notes'?'':'none';$(p+'-undo').style.display=st.mode==='notes'?'':'none';
+    if(st.mode==='rn'){const m=new Map(),add=(d,j)=>{const t=chordAt(key,minor,d,size),r=rnParts(d,quality(t),j,size);m.set(rnText(r),r)};
+      add(deg,inv);const bd=(deg+[0,2,4,6][inv])%7,c=[[bd,0]];
+      for(let j=0;j<size;j++)if(j!==inv){c.push([(bd-[0,2,4,6][j]+7)%7,j]);c.push([deg,j])}
+      shuffle(c).forEach(([d,j])=>{if(m.size<4)add(d,j)});
+      st.opts=shuffle([...m.values()]);
+      $(p+'-choices').innerHTML=st.opts.map((o,k)=>`<button data-k="${k}" aria-label="${rnText(o)}">${rnHTML(o)}</button>`).join('');
+    }else $(p+'-choices').innerHTML='';
+    $(p+'-fb').className='fb';draw();
+  }
+  const same=(a,b)=>a.l===b.l&&a.a===b.a,up=()=>st.ans.slice(1),okNote=n=>up().some(t=>same(t,n));
+  function draw(){
+    const b=st.ans[0],list=[b,...[...st.notes].sort((x,y)=>ivAbove(b,x)-ivAbove(b,y))],idx=stackIdx(list,'bass');
+    const chord=list.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls:k===0?'':st.done?(okNote(n)?'okc':'badc'):'you'}));
+    staff($(p+'-staff'),{clef:'bass',sig:sigList(st.s),chord,figs:st.figs});
+    $(p+'-chips').innerHTML=`<button disabled aria-label="Bass: ${nn(b.l,b.a)}">${nn(b.l,b.a)}<small>bass</small></button>`+st.notes.map((n,k)=>`<button data-k="${k}" ${st.done?'disabled':''} class="${st.done?(okNote(n)?'ok':'bad'):''}" aria-label="${nn(n.l,n.a)}, a ${ORD[ivAbove(b,n)]||'unison'} above the bass">${nn(n.l,n.a)}<small>${ORD[ivAbove(b,n)]||'unison'}</small></button>`).join('');
+    $(p+'-letters').querySelectorAll('button').forEach(x=>x.disabled=st.done||st.notes.length>=st.size-1);
+  }
+  $(p+'-letters').onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled)return;const l=+x.dataset.l;st.notes.push({l,a:kSig(st.s,l)});$(p+'-fb').className='fb';draw()};
+  $(p+'-chips').onclick=e=>{const x=e.target.closest('button');if(!x||x.disabled||st.done)return;const n=st.notes[+x.dataset.k],cyc=[0,1,-1,2,-2];n.a=cyc[(cyc.indexOf(n.a)+1)%5];draw();$(p+'-chips').querySelector(`[data-k="${x.dataset.k}"]`)?.focus()};
+  $(p+'-undo').onclick=()=>{if(!st.done){st.notes.pop();draw()}};
+  $(p+'-choices').onclick=e=>{const x=e.target.closest('button');if(!x||st.done)return;$(p+'-choices').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));st.picked=+x.dataset.k;x.classList.add('sel');$(p+'-fb').className='fb'};
+  function explain(){
+    const b=st.ans[0],nm=t=>nn(t.l,t.a),fig=st.figs.length?st.figs.join(' '):'no figure (5 3)';
+    return `Above ${nm(b)}, ${fig} means ${up().map(t=>`a ${ORD[ivAbove(b,t)]}, ${nm(t)}`).join('; ')}: ${st.ans.map(nm).join(' ')}. Stacked in thirds the root is ${nm(st.tones[0])} (${st.tones.map(nm).join(' ')}), ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${st.size===3?'triad':'chord'} on scale degree ${st.deg+1}, with the ${MEM[st.inv]} in the bass: ${rnText(st.rn)} in ${keyName(st.s,st.minor)}.`;
+  }
+  const say=(cls,html)=>{const f=$(p+'-fb');f.className='fb show '+cls;f.innerHTML=html};
+  $(p+'-check').onclick=()=>{if(st.done)return;let ok;
+    if(st.mode==='notes'){const need=st.size-1;
+      if(st.notes.length<need)return say('miss',`<b>Add ${need-st.notes.length} more note${need-st.notes.length>1?'s':''}.</b> This chord has ${need} notes above the bass. Write each one once.`);
+      ok=st.notes.every(okNote)&&new Set(st.notes.map(n=>n.l+'|'+n.a)).size===need;st.done=true;draw();
+      $(p+'-choices').innerHTML='';
+    }else{if(st.picked==null)return say('miss','<b>Pick a Roman numeral first.</b>');
+      ok=rnText(st.opts[st.picked])===rnText(st.rn);st.done=true;
+      $(p+'-choices').querySelectorAll('button').forEach((y,k)=>{y.classList.remove('sel');if(rnText(st.opts[k])===rnText(st.rn))y.classList.add('ok');else if(k===st.picked)y.classList.add('bad')});}
+    score(p,ok);say(ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)};
+  $(p+'-show').onclick=()=>{if(st.mode==='notes'){st.notes=up().map(t=>({...t}))}st.done=true;draw();
+    if(st.mode==='rn')$(p+'-choices').querySelectorAll('button').forEach((y,k)=>{y.classList.remove('sel');if(rnText(st.opts[k])===rnText(st.rn))y.classList.add('ok')});
+    say('miss',`<b>Answer shown</b> (not scored). ${explain()}`)};
+  $(p+'-next').onclick=next;
+  seg(p+'-mode',()=>st.mode,m=>{st.mode=m;next()});
+  seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
+  seg(p+'-chords',()=>st.chords,m=>{st.chords=m;next()});
+  drawScore(p);next();
+}
+
 /* ---------- routing ---------- */
-const VIEWS=['learn','name-key','write-sig','build-scale','triads','sevenths'];let view='learn';
+const VIEWS=['learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];let view='learn';
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'learn';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
   $('v-'+view).querySelectorAll('svg.staff').forEach(g=>g._o&&staff(g,g._o));
