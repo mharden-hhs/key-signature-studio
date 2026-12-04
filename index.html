@@ -483,7 +483,9 @@ $('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
 const ROM=['I','II','III','IV','V','VI','VII'],FIG3=['','6','64'],FIG4=['7','65','43','42'];
 const INV3=['root position','first inversion','second inversion'],INV4=['root position','first inversion','second inversion','third inversion'];
 const MEM=['root','third','fifth','seventh'];
-const QUAL={'4,7':['major','M'],'3,7':['minor','m'],'3,6':['diminished','d'],'4,8':['augmented','A'],'4,7,11':['major seventh','M7'],'4,7,10':['dominant seventh','D7'],'3,7,10':['minor seventh','m7'],'3,6,10':['half-diminished seventh','h7'],'3,6,9':['fully diminished seventh','d7'],'3,7,11':['minor-major seventh','mM7'],'4,8,11':['augmented major seventh','AM7']};
+const QUAL={'4,7':['major','M'],'3,7':['minor','m'],'3,6':['diminished','d'],'4,8':['augmented','A'],'4,7,11':['MM7 (major seventh)','M7'],'4,7,10':['Mm7 (dominant seventh)','D7'],'3,7,10':['mm7 (minor seventh)','m7'],'3,6,10':['ø7 (half-diminished seventh)','h7'],'3,6,9':['°7 (fully diminished seventh)','d7'],'3,7,11':['mM7 (minor-major seventh)','mM7'],'4,8,11':['+M7 (augmented major seventh)','AM7']};
+/* 'an' before vowels and before letter names read aloud: MM7 = "em-em seven", ø7, °7, +M7 */
+const art=w=>/^([aeiou]|[Mm][Mm]|[ø°+])/i.test(w)?'an':'a';
 const kSig=(s,l)=>s>0&&SH.slice(0,s).includes(l)?1:s<0&&FL.slice(0,s<0?-s:0).includes(l)?-1:0;
 function chordAt(tonic,minor,deg,size){
   const sc=spell(tonic,minor,'treble');
@@ -503,6 +505,7 @@ function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
   const i=prev==null?(clef==='treble'?4:(n.l<=1?3:2))*7+n.l:prev+(((n.l-prev%7)+7)%7||7);prev=i;return i})}
 function chordView(p,size,title){
   const ex=size===3;
+  const qrow=minor=>[0,1,2,3,4,5,6].map(d=>`<td style="font-size:14px">${quality(chordAt(minor?'a':'C',minor,d,size))[0].split(' ')[0]}</td>`).join('');
   const tbl=(minor)=>[0,1,2,3,4,5,6].map(d=>{const t=chordAt(minor?'a':'C',minor,d,size);return`<td>${rnHTML(rnParts(d,quality(t),0,size))}</td>`}).join('');
   const invRows=(ex?INV3:INV4).map((n,k)=>`<tr><td>${n[0].toUpperCase()+n.slice(1)}</td><td>${MEM[k]}</td><td>${(ex?FIG3:FIG4)[k]?rnHTML({r:'',f:(ex?FIG3:FIG4)[k]}):'none'}</td><td>${ex?['C E G','E G C','G C E'][k]:['G B D F','B D F G','D F G B','F G B D'][k]}</td></tr>`).join('');
   $('v-'+(ex?'triads':'sevenths')).innerHTML=`<div class="grid"><div class="card">
@@ -522,11 +525,11 @@ function chordView(p,size,title){
    <h3 style="font-size:24px;margin-bottom:6px">${title} in every key</h3>
    <p style="margin:0">The quality on each scale degree is the same in every major key, and the same in every minor key.</p>
    <div class="scroll"><table class="ref"><thead><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join('')}</tr></thead>
-   <tbody><tr><td>Major</td>${tbl(false)}</tr><tr><td>Minor</td>${tbl(true)}</tr></tbody></table></div>
-   <div class="tip"><h3>Minor keys use harmonic minor</h3>The 7th degree is always raised (G♯ in A minor), so every chord that contains it needs an accidental. That makes ${ex?'III augmented (III+), V major and vii° diminished':'i a minor-major seventh (iM7), III an augmented major seventh (III+M7), V7 dominant and vii°7 fully diminished'}.</div>
+   <tbody><tr><td>Major</td>${tbl(false)}</tr>${ex?'':`<tr><td class="muted">quality</td>${qrow(false)}</tr>`}<tr><td>Minor</td>${tbl(true)}</tr>${ex?'':`<tr><td class="muted">quality</td>${qrow(true)}</tr>`}</tbody></table></div>
+   <div class="tip"><h3>Minor keys use harmonic minor</h3>The 7th degree is always raised (G♯ in A minor), so every chord that contains it needs an accidental. That makes ${ex?'III augmented (III+), V major and vii° diminished':'i an mM7 (iM7), III an augmented +M7 (III+M7), V7 an Mm7 and vii°7 a fully diminished °7'}.</div>
    <h3 style="font-size:20px;margin-top:16px">Inversions</h3>
    <div class="scroll"><table class="ref"><thead><tr><th>Position</th><th>In the bass</th><th>Figure</th><th>Example</th></tr></thead><tbody>${invRows}</tbody></table></div>
-   <div class="tip"><h3>Spell in thirds</h3>${ex?'Use every other letter: root, third, fifth (D F A). Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3.':'Use every other letter: root, third, fifth, seventh (G B D F). Major 7th = major triad + M7; dominant 7th = major triad + m7; minor 7th = minor triad + m7; half-diminished = diminished triad + m7; fully diminished = diminished triad + d7.'}</div>
+   <div class="tip"><h3>Spell in thirds</h3>${ex?'Use every other letter: root, third, fifth (D F A). Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3.':'Use every other letter: root, third, fifth, seventh (G B D F). MM7 (major seventh) = major triad + M7; Mm7 (dominant seventh) = major triad + m7; mm7 (minor seventh) = minor triad + m7; ø7 (half-diminished) = diminished triad + m7; °7 (fully diminished) = diminished triad + d7.'}</div>
   </div></div>`;
   const st={mode:'major',inv:'all',notes:[]};
   function next(){
@@ -552,7 +555,7 @@ function chordView(p,size,title){
   $(p+'-undo').onclick=()=>{if(st.done)return;st.notes.pop();draw()};
   function explain(){
     const names=t=>t.map(x=>nn(x.l,x.a)).join(' '),ex=`${rnText(st.rn)} in ${keyName(st.s,st.minor)}`;
-    let t=`${ex}: ${names(st.tones)}, ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
+    let t=`${ex}: ${names(st.tones)}, ${art(st.q[0])} ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
     const lt=st.minor&&st.tones.find(x=>x.l===(parse(st.key).l+6)%7);if(lt)t+=` Harmonic minor raises the 7th degree to ${nn(lt.l,lt.a)}.`;
     return t;
   }
@@ -671,7 +674,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   $(p+'-choices').onclick=e=>{const x=e.target.closest('button');if(!x||st.done)return;$(p+'-choices').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));st.picked=+x.dataset.k;x.classList.add('sel');$(p+'-fb').className='fb'};
   function explain(){
     const b=st.ans[0],nm=t=>nn(t.l,t.a),whys=st.figs.map(f=>f.why).filter(Boolean),fig=st.figs.length?st.figs.map(f=>f.t+(f.sl==='back'?' (slashed)':f.sl==='fwd'?' (slashed)':'')).join(' '):'no figure (5 3)';
-    return `${whys.length?whys.join('; ').replace(/^./,c=>c.toUpperCase())+'. ':''}Above ${nm(b)}, ${fig} means ${up().map(t=>`a ${ORD[ivAbove(b,t)]}, ${nm(t)}`).join('; ')}: ${st.ans.map(nm).join(' ')}. Stacked in thirds the root is ${nm(st.tones[0])} (${st.tones.map(nm).join(' ')}), ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${st.size===3?'triad':'chord'} on scale degree ${st.deg+1}, with the ${MEM[st.inv]} in the bass: ${rnText(st.rn)} in ${keyName(st.s,st.minor)}.`;
+    return `${whys.length?whys.join('; ').replace(/^./,c=>c.toUpperCase())+'. ':''}Above ${nm(b)}, ${fig} means ${up().map(t=>`a ${ORD[ivAbove(b,t)]}, ${nm(t)}`).join('; ')}: ${st.ans.map(nm).join(' ')}. Stacked in thirds the root is ${nm(st.tones[0])} (${st.tones.map(nm).join(' ')}), ${art(st.q[0])} ${st.q[0]} ${st.size===3?'triad':'chord'} on scale degree ${st.deg+1}, with the ${MEM[st.inv]} in the bass: ${rnText(st.rn)} in ${keyName(st.s,st.minor)}.`;
   }
   const say=(cls,html)=>{const f=$(p+'-fb');f.className='fb show '+cls;f.innerHTML=html};
   $(p+'-check').onclick=()=>{if(st.done)return;let ok;
