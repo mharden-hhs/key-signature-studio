@@ -39,7 +39,7 @@ main{padding-block:28px 56px}
 .staff .g{font-family:"Noto Music","Bravura","Apple Symbols",serif}
 .staff .you{fill:var(--sel)}
 .staff .okc{fill:var(--ok)}.staff .badc{fill:var(--bad)}
-.staff .figt{font:700 18px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.staff .figt{font:700 20px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
 .staff .step{font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
 .staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
 .big{font-weight:700;font-family:Lato,"Helvetica Neue",Arial,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1.05}
@@ -53,6 +53,9 @@ button.pri:hover{background:var(--wine2)}
 button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.sl{position:relative;display:inline-block;padding:0 3px}
+.sl::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;border-top:2px solid currentColor;transform:rotate(58deg)}
+.sl.fw::after{transform:rotate(-58deg)}
 .choices button.sel{border:2px solid var(--sel);color:var(--sel)}
 .choices button{font:20px Lato,"Helvetica Neue",Arial,sans-serif;min-height:56px}
 .fb{border-radius:12px;padding:14px 16px;margin-top:14px;display:none}
@@ -320,7 +323,8 @@ function staff(svg,o){
     for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
     const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
-    if(o.figs){const fy=Math.max(bot+36,y(ch[0].i)+32);o.figs.forEach((r,k)=>{h+=`<text class="figt" x="${cx+4}" y="${fy+k*19}" text-anchor="middle">${r}</text>`})}
+    if(o.figs){const fy=Math.max(bot+36,y(ch[0].i)+32);o.figs.forEach((r,k)=>{const fx=cx+4,yy=fy+k*21,t=r.t??r;h+=`<text class="figt" x="${fx}" y="${yy}" text-anchor="middle">${t}</text>`;
+      if(r.sl){const dx=t.length>1?-4:0;h+=r.sl==='back'?`<line x1="${fx+dx-6}" y1="${yy-15}" x2="${fx+dx+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`:`<line x1="${fx+dx-6}" y1="${yy+1}" x2="${fx+dx+6}" y2="${yy-15}" stroke="var(--ink)" stroke-width="2"/>`}})}
   }
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
@@ -570,22 +574,34 @@ const trDraw=chordView('tr',3,'Triads'),svDraw=chordView('sv',4,'Seventh chords'
 const ORD={2:'2nd',3:'3rd',4:'4th',5:'5th',6:'6th',7:'7th'};
 const accS=a=>a===0?'♮':SYM[a];
 /* figure rows (top to bottom) for a chord in a key: abbreviated figure, plus any interval the key signature doesn't supply */
+/* raw figure rows (top to bottom): n = interval (null = accidental alone, meaning the 3rd), a = accidental if the key signature doesn't supply the note,
+   d = +1 raised / -1 lowered relative to the key signature, dim = this number is a diminished 5th above the bass */
 function figRows(ans,size,inv,s){
   const b=ans[0],full=size===3?[[5,3],[6,3],[6,4]][inv]:[[7,5,3],[6,5,3],[6,4,3],[6,4,2]][inv],abbr=size===3?[[],[6],[6,4]][inv]:[[7],[6,5],[4,3],[4,2]][inv];
-  const alt={};ans.slice(1).forEach(t=>{const n=(t.l-b.l+7)%7+1;if(t.a!==kSig(s,t.l))alt[n]=t.a});
-  const rows=abbr.map(n=>({n,a:alt[n]}));
-  full.forEach(n=>{if(alt[n]!==undefined&&!abbr.includes(n))rows.push({n:n===3?null:n,a:alt[n]})});
+  const info={};ans.slice(1).forEach(t=>{const n=(t.l-b.l+7)%7+1,ks=kSig(s,t.l),semi=((PC[t.l]+t.a-PC[b.l]-b.a)%12+12)%12;info[n]={a:t.a!==ks?t.a:undefined,d:t.a-ks,dim:n===5&&semi===6}});
+  const rows=abbr.map(n=>({n,...info[n]}));
+  full.forEach(n=>{if(info[n]?.a!==undefined&&!abbr.includes(n))rows.push({...info[n],n:n===3?null:n})});
   rows.sort((x,y)=>(y.n??3)-(x.n??3));
-  return rows.map(r=>(r.a!==undefined?accS(r.a):'')+(r.n??''));
+  return rows;
+}
+/* style 'acc': accidentals before numbers (♯6). style 'alt': raised notes as a slashed 6 or a plus (4+, 2+, 5+), diminished 5th as a slashed 5 */
+function figRender(rows,style){
+  return rows.map(r=>{
+    if(style==='alt'&&r.n&&r.d===1)return r.n===6?{t:'6',sl:'back',why:'a slashed 6 raises the 6th'}:{t:r.n+'+',why:`${r.n}+ raises the ${ORD[r.n]}`};
+    if(style==='alt'&&r.n===5&&r.dim&&r.a===undefined)return{t:'5',sl:'fwd',why:'a slashed 5 marks a diminished 5th'};
+    const t=(r.a!==undefined?accS(r.a):'')+(r.n??'');
+    return{t,why:r.a===undefined?'':r.n?`${t} ${r.d>0?'raises':'lowers'} the ${ORD[r.n]}`:`${accS(r.a)} alone ${r.d>0?'raises':'lowers'} the 3rd`};
+  });
 }
 const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
 {
-  const p='fb',st={mode:'notes',keys:'major',chords:'both',notes:[]};
+  const p='fb',st={mode:'notes',keys:'major',chords:'both',sym:'mix',notes:[]};
   $('v-figured-bass').innerHTML=`<div class="grid"><div class="card">
    <div class="toolbar"><div class="row">
      <div class="seg" id="fb-mode" role="group" aria-label="Question type"><button data-m="notes">Notes above the bass</button><button data-m="rn">Roman numeral</button></div>
      <div class="seg" id="fb-keys" role="group" aria-label="Keys to practice"><button data-m="major">Major</button><button data-m="minor">Minor</button><button data-m="both">Both</button></div>
      <div class="seg" id="fb-chords" role="group" aria-label="Chords"><button data-m="3">Triads</button><button data-m="4">Sevenths</button><button data-m="both">Both</button></div>
+     <div class="seg" id="fb-sym" role="group" aria-label="Figure symbols"><button data-m="acc">♯ ♭ ♮</button><button data-m="alt">Slashes and +</button><button data-m="mix">Mix</button></div>
    </div><div class="score" id="fb-score"></div></div>
    <p class="muted" style="margin:0" id="fb-key"></p>
    <div class="big" id="fb-prompt" style="font-size:clamp(26px,3.6vw,34px)"></div>
@@ -611,7 +627,15 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     <tr><td>4 3</td><td>6 4 3</td><td>5th</td><td>E F A</td></tr>
     <tr><td>4 2</td><td>6 4 2</td><td>7th</td><td>D F A</td></tr>
    </tbody></table></div>
-   <div class="tip"><h3>Accidentals in figures</h3>An accidental next to a number changes that interval: ♯6 means a raised 6th above the bass. An accidental alone means the 3rd above the bass. In minor keys, the raised 7th of harmonic minor shows up this way, for example ♯ under V, or ♯6 5 under vii°6 5.</div>
+   <h3 style="font-size:20px;margin-top:16px">Symbols in the figures</h3>
+   <div class="scroll"><table class="ref"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>♯6 ♭6 ♮6</td><td style="text-align:left">Raise, lower or make natural the note a 6th above the bass (the accidental may also come after the number).</td></tr>
+    <tr><td>♯ ♭ ♮ alone</td><td style="text-align:left">Alters the 3rd above the bass: ♯ = ♯3.</td></tr>
+    <tr><td><span class="sl">6</span></td><td style="text-align:left">A slash through a number raises that note a half step.</td></tr>
+    <tr><td>4+ 2+ 5+</td><td style="text-align:left">A plus also raises that note a half step.</td></tr>
+    <tr><td><span class="sl fw">5</span></td><td style="text-align:left">A forward slash through 5 marks a diminished 5th above the bass, as in V6 5.</td></tr>
+   </tbody></table></div>
+   <div class="tip"><h3>Raised means "from the key signature"</h3>Raising a note can call for a sharp or a natural. In C minor the raised 7th is B♮, so V can show ♮, a slashed 6 or a +. In minor keys, the raised 7th of harmonic minor is where these symbols appear most: ♯ or ♮ under V, a slashed 6 under vii°6 5 and V4 3, 4+ under V4 2, 2+ under vii°4 2.</div>
    <div class="tip"><h3>From figures to Roman numeral</h3>Spell the notes above the bass, stack them in thirds to find the root, then name the chord on that scale degree. The figure tells you the inversion.</div>
   </div></div>`;
   function next(){
@@ -619,7 +643,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones),ans=[...tones.slice(inv),...tones.slice(0,inv)];
-    Object.assign(st,{key,minor,s,deg,inv,size,tones,q,ans,rn:rnParts(deg,q,inv,size),figs:figRows(ans,size,inv,s),notes:[],done:false,picked:null});
+    Object.assign(st,{key,minor,s,deg,inv,size,tones,q,ans,rn:rnParts(deg,q,inv,size),figs:figRender(figRows(ans,size,inv,s),st.sym==='mix'?(Math.random()<.5?'acc':'alt'):st.sym),notes:[],done:false,picked:null});
     $(p+'-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, bass clef`;
     $(p+'-prompt').textContent=st.mode==='notes'?'Write the notes above the bass':'Which Roman numeral is this?';
     $(p+'-blank').textContent=st.figs.length?'':'No figure under the bass means 5 3 (root position triad).';
@@ -646,8 +670,8 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   $(p+'-undo').onclick=()=>{if(!st.done){st.notes.pop();draw()}};
   $(p+'-choices').onclick=e=>{const x=e.target.closest('button');if(!x||st.done)return;$(p+'-choices').querySelectorAll('button').forEach(y=>y.classList.remove('sel'));st.picked=+x.dataset.k;x.classList.add('sel');$(p+'-fb').className='fb'};
   function explain(){
-    const b=st.ans[0],nm=t=>nn(t.l,t.a),fig=st.figs.length?st.figs.join(' '):'no figure (5 3)';
-    return `Above ${nm(b)}, ${fig} means ${up().map(t=>`a ${ORD[ivAbove(b,t)]}, ${nm(t)}`).join('; ')}: ${st.ans.map(nm).join(' ')}. Stacked in thirds the root is ${nm(st.tones[0])} (${st.tones.map(nm).join(' ')}), ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${st.size===3?'triad':'chord'} on scale degree ${st.deg+1}, with the ${MEM[st.inv]} in the bass: ${rnText(st.rn)} in ${keyName(st.s,st.minor)}.`;
+    const b=st.ans[0],nm=t=>nn(t.l,t.a),whys=st.figs.map(f=>f.why).filter(Boolean),fig=st.figs.length?st.figs.map(f=>f.t+(f.sl==='back'?' (slashed)':f.sl==='fwd'?' (slashed)':'')).join(' '):'no figure (5 3)';
+    return `${whys.length?whys.join('; ').replace(/^./,c=>c.toUpperCase())+'. ':''}Above ${nm(b)}, ${fig} means ${up().map(t=>`a ${ORD[ivAbove(b,t)]}, ${nm(t)}`).join('; ')}: ${st.ans.map(nm).join(' ')}. Stacked in thirds the root is ${nm(st.tones[0])} (${st.tones.map(nm).join(' ')}), ${/^[aeiou]/.test(st.q[0])?"an":"a"} ${st.q[0]} ${st.size===3?'triad':'chord'} on scale degree ${st.deg+1}, with the ${MEM[st.inv]} in the bass: ${rnText(st.rn)} in ${keyName(st.s,st.minor)}.`;
   }
   const say=(cls,html)=>{const f=$(p+'-fb');f.className='fb show '+cls;f.innerHTML=html};
   $(p+'-check').onclick=()=>{if(st.done)return;let ok;
@@ -666,6 +690,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   seg(p+'-mode',()=>st.mode,m=>{st.mode=m;next()});
   seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
   seg(p+'-chords',()=>st.chords,m=>{st.chords=m;next()});
+  seg(p+'-sym',()=>st.sym,m=>{st.sym=m;next()});
   drawScore(p);next();
 }
 
