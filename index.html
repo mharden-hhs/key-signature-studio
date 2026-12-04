@@ -96,6 +96,15 @@ button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .degs button small{font:700 11px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--soft)}
 .degs button:disabled{cursor:default;opacity:1;background:var(--panel)}
 .degs button.ok small,.degs button.bad small{color:inherit}
+.fret{display:block;width:100%;min-width:540px;height:auto}
+.fret .str{stroke:var(--soft)}
+.fret .fw{stroke:var(--line);stroke-width:2}
+.fret .nut{stroke:var(--ink);stroke-width:5}
+.fret .inl{fill:var(--line)}
+.fret .fn{font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
+.fret .sn{font:700 14px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
+.fret .d{fill:var(--sel)}.fret .d.t{fill:var(--gold)}
+.fret .dl{font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;fill:#fff}.fret .dl.t{fill:#24435c}
 .kb{position:relative;height:110px;margin-top:10px;user-select:none}
 .kb div{position:absolute;top:0;border:1px solid var(--line);border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;font:700 12px Lato,"Helvetica Neue",Arial,sans-serif;padding-bottom:6px}
 .kb .w{height:110px;background:#fff;color:#17151c}
@@ -223,9 +232,13 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
       <div class="fb" id="bs-fb" aria-live="polite"></div>
     </div>
     <div class="card">
-      <h3 style="font-size:24px;margin-bottom:6px">Your scale on the keyboard</h3>
+      <h3 style="font-size:24px;margin-bottom:6px">Your scale on keyboard and guitar</h3>
       <p class="pattern">Target: W W H + W + W W H</p>
       <div class="kb" id="bs-kb" aria-label="Piano keyboard showing your notes"></div>
+      <h3 style="font-size:19px;margin:18px 0 2px">Guitar, standard tuning</h3>
+      <p class="muted" style="margin:0 0 6px;font-size:14px">High E string on top, frets 0–12. Gold dots are the tonic.</p>
+      <div class="scroll"><svg class="fret" id="bs-fret" viewBox="0 0 640 196" role="img" aria-label="Guitar fretboard showing your notes"></svg></div>
+      <div class="tip"><h3>Same shape in every key</h3>On guitar, a major scale keeps the same fingering pattern in every key. Find the tonic, then slide the shape along the neck. Watch the half steps: 3 to 4 and 7 to 8 are always one fret apart.</div>
       <div class="tip"><h3>One letter per degree</h3>A major scale uses every letter A–G exactly once, in order, then repeats the tonic. Never skip or repeat a letter: write E♯, not F, in F♯ major.</div>
       <div class="tip"><h3>Two tetrachords joined by a whole step</h3>A tetrachord is four notes in a row. The major scale is two matching tetrachords, each built W W H, joined by a whole step: 1 2 3 4 + W + 5 6 7 8. In C major that is C D E F, then G A B C. So the half steps always fall between 3–4 and 7–8. The blue labels under the staff show the steps your notes make right now.</div>
       <div class="tip"><h3>Never mix sharps and flats</h3>A major scale uses only sharps or only flats, the same ones as its key signature.</div>
@@ -468,6 +481,18 @@ function bsDraw(){
   whites.forEach((p,j)=>{const d=ps.indexOf(p);kb+=`<div class="w${d>=0?' on':''}" style="left:${j*ww}%;width:${ww}%">${d>=0?d+1:''}</div>`;
     if([0,2,5,7,9].includes(p%12)&&p+1<=lo+24){const q=p+1,e=ps.indexOf(q);kb+=`<div class="b${e>=0?' on':''}" style="left:${(j+1)*ww-ww*.3}%;width:${ww*.6}%">${e>=0?e+1:''}</div>`}});
   $('bs-kb').innerHTML=kb;
+  /* guitar fretboard: every place the scale's pitch classes fall, frets 0-12, high E on top */
+  {const W=640,x0=34,nut=58,fw=(W-nut-12)/12,top=22,gap=27,strs=[[4,'e'],[11,'B'],[7,'G'],[2,'D'],[9,'A'],[4,'E']];
+   const deg={};ps.forEach((p,k)=>{const c=((p%12)+12)%12;if(!(c in deg))deg[c]=k});
+   let g='';
+   [3,5,7,9].forEach(f=>{g+=`<circle class="inl" cx="${nut+(f-.5)*fw}" cy="${top+2.5*gap}" r="6"/>`});
+   g+=`<circle class="inl" cx="${nut+11.5*fw}" cy="${top+1.5*gap}" r="6"/><circle class="inl" cx="${nut+11.5*fw}" cy="${top+3.5*gap}" r="6"/>`;
+   for(let f=1;f<=12;f++)g+=`<line class="fw" x1="${nut+f*fw}" x2="${nut+f*fw}" y1="${top}" y2="${top+5*gap}"/><text class="fn" x="${nut+(f-.5)*fw}" y="${top+5*gap+28}" text-anchor="middle">${f}</text>`;
+   g+=`<text class="fn" x="${x0}" y="${top+5*gap+28}" text-anchor="middle">open</text>`;
+   g+=`<line class="nut" x1="${nut}" x2="${nut}" y1="${top-2}" y2="${top+5*gap+2}"/>`;
+   strs.forEach(([o,n],r)=>{const yy=top+r*gap;g+=`<line class="str" x1="${nut}" x2="${W-12}" y1="${yy}" y2="${yy}" stroke-width="${1+r*.35}"/><text class="sn" x="8" y="${yy+5}">${n}</text>`;
+     for(let f=0;f<=12;f++){const c=(o+f)%12;if(c in deg){const x=f?nut+(f-.5)*fw:x0,t=deg[c]===0||deg[c]===7?' t':'';g+=`<circle class="d${t}" cx="${x}" cy="${yy}" r="10.5"/><text class="dl${t}" x="${x}" y="${yy+4.5}" text-anchor="middle">${deg[c]+1}</text>`}}});
+   $('bs-fret').innerHTML=g;}
 }
 $('bs-degs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.k;
   bs.acc[k]=bs.acc[k]===0?1:bs.acc[k]===1?-1:0;bsDraw();$('bs-degs').querySelector(`[data-k="${k}"]`).focus()};
