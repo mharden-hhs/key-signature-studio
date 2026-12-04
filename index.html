@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Signature Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for AP Music Theory students, clear and encouraging
+   IDEA a theory workbook page: engraved staves, the circle of fourths, a keyboard strip
+   PICTURE the live staff (with key signature or scale) drawn large, plus the circle of fourths
+   COLOUR school colours: gold banner, navy-to-black section bar, navy and pale gold circle, link blue for "your answer", green/red for checks
+   TYPE Lato throughout (matches the teacher's class materials); Noto Music for clefs and accidentals
+   LAYOUT gold title banner over a navy tab bar; each tab is one working panel; laptop: two columns, phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12101a);--ink:light-dark(#17151c,#ece9f2);--soft:light-dark(#5d5866,#aaa4b6);--line:light-dark(#d9d4df,#34303f);--panel:light-dark(#f7f4f8,#1b1825);--wine:light-dark(#24435c,#2c4a63);--wine2:light-dark(#35607f,#5d8db0);--rose:light-dark(#fdecc9,#3b3221);--gold:#fbb954;--goldd:light-dark(#d9962c,#fbb954);--sel:light-dark(#1f6fd1,#6aa8ff);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c8102e,#ff6b81);--okbg:light-dark(#e6f6ec,#14301f);--badbg:light-dark(#fde8ec,#3a141d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lato,"Helvetica Neue",Arial,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--gold);color:#24435c;padding-top:22px;padding-bottom:18px}
+.navbar{background:linear-gradient(90deg,#2d4b63,#05080b 55%,#2d4b63);padding-top:10px}
+header h1{font-size:clamp(32px,4.8vw,50px);font-variant-caps:small-caps;letter-spacing:.01em}
+header p{margin:6px 0 0;color:#24435c;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{font-variant-caps:small-caps;letter-spacing:.02em;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px}
+nav a:hover{background:rgba(255,255,255,.1)}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 56px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.staff{width:100%;height:auto;display:block}
+.staff .ln{stroke:var(--ink);stroke-width:1.3}
+.staff text{fill:var(--ink)}
+.staff .g{font-family:"Noto Music","Bravura","Apple Symbols",serif}
+.staff .you{fill:var(--sel)}
+.staff .okc{fill:var(--ok)}.staff .badc{fill:var(--bad)}
+.staff .step{font:700 13px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--soft)}
+.staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
+.big{font-weight:700;font-family:Lato,"Helvetica Neue",Arial,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1.05}
+.muted{color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:700 16px Lato,"Helvetica Neue",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--wine2)}
+button:focus-visible,select:focus-visible,nav a:focus-visible,.wedge:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+button.pri{background:var(--wine);border-color:var(--wine);color:#fff}
+button.pri:hover{background:var(--wine2)}
+button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.choices button{font:20px Lato,"Helvetica Neue",Arial,sans-serif;min-height:56px}
+.fb{border-radius:12px;padding:14px 16px;margin-top:14px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--okbg);border-left:4px solid var(--ok)}
+.fb.miss{background:var(--badbg);border-left:4px solid var(--bad)}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.score b{font:22px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--ink);display:block}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;font-size:14px;padding:6px 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.circle{width:100%;max-width:470px;display:block;margin:0 auto}
+.wedge{cursor:pointer}
+.wedge path{stroke:var(--bg);stroke-width:2}
+.wedge.maj path{fill:var(--wine)}.wedge.min path{fill:var(--rose)}
+.wedge.maj text{fill:#fff}.wedge.min text{fill:var(--ink)}
+.wedge:hover path{filter:brightness(1.15)}
+.wedge.sel path{fill:var(--gold)}.wedge.sel text{fill:#24435c}
+.circle .kn{font:20px Lato,"Helvetica Neue",Arial,sans-serif}
+.circle .mn{font:15px Lato,"Helvetica Neue",Arial,sans-serif}
+.circle .ct{fill:var(--ink);font:700 13px Lato,"Helvetica Neue",Arial,sans-serif}
+.circle .cb{font:34px Lato,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.notes span{font:18px Lato,"Helvetica Neue",Arial,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:14px 0}
+.tip h3{font-size:19px;margin-bottom:4px}
+.degs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:12px 0}
+.degs button{padding:4px 0;font:18px Lato,"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}
+.degs button small{font:700 11px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--soft)}
+.degs button:disabled{cursor:default;opacity:1;background:var(--panel)}
+.degs button.ok small,.degs button.bad small{color:inherit}
+.kb{position:relative;height:110px;margin-top:10px;user-select:none}
+.kb div{position:absolute;top:0;border:1px solid var(--line);border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;font:700 12px Lato,"Helvetica Neue",Arial,sans-serif;padding-bottom:6px}
+.kb .w{height:110px;background:#fff;color:#17151c}
+.kb .b{height:66px;background:#211d28;color:#fff;z-index:2;border-color:#211d28}
+.kb .on{background:var(--sel);color:#fff;border-color:var(--line)}
+.kb .b.on{border:3px solid #211d28}
+.pattern{font:700 15px Lato,"Helvetica Neue",Arial,sans-serif;letter-spacing:.04em}
+.legend{font-size:14px;color:var(--soft);margin:12px 0 0}
+footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:var(--soft)}
+.rn{font-weight:700;white-space:nowrap}
+.fg{display:inline-flex;flex-direction:column;font-size:.5em;line-height:1;vertical-align:.38em;margin-left:.08em;text-align:center}
+.ref .fg{font-size:.7em;vertical-align:.25em}.ref .fg1{font-size:.7em;vertical-align:.6em}
+.fg1{font-size:.5em;vertical-align:.95em;line-height:0;margin-left:.06em}
+.letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.letters button{padding:0;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;margin:8px 0 4px;align-items:center}
+.chips button{font-size:18px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px}
+.chips button small{font:700 11px Lato,"Helvetica Neue",Arial,sans-serif;color:var(--soft)}
+.chips button.ok small,.chips button.bad small{color:inherit}
+.chips .empty{color:var(--soft);font-size:15px}
+.ref{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 4px}
+.ref th,.ref td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+.ref th{font-size:13px;color:var(--soft);font-weight:700}
+.ref td:first-child,.ref th:first-child{text-align:left;font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav a{padding:10px 11px;font-size:14px}.card{padding:14px}.degs{gap:3px}.degs button{font-size:15px}.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.staff .you,.staff .okc,.staff .badc{transition:fill .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Key Signature Studio</h1>
+    <p>Learn every major and minor key signature, then drill naming keys, writing signatures, spelling major scales and building diatonic triads and seventh chords.</p>
+  </div>
+</header>
+<div class="navbar band"><div class="wrap">
+    <nav aria-label="Sections">
+      <a href="#learn">Circle of Fourths</a>
+      <a href="#name-key">Name the Key</a>
+      <a href="#write-sig">Write the Signature</a>
+      <a href="#build-scale">Build the Scale</a>
+      <a href="#triads">Triads</a>
+      <a href="#sevenths">Seventh Chords</a>
+    </nav>
+</div></div>
+
+<main class="band"><div class="wrap">
+
+<section id="v-learn" class="view">
+  <div class="grid">
+    <div class="card">
+      <svg class="circle" id="circle" viewBox="0 0 400 400" role="group" aria-label="Circle of fourths"></svg>
+      <p class="legend">Outer ring: major keys. Inner ring: relative minors, shown as harmonic minor. Clockwise adds a flat (up a fourth); counter-clockwise adds a sharp (down a fourth). Tap a key, or use the arrow keys.</p>
+    </div>
+    <div class="card" id="detail"></div>
+  </div>
+</section>
+
+<section id="v-name-key" class="view">
+  <div class="grid">
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" id="nk-mode" role="group" aria-label="Keys to practice">
+          <button data-m="major">Major</button><button data-m="minor">Minor</button><button data-m="both">Both</button>
+        </div>
+        <div class="score" id="nk-score"></div>
+      </div>
+      <h2 style="font-size:32px">Which key is this?</h2>
+      <svg class="staff" id="nk-staff" viewBox="0 0 400 170" aria-label="Key signature on a staff"></svg>
+      <div class="choices" id="nk-choices"></div>
+      <div class="fb" id="nk-fb" aria-live="polite"></div>
+      <div class="row" style="margin-top:14px"><button class="pri" id="nk-next">Next key</button></div>
+    </div>
+    <div class="card" id="nk-help"></div>
+  </div>
+</section>
+
+<section id="v-write-sig" class="view">
+  <div class="grid">
+    <div class="card">
+      <div class="toolbar">
+        <div class="seg" id="ws-mode" role="group" aria-label="Keys to practice">
+          <button data-m="major">Major</button><button data-m="minor">Minor</button><button data-m="both">Both</button>
+        </div>
+        <div class="score" id="ws-score"></div>
+      </div>
+      <p class="muted" style="margin:0">Write the key signature for</p>
+      <div class="big" id="ws-prompt"></div><p class="muted" id="ws-clef" style="margin:2px 0 0"></p>
+      <svg class="staff" id="ws-staff" viewBox="0 0 400 170" aria-label="Your key signature"></svg>
+      <p id="ws-list" class="muted" style="min-height:26px;margin:0 0 10px"></p>
+      <div class="row">
+        <button id="ws-sharp">Add ♯</button><button id="ws-flat">Add ♭</button><button id="ws-undo">Remove last</button><button id="ws-clear">Clear</button>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="pri" id="ws-check">Check</button><button id="ws-next">Next key</button></div>
+      <div class="fb" id="ws-fb" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:8px">Order of accidentals</h3>
+      <p style="margin:0">Sharps and flats always appear in the same order, each at a fixed spot on the staff.</p>
+      <div class="tip"><h3>Sharps: F C G D A E B</h3>Father Charles Goes Down And Ends Battle.</div>
+      <div class="tip"><h3>Flats: B E A D G C F</h3>The sharp order backwards: Battle Ends And Down Goes Charles' Father.</div>
+      <svg class="staff" id="ws-ref1" viewBox="0 0 400 170" aria-label="All seven sharps"></svg>
+      <svg class="staff" id="ws-ref2" viewBox="0 0 400 170" aria-label="All seven flats"></svg>
+    </div>
+  </div>
+</section>
+
+<section id="v-build-scale" class="view">
+  <div class="grid">
+    <div class="card">
+      <div class="toolbar">
+        <select id="bs-pick" aria-label="Choose a scale"></select>
+        <div class="score" id="bs-score"></div>
+      </div>
+      <p class="muted" style="margin:0">Add accidentals to spell the major scale</p>
+      <div class="big" id="bs-prompt"></div><p class="muted" id="bs-clef" style="margin:2px 0 0"></p>
+      <svg class="staff" id="bs-staff" viewBox="0 0 520 185" aria-label="Scale on a staff"></svg>
+      <div class="degs" id="bs-degs"></div>
+      <p class="muted" style="margin:0;font-size:14px">Tap a note to cycle ♮ → ♯ → ♭. Degrees 1 and 8 are given.</p>
+      <div class="row" style="margin-top:14px"><button class="pri" id="bs-check">Check</button><button id="bs-show">Show answer</button><button id="bs-next">Next scale</button></div>
+      <div class="fb" id="bs-fb" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:6px">Your scale on the keyboard</h3>
+      <p class="pattern">Target: W W H W W W H</p>
+      <div class="kb" id="bs-kb" aria-label="Piano keyboard showing your notes"></div>
+      <div class="tip"><h3>One letter per degree</h3>A major scale uses every letter A–G exactly once, in order, then repeats the tonic. Never skip or repeat a letter: write E♯, not F, in F♯ major.</div>
+      <div class="tip"><h3>Half steps fall between 3–4 and 7–8</h3>Every other step is a whole step. The blue labels under the staff show the steps your notes make right now.</div>
+      <div class="tip"><h3>Never mix sharps and flats</h3>A major scale uses only sharps or only flats, the same ones as its key signature.</div>
+    </div>
+  </div>
+</section>
+
+<section id="v-triads" class="view"></section>
+<section id="v-sevenths" class="view"></section>
+
+</div></main>
+<footer class="band"><div class="wrap">Scores are saved in this browser only. Covers the 15 major and 15 minor key signatures tested in AP Music Theory. Minor keys use harmonic minor: the 7th degree is always raised.</div></footer>
+
+<script>
+{
+const LET='CDEFGAB',PC=[0,2,4,5,7,9,11];
+const SH=[3,0,4,1,5,2,6],FL=[6,2,5,1,4,0,3];
+const MAJ=['Cb','Gb','Db','Ab','Eb','Bb','F','C','G','D','A','E','B','F#','C#'];
+const MIN=['ab','eb','bb','f','c','g','d','a','e','b','f#','c#','g#','d#','a#'];
+const SYM={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const MAJI=[0,2,4,5,7,9,11,12],MINI=[0,2,3,5,7,8,11,12]; /* minor = harmonic minor (raised 7th) */
+const $=id=>document.getElementById(id);
+const parse=n=>({l:LET.indexOf(n[0].toUpperCase()),a:n[1]==='#'?1:n[1]==='b'?-1:0});
+const nn=(l,a)=>LET[l]+SYM[a];
+const keyName=(s,minor)=>{const p=parse(minor?MIN[s+7]:MAJ[s+7]);return nn(p.l,p.a)+(minor?' minor':' major')};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const sigList=s=>s>0?SH.slice(0,s).map(l=>({l,a:1})):FL.slice(0,-s).map(l=>({l,a:-1}));
+const sigText=s=>s===0?'no sharps or flats':sigList(s).map(x=>nn(x.l,x.a)).join(' ');
+const count=s=>s===0?'0':Math.abs(s)+(s>0?'♯':'♭');
+
+/* spell a scale: returns 8 notes {l,a,i(staff index),p(pitch)} */
+function spell(name,minor,clef){
+  const t=parse(name),iv=minor?MINI:MAJI,tp=PC[t.l]+t.a;
+  const oct=clef==='treble'?4:(t.l===0?3:2);
+  return iv.map((v,k)=>{const l=(t.l+k)%7,i=oct*7+t.l+k,o=Math.floor(i/7);
+    const a=((tp+v-PC[l])%12+18)%12-6;return{l,a,i,p:oct*12+tp+v}});
+}
+const pitch=(i,a)=>Math.floor(i/7)*12+PC[i%7]+a;
+
+/* accidentals drawn as paths, centred on (x,y); u = staff space */
+function acc(a,x,y,cls){
+  const u=2*SP,c=cls?`var(--${cls==='you'?'sel':cls==='okc'?'ok':'bad'})`:'var(--ink)';
+  if(a===1)return `<g stroke="${c}" fill="none"><path d="M${x-2.5} ${y-1.15*u}V${y+1.3*u}M${x+2.5} ${y-1.3*u}V${y+1.15*u}" stroke-width="1.4"/><path d="M${x-6} ${y-.35*u+3}L${x+6} ${y-.35*u-3}M${x-6} ${y+.45*u+3}L${x+6} ${y+.45*u-3}" stroke-width="3.4"/></g>`;
+  if(a===2)return `<path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x+5} ${y-5}L${x-5} ${y+5}" stroke="${c}" stroke-width="2.8" stroke-linecap="square"/>`;
+  if(a===-2)return acc(-1,x-6,y,cls)+acc(-1,x+3,y,cls);
+  if(a===-1)return `<g stroke="${c}" fill="none"><path d="M${x-4} ${y-1.9*u}V${y+.55*u}" stroke-width="1.6"/><path d="M${x-4} ${y+.55*u}C${x+3} ${y+.1*u},${x+8} ${y-.15*u},${x+6} ${y-.45*u}C${x+4} ${y-.75*u},${x-1} ${y-.5*u},${x-4} ${y-.15*u}" stroke-width="2.6"/></g>`;
+  return `<g stroke="${c}" fill="none"><path d="M${x-4} ${y-1.5*u}V${y+.55*u}M${x+4} ${y-.55*u}V${y+1.5*u}" stroke-width="1.4"/><path d="M${x-4} ${y-.25*u+2}L${x+4} ${y-.55*u+2}M${x-4} ${y+.55*u-2}L${x+4} ${y+.25*u-2}" stroke-width="3.2"/></g>`;
+}
+/* treble clef: the music font's glyph, sized from its measured ink so it fits the staff in any font; drawn path only if it can't be measured */
+let TREB=null;
+function measureTreble(){try{const g=document.createElement('canvas').getContext('2d');g.font="100px 'Noto Music'";const m=g.measureText('\u{1D11E}'),h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;TREB=h>40&&h<400?{asc:m.actualBoundingBoxAscent,h,left:m.actualBoundingBoxLeft}:null}catch(e){TREB=null}}
+measureTreble();
+/* bass clef drawn as paths; u = one staff space */
+function clefSVG(clef,bot){
+  const u=2*SP,P=(x,y)=>`${(x).toFixed(1)} ${(y).toFixed(1)}`;
+  if(clef==='bass'){const x=14,yF=bot-3*u;
+    return `<g fill="var(--ink)"><path d="M${P(x+.15*u,yF)}C${P(x+.15*u,yF-1.25*u)} ${P(x+2.45*u,yF-1.35*u)} ${P(x+2.45*u,yF+.1*u)}C${P(x+2.45*u,yF+1.5*u)} ${P(x+1.2*u,yF+2.45*u)} ${P(x-.1*u,yF+2.95*u)}C${P(x+.95*u,yF+2.2*u)} ${P(x+1.75*u,yF+1.3*u)} ${P(x+1.75*u,yF+.05*u)}C${P(x+1.75*u,yF-.85*u)} ${P(x+.65*u,yF-.9*u)} ${P(x+.45*u,yF-.3*u)}Z"/>
+      <circle cx="${x+.5*u}" cy="${yF+.02*u}" r="${.5*u}"/><circle cx="${x+2.95*u}" cy="${yF-.5*u}" r="${.17*u}"/><circle cx="${x+2.95*u}" cy="${yF+.5*u}" r="${.17*u}"/></g>`}
+  if(TREB){const k=7*u/TREB.h,top=bot-u-4.4*u;
+    return `<text x="${(12+TREB.left*k).toFixed(1)}" y="${(top+TREB.asc*k).toFixed(1)}" font-size="${(100*k).toFixed(1)}" style="font-family:'Noto Music'" fill="var(--ink)">\u{1D11E}</text>`}
+  const c=12+1.25*u,y=bot-u;
+  return `<g fill="none" stroke="var(--ink)" stroke-linecap="round"><path stroke-width="${.2*u}" d="M${P(c+.15*u,y+.35*u)}C${P(c-.5*u,y+.3*u)} ${P(c-.45*u,y-.6*u)} ${P(c+.2*u,y-.65*u)}C${P(c+1.15*u,y-.6*u)} ${P(c+1.2*u,y+.95*u)} ${P(c+.1*u,y+.98*u)}C${P(c-1.15*u,y+1*u)} ${P(c-1.25*u,y-.55*u)} ${P(c-.35*u,y-1.4*u)}C${P(c+.5*u,y-2.15*u)} ${P(c+.95*u,y-2.9*u)} ${P(c+.62*u,y-3.85*u)}C${P(c+.42*u,y-4.45*u)} ${P(c-.25*u,y-4.05*u)} ${P(c-.2*u,y-3*u)}L${P(c+.38*u,y+2*u)}C${P(c+.48*u,y+2.75*u)} ${P(c-.35*u,y+2.95*u)} ${P(c-.55*u,y+2.35*u)}"/>
+    </g><circle cx="${c-.38*u}" cy="${y+2.25*u}" r="${.3*u}" fill="var(--ink)"/>`;
+}
+/* engraved staff */
+const SP=8; /* half a staff space */
+function staff(svg,o){
+  svg._o=o;
+  const W=+svg.viewBox.baseVal.width,H=+svg.viewBox.baseVal.height;
+  const bot=o.bot||118,base=o.clef==='treble'?30:18,y=i=>bot-(i-base)*SP;
+  let h='';
+  for(let k=0;k<5;k++)h+=`<line class="ln" x1="6" x2="${W-6}" y1="${bot-k*2*SP}" y2="${bot-k*2*SP}"/>`;
+  h+=clefSVG(o.clef,bot);
+  const sig=o.sig||[];let x=68;
+  sig.forEach(n=>{const i=(n.a>0?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31])[(n.a>0?SH:FL).indexOf(n.l)]-(o.clef==='treble'?0:14);
+    h+=acc(n.a,x+5,y(i),o.sigCls);x+=17});
+  const notes=o.notes||[];
+  if(notes.length){
+    const x0=Math.max(x+28,92),dx=(W-24-x0)/notes.length;
+    notes.forEach((n,k)=>{const nx=x0+dx*k+dx/2,ny=y(n.i),d=n.i-base,c=n.cls||'';
+      for(let L=-2;L>=d;L-=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
+      for(let L=10;L<=d;L+=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
+      h+=`<ellipse class="${c}" cx="${nx}" cy="${ny}" rx="9.5" ry="7" fill="currentColor" style="fill:none;stroke-width:3.2" stroke="${c?'':'currentColor'}"/>`;
+      if(n.a)h+=acc(n.a,nx-22,ny,c);
+      if(o.steps&&k>0){const st=o.steps[k-1];h+=`<text class="step${st.cls?' '+st.cls:''}" x="${nx-dx/2}" y="${H-8}" text-anchor="middle">${st.t}</text>`}
+    });
+  }
+  if(o.chord&&o.chord.length){
+    const cx=Math.max(x+80,W*.56),ch=[...o.chord].sort((p,q)=>p.i-q.i);let prev=null;
+    ch.forEach(n=>{n.dx=prev&&n.i-prev.i===1&&!prev.dx?19:0;prev=n});
+    const lo=ch[0].i-base,hi=ch.at(-1).i-base,wd=ch.some(n=>n.dx)?19:0;
+    for(let L=-2;L>=lo;L-=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
+    for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
+    ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
+    const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
+  }
+  svg.innerHTML=h;
+  svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
+}
+const stepName=d=>d===1?'H':d===2?'W':d===3?'W+H':d<=0?'×':'?';
+
+/* scores */
+let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
+const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
+function score(k,right){const s=sc(k);s.t++;if(right){s.r++;s.st++;s.best=Math.max(s.best,s.st)}else s.st=0;try{localStorage.setItem('kss',JSON.stringify(S))}catch(e){}drawScore(k)}
+function drawScore(k){const s=sc(k);$(k+'-score').innerHTML=`<span><b>${s.r}/${s.t}</b>correct</span><span><b>${s.st}</b>streak</span><span><b>${s.best}</b>best</span>`}
+function seg(id,get,set){const el=$(id);const paint=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===get()));
+  el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.m);paint()}};paint()}
+function trick(s,minor){
+  let t;
+  if(s===0)t='No sharps or flats is C major.';
+  else if(s===1)t='One sharp (F♯). Go up a half step from the last sharp: G major.';
+  else if(s>1){const l=sigList(s).pop();t=`The last sharp is ${nn(l.l,1)}. Go up a half step: ${keyName(s,false)}.`}
+  else if(s===-1)t='One flat (B♭) is F major. Memorize this one.';
+  else{const l=sigList(s).at(-2);t=`The second-to-last flat is ${nn(l.l,-1)}, which names the key: ${keyName(s,false)}.`}
+  if(minor)t+=` The relative minor is three half steps (a minor third) down from the major tonic, its 6th degree: ${keyName(s,true)}.`;
+  return t;
+}
+
+/* ---------- Learn ---------- */
+let sel={s:-3,minor:false};
+function arc(r1,r2,a1,a2){const p=(r,a)=>(200+r*Math.cos(a)).toFixed(1)+' '+(200+r*Math.sin(a)).toFixed(1);
+  return `M${p(r2,a1)}A${r2} ${r2} 0 0 1 ${p(r2,a2)}L${p(r1,a2)}A${r1} ${r1} 0 0 0 ${p(r1,a1)}Z`}
+function drawCircle(){
+  let h='';
+  for(let pos=0;pos<12;pos++){
+    const a=(-pos*30-90)*Math.PI/180,a1=a-Math.PI/12,a2=a+Math.PI/12;
+    const ss=pos<=7?[pos]:[];if(pos>=5)ss.push(pos-12);
+    const lab=(r,minor)=>ss.map(s=>keyName(s,minor).split(' ')[0]).map(x=>minor?x.toLowerCase():x).join(' / ');
+    const isSel=m=>sel.minor===m&&ss.includes(sel.s);
+    const tx=r=>(200+r*Math.cos(a)).toFixed(1),ty=r=>(200+r*Math.sin(a)).toFixed(1);
+    const cnt=ss.map(count).join(' / ');
+    h+=`<g class="wedge maj${isSel(false)?' sel':''}" tabindex="0" role="button" data-pos="${pos}" data-m="0" aria-label="${ss.map(s=>keyName(s,false)).join(' or ')}"><path d="${arc(128,196,a1,a2)}"/>
+      <text class="kn" x="${tx(166)}" y="${ty(166)}" text-anchor="middle" font-size="${ss.length>1?15:20}">${lab(0,false)}</text>
+      <text x="${tx(166)}" y="${+ty(166)+17}" text-anchor="middle" font-size="12" font-weight="700">${cnt}</text></g>`;
+    h+=`<g class="wedge min${isSel(true)?' sel':''}" tabindex="0" role="button" data-pos="${pos}" data-m="1" aria-label="${ss.map(s=>keyName(s,true)).join(' or ')}"><path d="${arc(70,128,a1,a2)}"/>
+      <text class="mn" x="${tx(100)}" y="${+ty(100)+(ss.length>1?-2:5)}" text-anchor="middle" font-size="${ss.length>1?13:15}">${ss.length>1?lab(0,true).split(' / ').map((t,j)=>`<tspan x="${tx(100)}" dy="${j?14:0}">${t}</tspan>`).join(''):lab(0,true)}</text></g>`;
+  }
+  h+=`<text class="cb" x="200" y="205" text-anchor="middle">${count(sel.s)}</text><text class="ct" x="200" y="228" text-anchor="middle">${sel.minor?'minor':'major'}</text>`;
+  $('circle').innerHTML=h;
+}
+function pickWedge(g){
+  const pos=+g.dataset.pos,minor=g.dataset.m==='1',ss=pos<=7?[pos]:[];if(pos>=5)ss.push(pos-12);
+  let s=ss.length>1&&ss.includes(sel.s)&&sel.minor===minor?ss.find(x=>x!==sel.s):(ss.length>1?(pos===7?-5:ss[0]):ss[0]);
+  sel={s,minor};drawCircle();drawDetail();
+}
+$('circle').addEventListener('click',e=>{const g=e.target.closest('.wedge');if(g)pickWedge(g)});
+$('circle').addEventListener('keydown',e=>{const g=e.target.closest('.wedge');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickWedge(g);document.querySelector(`.wedge[data-pos="${g.dataset.pos}"][data-m="${g.dataset.m}"]`)?.focus()}});
+function drawDetail(){
+  const {s,minor}=sel,name=minor?MIN[s+7]:MAJ[s+7],sc8=spell(name,minor,'treble');
+  const rel=minor?keyName(s,false):keyName(s,true);
+  $('detail').innerHTML=`<p class="muted" style="margin:0">${count(s)} · ${sigText(s)}</p>
+    <h2 class="big">${keyName(s,minor)}</h2>
+    <p style="margin:6px 0 10px">Relative ${minor?'major':'minor'}: <b>${rel}</b>${Math.abs(s)>=5?` · Enharmonic: <b>${keyName(s>0?s-12:s+12,minor)}</b>`:''}</p>
+    <div class="pair"><svg class="staff" id="d-t" viewBox="0 0 260 170"></svg><svg class="staff" id="d-b" viewBox="0 0 260 170"></svg></div>
+    <h3 style="font-size:20px;margin-top:8px">${minor?'Harmonic minor':'Major'} scale</h3>
+    <div class="notes">${sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>
+    <svg class="staff" id="d-s" viewBox="0 0 520 185"></svg>
+    <div class="tip"><h3>How to recognize it</h3>${trick(s,minor)}</div>`;
+  const sig=sigList(s);
+  staff($('d-t'),{clef:'treble',sig});staff($('d-b'),{clef:'bass',sig});
+  const steps=sc8.slice(1).map((n,k)=>({t:stepName(n.p-sc8[k].p)}));
+  staff($('d-s'),{clef:'treble',notes:sc8,steps,bot:126});
+}
+window.addEventListener('keydown',e=>{if(view!=='learn'||e.target.closest('input,select'))return;
+  if(e.key==='ArrowLeft'&&sel.s<7){sel.s++;drawCircle();drawDetail()}
+  if(e.key==='ArrowRight'&&sel.s>-7){sel.s--;drawCircle();drawDetail()}});
+
+/* ---------- Name the key ---------- */
+let nk={mode:'major'};
+function nkNew(){
+  const minor=nk.mode==='both'?Math.random()<.5:nk.mode==='minor';
+  let s;do{s=Math.floor(Math.random()*15)-7}while(nk.s===s&&nk.minor===minor);
+  const clef=Math.random()<.5?'treble':'bass';
+  const right=keyName(s,minor),pool=new Set();
+  [[s,!minor],[-s,minor],[s+1,minor],[s-1,minor],[s+2,minor],[s-2,minor],[-s,!minor]].forEach(([x,m])=>{if(x>=-7&&x<=7&&!(x===s&&m===minor))pool.add(keyName(x,m))});
+  const opts=shuffle([right,...shuffle([...pool]).slice(0,3)]);
+  Object.assign(nk,{s,minor,clef,right,opts,done:false});
+  staff($('nk-staff'),{clef,sig:sigList(s)});
+  $('nk-choices').innerHTML=opts.map(o=>`<button>${o}</button>`).join('');
+  $('nk-fb').className='fb';
+}
+$('nk-choices').onclick=e=>{const b=e.target.closest('button');if(!b||nk.done)return;nk.done=true;
+  const ok=b.textContent===nk.right;b.classList.add(ok?'ok':'bad');
+  if(!ok)[...$('nk-choices').children].find(x=>x.textContent===nk.right).classList.add('ok');
+  score('nk',ok);const fb=$('nk-fb');fb.className='fb show '+(ok?'good':'miss');
+  fb.innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${count(nk.s)} (${sigText(nk.s)}) in the ${nk.clef} clef. ${trick(nk.s,nk.minor)}`;};
+$('nk-next').onclick=nkNew;
+seg('nk-mode',()=>nk.mode,m=>{nk.mode=m;nkNew()});
+$('nk-help').innerHTML=`<h3 style="font-size:24px;margin-bottom:8px">Reading a key signature</h3>
+  <div class="tip"><h3>Sharp keys</h3>Find the last sharp (farthest right). The major key is a half step above it. Four sharps end on D♯, so the key is E major.</div>
+  <div class="tip"><h3>Flat keys</h3>The second-to-last flat names the major key. Three flats are B♭ E♭ A♭, so the key is E♭ major. One flat is F major.</div>
+  <div class="tip"><h3>Minor keys share signatures</h3>Every signature belongs to a major key and its relative minor, a minor third lower. The signature never shows the raised 7th of harmonic minor; that is written as an accidental in the music. On the AP exam, look at the music: a raised leading tone (G♯ in A minor) or a melody that settles on the 6th degree points to minor.</div>
+  <div class="tip"><h3>Watch the clef</h3>In bass clef every accidental sits one step lower than in treble, but the order and the pattern never change.</div>`;
+
+/* ---------- Write the signature ---------- */
+let ws={mode:'major',cur:0};
+function wsDraw(){staff($('ws-staff'),{clef:ws.clef,sig:sigList(ws.cur),sigCls:'you'});$('ws-list').textContent=ws.cur?sigText(ws.cur):'Empty: add sharps or flats.'}
+function wsNew(){
+  const minor=ws.mode==='both'?Math.random()<.5:ws.mode==='minor';let s;
+  do{s=Math.floor(Math.random()*15)-7}while(s===ws.s&&minor===ws.minor);
+  Object.assign(ws,{s,minor,clef:Math.random()<.5?'treble':'bass',cur:0,done:false});
+  $('ws-prompt').textContent=keyName(s,minor);$('ws-clef').textContent='in the '+ws.clef+' clef';$('ws-fb').className='fb';wsDraw();
+}
+const wsEdit=f=>{if(ws.done)return;f();$('ws-fb').className='fb';wsDraw()};
+$('ws-sharp').onclick=()=>wsEdit(()=>{ws.cur=ws.cur<0?1:Math.min(7,ws.cur+1)});
+$('ws-flat').onclick=()=>wsEdit(()=>{ws.cur=ws.cur>0?-1:Math.max(-7,ws.cur-1)});
+$('ws-undo').onclick=()=>wsEdit(()=>{ws.cur-=Math.sign(ws.cur)});
+$('ws-clear').onclick=()=>wsEdit(()=>{ws.cur=0});
+$('ws-check').onclick=()=>{if(ws.done)return;ws.done=true;const ok=ws.cur===ws.s;score('ws',ok);
+  staff($('ws-staff'),{clef:ws.clef,sig:sigList(ok?ws.cur:ws.s),sigCls:ok?'okc':'badc'});
+  const fb=$('ws-fb');fb.className='fb show '+(ok?'good':'miss');
+  fb.innerHTML=ok?`<b>Correct.</b> ${keyName(ws.s,ws.minor)}: ${count(ws.s)}, ${sigText(ws.s)}.`:
+   `<b>Not quite.</b> You wrote ${count(ws.cur)}. ${keyName(ws.s,ws.minor)} has ${count(ws.s)}: ${sigText(ws.s)} (shown in red). ${trick(ws.s,ws.minor)}`;};
+$('ws-next').onclick=wsNew;
+seg('ws-mode',()=>ws.mode,m=>{ws.mode=m;wsNew()});
+staff($('ws-ref1'),{clef:'treble',sig:sigList(7)});staff($('ws-ref2'),{clef:'treble',sig:sigList(-7)});
+
+/* ---------- Build the scale ---------- */
+let bs={pick:'random'};
+$('bs-pick').innerHTML='<option value="random">Random major scale</option>'+MAJ.map((k,i)=>`<option value="${k}">${keyName(i-7,false)}</option>`).join('');
+function bsNew(){
+  let key=bs.pick;if(key==='random'){do{key=rnd(MAJ)}while(key===bs.key&&bs.pick==='random')}
+  const clef=Math.random()<.5?'treble':'bass',ans=spell(key,false,clef);
+  Object.assign(bs,{key,clef,ans,acc:ans.map((n,k)=>k===0||k===7?n.a:0),done:false});
+  $('bs-prompt').textContent=keyName(MAJ.indexOf(key)-7,false);$('bs-clef').textContent='in the '+clef+' clef';$('bs-fb').className='fb';bsDraw();
+}
+function bsDraw(){
+  const notes=bs.ans.map((n,k)=>({i:n.i,a:bs.acc[k],cls:bs.done?(bs.acc[k]===n.a?'okc':'badc'):(k===0||k===7?'':'you')}));
+  const ps=notes.map(n=>pitch(n.i,n.a));
+  const steps=ps.slice(1).map((p,k)=>{const d=p-ps[k],want=MAJI[k+1]-MAJI[k];return{t:stepName(d),cls:bs.done?(d===want?'okc':'badc'):'you'}});
+  staff($('bs-staff'),{clef:bs.clef,notes,steps,bot:126});
+  $('bs-degs').innerHTML=notes.map((n,k)=>`<button data-k="${k}" ${k===0||k===7||bs.done?'disabled':''} class="${bs.done&&k%7?(bs.acc[k]===bs.ans[k].a?'ok':'bad'):''}" aria-label="Degree ${k+1}: ${nn(n.i%7,n.a)}">${nn(n.i%7,n.a)}<small>${k+1}</small></button>`).join('');
+  const lo=Math.floor(Math.min(...ps)/12)*12,whites=[];for(let p=lo;p<=lo+24;p++)if([0,2,4,5,7,9,11].includes(p%12))whites.push(p);
+  const ww=100/whites.length;let kb='';
+  whites.forEach((p,j)=>{const d=ps.indexOf(p);kb+=`<div class="w${d>=0?' on':''}" style="left:${j*ww}%;width:${ww}%">${d>=0?d+1:''}</div>`;
+    if([0,2,5,7,9].includes(p%12)&&p+1<=lo+24){const q=p+1,e=ps.indexOf(q);kb+=`<div class="b${e>=0?' on':''}" style="left:${(j+1)*ww-ww*.3}%;width:${ww*.6}%">${e>=0?e+1:''}</div>`}});
+  $('bs-kb').innerHTML=kb;
+}
+$('bs-degs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.k;
+  bs.acc[k]=bs.acc[k]===0?1:bs.acc[k]===1?-1:0;bsDraw();$('bs-degs').querySelector(`[data-k="${k}"]`).focus()};
+$('bs-check').onclick=()=>{if(bs.done)return;bs.done=true;const wrong=bs.ans.filter((n,k)=>bs.acc[k]!==n.a).length;score('bs',!wrong);bsDraw();
+  const fb=$('bs-fb');fb.className='fb show '+(wrong?'miss':'good');
+  fb.innerHTML=wrong?`<b>${wrong} note${wrong>1?'s':''} off.</b> ${keyName(MAJ.indexOf(bs.key)-7,false)} is ${bs.ans.map(n=>nn(n.l,n.a)).join(' ')}. Its signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`:
+   `<b>Correct.</b> W W H W W W H, using the accidentals of its key signature: ${sigText(MAJ.indexOf(bs.key)-7)}.`};
+$('bs-show').onclick=()=>{bs.acc=bs.ans.map(n=>n.a);bs.done=true;bsDraw();const fb=$('bs-fb');fb.className='fb show miss';fb.innerHTML=`<b>Answer shown</b> (not scored). Try another scale.`};
+$('bs-next').onclick=bsNew;
+$('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
+
+/* ---------- Diatonic chords ---------- */
+const ROM=['I','II','III','IV','V','VI','VII'],FIG3=['','6','64'],FIG4=['7','65','43','42'];
+const INV3=['root position','first inversion','second inversion'],INV4=['root position','first inversion','second inversion','third inversion'];
+const MEM=['root','third','fifth','seventh'];
+const QUAL={'4,7':['major','M'],'3,7':['minor','m'],'3,6':['diminished','d'],'4,8':['augmented','A'],'4,7,11':['major seventh','M7'],'4,7,10':['dominant seventh','D7'],'3,7,10':['minor seventh','m7'],'3,6,10':['half-diminished seventh','h7'],'3,6,9':['fully diminished seventh','d7'],'3,7,11':['minor-major seventh','mM7'],'4,8,11':['augmented major seventh','AM7']};
+const kSig=(s,l)=>s>0&&SH.slice(0,s).includes(l)?1:s<0&&FL.slice(0,s<0?-s:0).includes(l)?-1:0;
+function chordAt(tonic,minor,deg,size){
+  const sc=spell(tonic,minor,'treble');
+  return [0,2,4,6].slice(0,size).map(o=>{const k=(deg+o)%7;return{l:sc[k].l,a:sc[k].a}});
+}
+function quality(t){const r=PC[t[0].l]+t[0].a;return QUAL[t.slice(1).map(x=>((PC[x.l]+x.a-r)%12+12)%12).join(',')]||['other','?']}
+function rnParts(deg,q,inv,size){
+  const c=q[1];let r=ROM[deg];if(['m','d','m7','h7','d7','mM7'].includes(c))r=r.toLowerCase();
+  const suf=c==='d'||c==='d7'?'°':c==='h7'?'ø':c==='A'?'+':c==='AM7'?'+M':c==='M7'||c==='mM7'?'M':'';
+  return{r:r+suf,f:(size===3?FIG3:FIG4)[inv]};
+}
+const figHTML=f=>!f?'':f.length===1?`<sup class="fg1">${f}</sup>`:`<span class="fg"><span>${f[0]}</span><span>${f[1]}</span></span>`;
+const rnHTML=p=>`<span class="rn">${p.r}${figHTML(p.f)}</span>`;
+const rnText=p=>p.r+(p.f.length===2?p.f[0]+'/'+p.f[1]:p.f);
+/* stack notes upward from the bass; returns staff indices */
+function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
+  const i=prev==null?(clef==='treble'?4:(n.l<=1?3:2))*7+n.l:prev+(((n.l-prev%7)+7)%7||7);prev=i;return i})}
+function chordView(p,size,title){
+  const ex=size===3;
+  const tbl=(minor)=>[0,1,2,3,4,5,6].map(d=>{const t=chordAt(minor?'a':'C',minor,d,size);return`<td>${rnHTML(rnParts(d,quality(t),0,size))}</td>`}).join('');
+  const invRows=(ex?INV3:INV4).map((n,k)=>`<tr><td>${n[0].toUpperCase()+n.slice(1)}</td><td>${MEM[k]}</td><td>${(ex?FIG3:FIG4)[k]?rnHTML({r:'',f:(ex?FIG3:FIG4)[k]}):'none'}</td><td>${ex?['C E G','E G C','G C E'][k]:['G B D F','B D F G','D F G B','F G B D'][k]}</td></tr>`).join('');
+  $('v-'+(ex?'triads':'sevenths')).innerHTML=`<div class="grid"><div class="card">
+   <div class="toolbar"><div class="row">
+     <div class="seg" id="${p}-mode" role="group" aria-label="Keys to practice"><button data-m="major">Major</button><button data-m="minor">Minor</button><button data-m="both">Both</button></div>
+     <div class="seg" id="${p}-inv" role="group" aria-label="Inversions"><button data-m="root">Root position</button><button data-m="all">Inversions</button></div>
+   </div><div class="score" id="${p}-score"></div></div>
+   <p class="muted" style="margin:0" id="${p}-key"></p>
+   <div class="big" id="${p}-prompt"></div>
+   <svg class="staff" id="${p}-staff" viewBox="0 0 400 190" aria-label="Your chord on a staff"></svg>
+   <div class="chips" id="${p}-chips" aria-live="polite"></div>
+   <div class="letters" id="${p}-letters">${[...LET].map((L,i)=>`<button data-l="${i}" aria-label="Add ${L}">${L}</button>`).join('')}</div>
+   <p class="muted" style="margin:0;font-size:14px">Tap letters to stack the chord from the bass up. Tap a note in the row above to cycle ♮ → ♯ → ♭ → 𝄪 → 𝄫. Notes follow the key signature on the staff.</p>
+   <div class="row" style="margin-top:14px"><button class="pri" id="${p}-check">Check</button><button id="${p}-undo">Remove top note</button><button id="${p}-show">Show answer</button><button id="${p}-next">Next chord</button></div>
+   <div class="fb" id="${p}-fb" aria-live="polite"></div>
+  </div><div class="card">
+   <h3 style="font-size:24px;margin-bottom:6px">${title} in every key</h3>
+   <p style="margin:0">The quality on each scale degree is the same in every major key, and the same in every minor key.</p>
+   <div class="scroll"><table class="ref"><thead><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join('')}</tr></thead>
+   <tbody><tr><td>Major</td>${tbl(false)}</tr><tr><td>Minor</td>${tbl(true)}</tr></tbody></table></div>
+   <div class="tip"><h3>Minor keys use harmonic minor</h3>The 7th degree is always raised (G♯ in A minor), so every chord that contains it needs an accidental. That makes ${ex?'III augmented (III+), V major and vii° diminished':'i a minor-major seventh (iM7), III an augmented major seventh (III+M7), V7 dominant and vii°7 fully diminished'}.</div>
+   <h3 style="font-size:20px;margin-top:16px">Inversions</h3>
+   <div class="scroll"><table class="ref"><thead><tr><th>Position</th><th>In the bass</th><th>Figure</th><th>Example</th></tr></thead><tbody>${invRows}</tbody></table></div>
+   <div class="tip"><h3>Spell in thirds</h3>${ex?'Use every other letter: root, third, fifth (D F A). Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3.':'Use every other letter: root, third, fifth, seventh (G B D F). Major 7th = major triad + M7; dominant 7th = major triad + m7; minor 7th = minor triad + m7; half-diminished = diminished triad + m7; fully diminished = diminished triad + d7.'}</div>
+  </div></div>`;
+  const st={mode:'major',inv:'all',notes:[]};
+  function next(){
+    const minor=st.mode==='both'?Math.random()<.5:st.mode==='minor';let key,deg,inv;
+    do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==="root"?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
+    const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
+    Object.assign(st,{key,minor,s,deg,inv0:inv,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',notes:[],done:false});
+    $(p+'-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef, write`;
+    $(p+'-prompt').innerHTML=rnHTML(st.rn);$(p+'-prompt').setAttribute('aria-label',rnText(st.rn));
+    $(p+'-fb').className='fb';draw();
+  }
+  const same=(a,b)=>a.l===b.l&&a.a===b.a;
+  const mark=(n,k)=>k===0?same(n,st.ans[0]):st.ans.some(t=>same(t,n));
+  function draw(){
+    const idx=stackIdx(st.notes,st.clef);
+    const chord=st.notes.map((n,k)=>{const ks=kSig(st.s,n.l);return{i:idx[k],show:n.a!==ks?n.a:null,cls:st.done?(mark(n,k)?'okc':'badc'):'you'}});
+    staff($(p+'-staff'),{clef:st.clef,sig:sigList(st.s),chord});
+    $(p+'-chips').innerHTML=st.notes.length?st.notes.map((n,k)=>`<button data-k="${k}" ${st.done?'disabled':''} class="${st.done?(mark(n,k)?'ok':'bad'):''}" aria-label="${k?'Note '+(k+1):'Bass'}: ${nn(n.l,n.a)}">${nn(n.l,n.a)}<small>${k?'note '+(k+1):'bass'}</small></button>`).join(''):'<span class="empty">No notes yet. Start with the bass note.</span>';
+    $(p+'-letters').querySelectorAll('button').forEach(b=>b.disabled=st.done||st.notes.length>=size);
+  }
+  $(p+'-letters').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const l=+b.dataset.l;st.notes.push({l,a:kSig(st.s,l)});$(p+'-fb').className='fb';draw()};
+  $(p+'-chips').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;const n=st.notes[+b.dataset.k],cyc=[0,1,-1,2,-2];n.a=cyc[(cyc.indexOf(n.a)+1)%5];draw();$(p+'-chips').querySelector(`[data-k="${b.dataset.k}"]`)?.focus()};
+  $(p+'-undo').onclick=()=>{if(st.done)return;st.notes.pop();draw()};
+  function explain(){
+    const names=t=>t.map(x=>nn(x.l,x.a)).join(' '),ex=`${rnText(st.rn)} in ${keyName(st.s,st.minor)}`;
+    let t=`${ex}: ${names(st.tones)}, a ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
+    const lt=st.minor&&st.tones.find(x=>x.l===(parse(st.key).l+6)%7);if(lt)t+=` Harmonic minor raises the 7th degree to ${nn(lt.l,lt.a)}.`;
+    return t;
+  }
+  $(p+'-check').onclick=()=>{if(st.done)return;
+    if(st.notes.length<size){const fb=$(p+'-fb');fb.className='fb show miss';fb.innerHTML=`<b>Add ${size-st.notes.length} more note${size-st.notes.length>1?'s':''}.</b> A ${size===3?'triad':'seventh chord'} has ${size} different notes.`;return}
+    st.done=true;const ok=same(st.notes[0],st.ans[0])&&st.notes.every((n,k)=>mark(n,k))&&new Set(st.notes.map(n=>n.l+'|'+n.a)).size===size;
+    score(p,ok);draw();const fb=$(p+'-fb');fb.className='fb show '+(ok?'good':'miss');
+    fb.innerHTML=`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`};
+  $(p+'-show').onclick=()=>{st.notes=st.ans.map(t=>({...t}));st.done=true;draw();const fb=$(p+'-fb');fb.className='fb show miss';fb.innerHTML=`<b>Answer shown</b> (not scored). ${explain()}`};
+  $(p+'-next').onclick=next;
+  seg(p+'-mode',()=>st.mode,m=>{st.mode=m;next()});
+  seg(p+'-inv',()=>st.inv,m=>{st.inv=m;next()});
+  drawScore(p);next();
+  return draw;
+}
+const trDraw=chordView('tr',3,'Triads'),svDraw=chordView('sv',4,'Seventh chords');
+
+/* ---------- routing ---------- */
+const VIEWS=['learn','name-key','write-sig','build-scale','triads','sevenths'];let view='learn';
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'learn';
+  VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
+  $('v-'+view).querySelectorAll('svg.staff').forEach(g=>g._o&&staff(g,g._o));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+window.addEventListener('hashchange',route);
+['nk','ws','bs'].forEach(drawScore);
+drawCircle();drawDetail();nkNew();wsNew();bsNew();route();
+/* clefs are fitted by measuring the glyph, so redraw every visible staff once the music font has really loaded */
+const redrawAll=()=>{measureTreble();return document.querySelectorAll('svg.staff').forEach(g=>{if(g._o&&g.getClientRects().length)staff(g,g._o)})};
+if(document.fonts){document.fonts.load('60px "Noto Music"','\u{1D11E}\u{1D122}').catch(()=>{}).then(redrawAll);document.fonts.ready.then(redrawAll);document.fonts.addEventListener?.('loadingdone',redrawAll)}
+}
+</script>
+</body>
+</html>
