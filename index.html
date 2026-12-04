@@ -139,11 +139,12 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
 <header class="band">
   <div class="wrap">
     <h1>Key Signature Studio</h1>
-    <p>Learn every major and minor key signature, then drill naming keys, writing signatures, spelling major scales, building diatonic triads and seventh chords, and reading figured bass.</p>
+    <p>Read notes in treble and bass clef, learn every major and minor key signature, then drill naming keys, writing signatures, spelling major scales, building diatonic triads and seventh chords, and reading figured bass.</p>
   </div>
 </header>
 <div class="navbar band"><div class="wrap">
     <nav aria-label="Sections">
+      <a href="#notes">Note Reading</a>
       <a href="#learn">Circle of Fourths</a>
       <a href="#name-key">Name the Key</a>
       <a href="#write-sig">Write the Signature</a>
@@ -155,6 +156,32 @@ footer{border-top:1px solid var(--line);padding-block:18px;font-size:14px;color:
 </div></div>
 
 <main class="band"><div class="wrap">
+
+<section id="v-notes" class="view">
+  <div class="grid">
+    <div class="card">
+      <div class="toolbar"><div class="row">
+        <div class="seg" id="nr-clef" role="group" aria-label="Clef"><button data-m="treble">Treble</button><button data-m="bass">Bass</button><button data-m="both">Both</button></div>
+        <div class="seg" id="nr-range" role="group" aria-label="Range"><button data-m="staff">On the staff</button><button data-m="ledger">Ledger lines</button></div>
+      </div><div class="score" id="nr-score"></div></div>
+      <h2 style="font-size:32px">Name this note</h2>
+      <p class="muted" id="nr-clefname" style="margin:2px 0 0"></p>
+      <svg class="staff" id="nr-staff" viewBox="0 0 400 170" aria-label="A note on a staff"></svg>
+      <div class="letters" id="nr-letters"><button data-l="0">C</button><button data-l="1">D</button><button data-l="2">E</button><button data-l="3">F</button><button data-l="4">G</button><button data-l="5">A</button><button data-l="6">B</button></div>
+      <p class="muted" style="margin:0;font-size:14px">Tap a letter, or press A to G on the keyboard.</p>
+      <div class="fb" id="nr-fb" aria-live="polite"></div>
+      <div class="row" style="margin-top:14px"><button id="nr-next">Skip</button></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:24px;margin-bottom:6px">Lines and spaces</h3>
+      <div class="tip"><h3>Treble clef</h3>Lines, bottom to top: E G B D F (Every Good Boy Does Fine). Spaces spell FACE. The clef curls around the G line.</div>
+      <svg class="staff" id="nr-ref1" viewBox="0 0 520 190" aria-label="Treble clef notes from middle C to high A, named"></svg>
+      <div class="tip"><h3>Bass clef</h3>Lines, bottom to top: G B D F A (Good Boys Do Fine Always). Spaces: A C E G (All Cows Eat Grass). The two dots sit on either side of the F line.</div>
+      <svg class="staff" id="nr-ref2" viewBox="0 0 520 190" aria-label="Bass clef notes from low E to middle C, named"></svg>
+      <div class="tip"><h3>Middle C</h3>Middle C sits on one ledger line below the treble staff, or one ledger line above the bass staff. It is the same note.</div>
+    </div>
+  </div>
+</section>
 
 <section id="v-learn" class="view">
   <div class="grid">
@@ -325,6 +352,7 @@ function staff(svg,o){
       for(let L=10;L<=d;L+=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
       h+=`<ellipse class="${c}" cx="${nx}" cy="${ny}" rx="9.5" ry="7" fill="currentColor" style="fill:none;stroke-width:3.2" stroke="${c?'':'currentColor'}"/>`;
       if(n.a)h+=acc(n.a,nx-22,ny,c);
+      if(o.names)h+=`<text class="step" x="${nx}" y="${H-10}" text-anchor="middle" style="font-size:15px;fill:var(--ink)">${LET[n.i%7]}</text>`;
       if(o.steps&&k>0){const st=o.steps[k-1];h+=`<text class="step${st.cls?' '+st.cls:''}" x="${nx-dx/2}" y="${H-8}" text-anchor="middle">${st.t}</text>`}
     });
   }
@@ -720,9 +748,45 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   drawScore(p);next();
 }
 
+/* ---------- Note reading ---------- */
+{
+  const st={clef:'treble',range:'staff'},R={treble:{staff:[30,38],ledger:[26,42]},bass:{staff:[18,26],ledger:[14,30]}};
+  const ORDN=['1st','2nd','3rd','4th','5th'];
+  function where(i,clef){const base=clef==='treble'?30:18,d=i-base;
+    if(i===28)return clef==='treble'?'on one ledger line below the treble staff. This is middle C':'on one ledger line above the bass staff. This is middle C';
+    if(d>=0&&d<=8)return d%2?`in the ${ORDN[(d-1)/2]} space from the bottom`:`on the ${ORDN[d/2]} line from the bottom${d===4?' (the middle line)':''}`;
+    if(d===-1)return 'in the space just below the staff';if(d===9)return 'in the space just above the staff';
+    const n=d<0?Math.floor(-d/2):Math.floor((d-8)/2),dir=d<0?'below':'above';
+    return d%2===0?`on the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`:`${dir} the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`;}
+  function next(){
+    const clef=st.clef==='both'?(Math.random()<.5?'treble':'bass'):st.clef,[lo,hi]=R[clef][st.range];let i;
+    do{i=lo+Math.floor(Math.random()*(hi-lo+1))}while(i===st.i&&clef===st.c);
+    Object.assign(st,{i,c:clef,done:false});
+    $('nr-clefname').textContent=clef==='treble'?'Treble clef':'Bass clef';
+    staff($('nr-staff'),{clef,notes:[{i}]});
+    $('nr-letters').querySelectorAll('button').forEach(b=>b.className='');$('nr-fb').className='fb';
+  }
+  function answer(l){if(st.done)return;st.done=true;const ok=l===st.i%7,right=LET[st.i%7];
+    score('nr',ok);staff($('nr-staff'),{clef:st.c,notes:[{i:st.i,cls:ok?'okc':'badc'}]});
+    $('nr-letters').querySelectorAll('button').forEach(b=>{if(+b.dataset.l===st.i%7)b.className='ok';else if(+b.dataset.l===l)b.className='bad'});
+    const fb=$('nr-fb');fb.className='fb show '+(ok?'good':'miss');
+    fb.innerHTML=ok?`<b>Correct: ${right}.</b> It sits ${where(st.i,st.c)}.`:`<b>That's ${right}, not ${LET[l]}.</b> It sits ${where(st.i,st.c)}. ${st.c==='treble'?'Treble lines: E G B D F. Spaces: F A C E.':'Bass lines: G B D F A. Spaces: A C E G.'}`;
+    if(ok)setTimeout(()=>{if(st.done&&view==='notes')next()},900);}
+  $('nr-letters').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.l)};
+  $('nr-next').onclick=next;
+  window.addEventListener('keydown',e=>{if(view!=='notes'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;const k=e.key.toUpperCase();
+    if(/^[A-G]$/.test(k)){e.preventDefault();if(st.done)next();else answer(LET.indexOf(k))}else if(e.key==='Enter'&&st.done)next()});
+  seg('nr-clef',()=>st.clef,m=>{st.clef=m;next()});
+  seg('nr-range',()=>st.range,m=>{st.range=m;next()});
+  const rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>({i:a+k}));
+  staff($('nr-ref1'),{clef:'treble',notes:rng(28,40),names:true});
+  staff($('nr-ref2'),{clef:'bass',notes:rng(16,28),names:true});
+  drawScore('nr');next();
+}
+
 /* ---------- routing ---------- */
-const VIEWS=['learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];let view='learn';
-function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'learn';
+const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];let view='notes';
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));
   $('v-'+view).querySelectorAll('svg.staff').forEach(g=>g._o&&staff(g,g._o));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
