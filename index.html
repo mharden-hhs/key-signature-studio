@@ -587,11 +587,10 @@ function figRows(ans,size,inv,s){
   rows.sort((x,y)=>(y.n??3)-(x.n??3));
   return rows;
 }
-/* style 'acc': accidentals before numbers (♯6). style 'alt': raised notes as a slashed 6 or a plus (4+, 2+, 5+), diminished 5th as a slashed 5 */
+/* style 'acc': accidentals before numbers (♯6). style 'alt': raised notes as a slashed 6 or a plus (4+, 2+, 5+). Per the AP CED (PIT-2.B.2) a slash or plus always means raised. */
 function figRender(rows,style){
   return rows.map(r=>{
     if(style==='alt'&&r.n&&r.d===1)return r.n===6?{t:'6',sl:'back',why:'a slashed 6 raises the 6th'}:{t:r.n+'+',why:`${r.n}+ raises the ${ORD[r.n]}`};
-    if(style==='alt'&&r.n===5&&r.dim&&r.a===undefined)return{t:'5',sl:'fwd',why:'a slashed 5 marks a diminished 5th'};
     const t=(r.a!==undefined?accS(r.a):'')+(r.n??'');
     return{t,why:r.a===undefined?'':r.n?`${t} ${r.d>0?'raises':'lowers'} the ${ORD[r.n]}`:`${accS(r.a)} alone ${r.d>0?'raises':'lowers'} the 3rd`};
   });
@@ -634,9 +633,8 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
    <div class="scroll"><table class="ref"><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody>
     <tr><td>♯6 ♭6 ♮6</td><td style="text-align:left">Raise, lower or make natural the note a 6th above the bass (the accidental may also come after the number).</td></tr>
     <tr><td>♯ ♭ ♮ alone</td><td style="text-align:left">Alters the 3rd above the bass: ♯ = ♯3.</td></tr>
-    <tr><td><span class="sl">6</span></td><td style="text-align:left">A slash through a number raises that note a half step.</td></tr>
+    <tr><td><span class="sl">6</span></td><td style="text-align:left">A slash through a number raises that note a half step, as the AP Course and Exam Description states.</td></tr>
     <tr><td>4+ 2+ 5+</td><td style="text-align:left">A plus also raises that note a half step.</td></tr>
-    <tr><td><span class="sl fw">5</span></td><td style="text-align:left">A forward slash through 5 marks a diminished 5th above the bass, as in V6 5.</td></tr>
    </tbody></table></div>
    <div class="tip"><h3>Raised means "from the key signature"</h3>Raising a note can call for a sharp or a natural. In C minor the raised 7th is B♮, so V can show ♮, a slashed 6 or a +. In minor keys, the raised 7th of harmonic minor is where these symbols appear most: ♯ or ♮ under V, a slashed 6 under vii°6 5 and V4 3, 4+ under V4 2, 2+ under vii°4 2.</div>
    <div class="tip"><h3>From figures to Roman numeral</h3>Spell the notes above the bass, stack them in thirds to find the root, then name the chord on that scale degree. The figure tells you the inversion.</div>
