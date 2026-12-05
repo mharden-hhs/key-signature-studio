@@ -148,6 +148,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .fh-choices.fn{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fh-choices .btn{font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .fh-choices .btn small{font:700 12px var(--lato);color:var(--soft)}
+.sd{position:relative;display:inline-block;padding-top:.35em}.sd::before{content:"^";position:absolute;left:0;right:0;top:-.1em;text-align:center;font-weight:700;line-height:1}
 .fh-choices .btn.ok small,.fh-choices .btn.bad small{color:inherit}
 .flow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fbx{flex:1 1 80px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;background:var(--bg);padding:8px 6px;text-align:center}
@@ -321,15 +322,15 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
       <h3 class="ks-h">Scale degrees and their jobs</h3>
       <p class="mb-0">Every chord takes its name from the scale degree of its root. The name stays the same in every key; only the notes change.</p>
       <div class="scroll"><table class="table ref" id="fh-table"></table></div>
-      <p class="text-body-secondary small mb-0">*Tonic substitutes. vi (VI in minor) replaces I in the deceptive cadence V–vi and often leads on to a predominant. iii (III+ in harmonic minor) is a weak tonic that usually moves to vi or IV.</p>
+      <p class="text-body-secondary small mb-0">*Tonic substitute. vi (VI in minor) replaces I in the deceptive cadence V–vi and often leads on to a predominant.</p>
       <h3 style="font-size:20px;margin-top:16px">How the functions flow</h3>
       <div class="flow" role="img" aria-label="Tonic, then predominant, then dominant, then back to tonic">
-        <div class="fbx t"><b>Tonic</b><span>I · vi · iii</span></div><span class="arr" aria-hidden="true">→</span>
-        <div class="fbx pd"><b>Predominant</b><span>IV · ii</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx t"><b>Tonic</b><span>I · vi</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx pd"><b>Predominant</b><span>IV · ii · iii</span></div><span class="arr" aria-hidden="true">→</span>
         <div class="fbx d"><b>Dominant</b><span>V · V7 · vii°</span></div><span class="arr" aria-hidden="true">→</span>
         <div class="fbx t"><b>Tonic</b><span>I</span></div>
       </div>
-      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii° · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style.</p>
+      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii°, III+ · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style.</p>
       <div class="tip"><h3>Name from the root, not the bass</h3>In an inversion the lowest note is not the root. Stack the notes in thirds first, then name the degree of the root: E G C in C major is still the tonic.</div>
       <div class="tip"><h3>Where the names come from</h3>Super- means above and sub- means below. The supertonic is one step above the tonic; the subdominant is a fifth below it, as the dominant is a fifth above. The mediant sits halfway up to the dominant, the submediant halfway down to the subdominant.</div>
       <div class="tip"><h3>Leading tone or subtonic?</h3>The 7th degree a half step below the tonic is the leading tone. Natural minor's lowered 7th, a whole step below, is the subtonic (VII). This tab uses harmonic minor, so the 7th is always the leading tone.</div>
@@ -831,10 +832,10 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
 /* ---------- Functional harmony ---------- */
 {
   const DEGN=['Tonic','Supertonic','Mediant','Subdominant','Dominant','Submediant','Leading tone'];
-  const FUN=[0,1,0,1,2,0,2],FUNN=['Tonic','Predominant','Dominant'],FUNK=['T','P','D'];
+  const FUN=[0,1,1,1,2,0,2],FUNN=['Tonic','Predominant','Dominant'],FUNK=['T','P','D'];
   const WHY=['home base, where phrases begin and end.',
     'it pulls toward the dominant; supertonic to dominant is the strongest approach to V.',
-    'a weak tonic. It shares two notes with the tonic chord and usually moves on to the submediant or subdominant.',
+    'it moves away from the tonic toward the dominant, often passing through the submediant or subdominant on the way.',
     'it leads to the dominant (or to the leading-tone chord), or straight back to the tonic in a plagal cadence.',
     'it holds the leading tone and resolves to the tonic, as in an authentic or half cadence.',
     'a tonic substitute. Dominant to submediant is the deceptive cadence, and the submediant also leads easily to a predominant.',
@@ -843,7 +844,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   $('fh-segs').innerHTML=segHTML('fh-ask','Question',[['deg','Degree name'],['fn','Function'],['both','Both']])+segHTML('fh-keys','Keys to practice',KEYSEG)+
     segHTML('fh-chords','Chords',[['3','Triads'],['4','Sevenths'],['both','Both']])+segHTML('fh-inv','Inversions',[['root','Root position'],['all','Inversions']]);
   $('fh-table').innerHTML=`<thead><tr><th>Degree</th><th style="text-align:left">Name</th><th>Major</th><th>Minor</th><th>Function</th></tr></thead><tbody>`+
-    DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td>${d+1}̂</td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${FUNN[FUN[d]]}${d===2||d===5?'*':''}</td></tr>`}).join('')+'</tbody>';
+    DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td><span class="sd">${d+1}</span></td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${FUNN[FUN[d]]}${d===5?'*':''}</td></tr>`}).join('')+'</tbody>';
   function draw(cls){const idx=stackIdx(st.ans,st.clef);
     staff($('fh-staff'),{clef:st.clef,sig:sigList(st.s),chord:st.ans.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls}))})}
   function next(){tStart('fh');
@@ -856,7 +857,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     $('fh-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
     $('fh-prompt').textContent=q2==='deg'?'What is this chord’s scale-degree name?':'Which function does this chord have?';
     const ch=$('fh-choices');ch.className='choices fh-choices '+q2;
-    ch.innerHTML=q2==='deg'?DEGN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${k+1}̂</small></button>`).join(''):
+    ch.innerHTML=q2==='deg'?DEGN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small><span class="sd">${k+1}</span></small></button>`).join(''):
       FUNN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${FUNK[k]}</small></button>`).join('');
     $('fh-hint').textContent=q2==='deg'?'Tap a name, or press 1 to 7.':'Tap a function, or press T, P or D.';
     fbSet($('fh-fb'));draw();
