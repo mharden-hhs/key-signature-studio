@@ -144,6 +144,17 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .chips .btn{font-size:18px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px}
 .chips .empty{color:var(--soft);font-size:15px}
 .scroll{overflow-x:auto}
+.fh-choices.deg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.fh-choices.fn{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fh-choices .btn{font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.fh-choices .btn small{font:700 12px var(--lato);color:var(--soft)}
+.fh-choices .btn.ok small,.fh-choices .btn.bad small{color:inherit}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fbx{flex:1 1 80px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;background:var(--bg);padding:8px 6px;text-align:center}
+.fbx b{display:block;font-size:14px}.fbx span{font-size:15px;white-space:nowrap}
+.fbx.t{border-top-color:var(--wine2)}.fbx.pd{border-top-color:var(--goldd)}.fbx.d{border-top-color:var(--sel)}
+.flow .arr{align-self:center;color:var(--soft);font-weight:700}
+@media(max-width:600px){.flow{flex-direction:column}.flow .arr{text-align:center;transform:rotate(90deg)}}
 @media(max-width:600px){.degs{gap:3px}.degs .btn{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){.staff .you,.staff .okc,.staff .badc{transition:fill .2s}}
 </style>
@@ -167,6 +178,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <li class="nav-item"><a class="nav-link" href="#build-scale">Build the Scale</a></li>
         <li class="nav-item"><a class="nav-link" href="#triads">Triads</a></li>
         <li class="nav-item"><a class="nav-link" href="#sevenths">Seventh Chords</a></li>
+        <li class="nav-item"><a class="nav-link" href="#functions">Functional Harmony</a></li>
         <li class="nav-item"><a class="nav-link" href="#figured-bass">Figured Bass</a></li>
       </ul>
     </div>
@@ -293,6 +305,37 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 <section id="v-triads" class="view"></section>
 <section id="v-sevenths" class="view"></section>
+<section id="v-functions" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="fh-segs"></div><div class="score" id="fh-score"></div></div>
+      <p class="text-body-secondary mb-0" id="fh-key"></p>
+      <div class="big" id="fh-prompt" style="font-size:clamp(26px,3.6vw,34px)"></div>
+      <svg class="staff" id="fh-staff" viewBox="0 0 400 190" aria-label="A chord on a staff"></svg>
+      <div class="choices fh-choices" id="fh-choices"></div>
+      <p class="text-body-secondary small mb-0" id="fh-hint"></p>
+      <div class="fb" id="fh-fb" aria-live="polite"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="fh-next">Next chord</button></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h3 class="ks-h">Scale degrees and their jobs</h3>
+      <p class="mb-0">Every chord takes its name from the scale degree of its root. The name stays the same in every key; only the notes change.</p>
+      <div class="scroll"><table class="table ref" id="fh-table"></table></div>
+      <p class="text-body-secondary small mb-0">*Tonic substitutes. vi (VI in minor) replaces I in the deceptive cadence V–vi and often leads on to a predominant. iii (III+ in harmonic minor) is a weak tonic that usually moves to vi or IV.</p>
+      <h3 style="font-size:20px;margin-top:16px">How the functions flow</h3>
+      <div class="flow" role="img" aria-label="Tonic, then predominant, then dominant, then back to tonic">
+        <div class="fbx t"><b>Tonic</b><span>I · vi · iii</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx pd"><b>Predominant</b><span>IV · ii</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx d"><b>Dominant</b><span>V · V7 · vii°</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx t"><b>Tonic</b><span>I</span></div>
+      </div>
+      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii° · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style.</p>
+      <div class="tip"><h3>Name from the root, not the bass</h3>In an inversion the lowest note is not the root. Stack the notes in thirds first, then name the degree of the root: E G C in C major is still the tonic.</div>
+      <div class="tip"><h3>Where the names come from</h3>Super- means above and sub- means below. The supertonic is one step above the tonic; the subdominant is a fifth below it, as the dominant is a fifth above. The mediant sits halfway up to the dominant, the submediant halfway down to the subdominant.</div>
+      <div class="tip"><h3>Leading tone or subtonic?</h3>The 7th degree a half step below the tonic is the leading tone. Natural minor's lowered 7th, a whole step below, is the subtonic (VII). This tab uses harmonic minor, so the 7th is always the leading tone.</div>
+    </div></div></div>
+  </div>
+</section>
 <section id="v-figured-bass" class="view"></section>
 
 </main>
@@ -399,7 +442,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',nk:'name-key',ws:'write-sig',bs:'build-scale',tr:'triads',sv:'sevenths',fb:'figured-bass'},T={};
+const TV={nr:'notes',nk:'name-key',ws:'write-sig',bs:'build-scale',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -785,6 +828,57 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   drawScore(p);next();
 }
 
+/* ---------- Functional harmony ---------- */
+{
+  const DEGN=['Tonic','Supertonic','Mediant','Subdominant','Dominant','Submediant','Leading tone'];
+  const FUN=[0,1,0,1,2,0,2],FUNN=['Tonic','Predominant','Dominant'],FUNK=['T','P','D'];
+  const WHY=['home base, where phrases begin and end.',
+    'it pulls toward the dominant; supertonic to dominant is the strongest approach to V.',
+    'a weak tonic. It shares two notes with the tonic chord and usually moves on to the submediant or subdominant.',
+    'it leads to the dominant (or to the leading-tone chord), or straight back to the tonic in a plagal cadence.',
+    'it holds the leading tone and resolves to the tonic, as in an authentic or half cadence.',
+    'a tonic substitute. Dominant to submediant is the deceptive cadence, and the submediant also leads easily to a predominant.',
+    'it holds the leading tone and the 4th degree, which both pull to the tonic. It works like V7 without its root.'];
+  const st={ask:'deg',keys:'major',chords:'3',inv:'root',done:true};
+  $('fh-segs').innerHTML=segHTML('fh-ask','Question',[['deg','Degree name'],['fn','Function'],['both','Both']])+segHTML('fh-keys','Keys to practice',KEYSEG)+
+    segHTML('fh-chords','Chords',[['3','Triads'],['4','Sevenths'],['both','Both']])+segHTML('fh-inv','Inversions',[['root','Root position'],['all','Inversions']]);
+  $('fh-table').innerHTML=`<thead><tr><th>Degree</th><th style="text-align:left">Name</th><th>Major</th><th>Minor</th><th>Function</th></tr></thead><tbody>`+
+    DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td>${d+1}̂</td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${FUNN[FUN[d]]}${d===2||d===5?'*':''}</td></tr>`}).join('')+'</tbody>';
+  function draw(cls){const idx=stackIdx(st.ans,st.clef);
+    staff($('fh-staff'),{clef:st.clef,sig:sigList(st.s),chord:st.ans.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls}))})}
+  function next(){tStart('fh');
+    const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
+    const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
+    do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==='root'?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
+    const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
+    const q2=st.ask==='both'?(Math.random()<.5?'deg':'fn'):st.ask;
+    Object.assign(st,{key,minor,s,deg,inv0:inv,size,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',q2,done:false});
+    $('fh-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
+    $('fh-prompt').textContent=q2==='deg'?'What is this chord’s scale-degree name?':'Which function does this chord have?';
+    const ch=$('fh-choices');ch.className='choices fh-choices '+q2;
+    ch.innerHTML=q2==='deg'?DEGN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${k+1}̂</small></button>`).join(''):
+      FUNN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${FUNK[k]}</small></button>`).join('');
+    $('fh-hint').textContent=q2==='deg'?'Tap a name, or press 1 to 7.':'Tap a function, or press T, P or D.';
+    fbSet($('fh-fb'));draw();
+  }
+  function explain(){const nm=t=>nn(t.l,t.a),r=st.tones[0],inv=st.inv0;
+    return `${inv?`The bass is ${nm(st.ans[0])}, but stacked in thirds the root is ${nm(r)}`:`The root is ${nm(r)}`}, scale degree ${st.deg+1} of ${keyName(st.s,st.minor)}: the <b>${DEGN[st.deg].toLowerCase()}</b>. The chord is ${rnHTML(st.rn)} (${st.tones.map(nm).join(' ')}), ${art(st.q[0])} ${st.q[0]} ${st.size===3?'triad':'chord'}${inv?` with the ${MEM[inv]} in the bass`:''}. <b>${FUNN[FUN[st.deg]]} function</b>: ${WHY[st.deg]}`}
+  function answer(a){if(st.done)return;st.done=true;const right=st.q2==='deg'?st.deg:FUN[st.deg],ok=a===right;
+    $('fh-choices').querySelectorAll('button').forEach(x=>{const v=+x.dataset.a;if(v===right)x.classList.add('ok');else if(v===a)x.classList.add('bad');x.disabled=true});
+    score('fh',ok);draw(ok?'okc':'badc');fbSet($('fh-fb'),ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)}
+  $('fh-choices').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.a)};
+  $('fh-next').onclick=next;
+  window.addEventListener('keydown',e=>{if(view!=='functions'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;
+    if(st.done){if(e.key==='Enter'&&!e.target.closest('button')||e.key.toLowerCase()==='n'){e.preventDefault();next()}return}
+    if(st.q2==='deg'&&/^[1-7]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}
+    else if(st.q2==='fn'){const i=FUNK.indexOf(e.key.toUpperCase());if(i>=0){e.preventDefault();answer(i)}}});
+  seg('fh-ask',()=>st.ask,m=>{st.ask=m;next()});
+  seg('fh-keys',()=>st.keys,m=>{st.keys=m;next()});
+  seg('fh-chords',()=>st.chords,m=>{st.chords=m;next()});
+  seg('fh-inv',()=>st.inv,m=>{st.inv=m;next()});
+  drawScore('fh');next();
+}
+
 /* ---------- Note reading ---------- */
 {
   const st={clef:'treble',range:'staff'},R={treble:{staff:[30,38],ledger:[26,42]},bass:{staff:[18,26],ledger:[14,30]}};
@@ -821,7 +915,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
 }
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','sevenths','figured-bass'];
+const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','sevenths','functions','figured-bass'];
 const links=[...document.querySelectorAll('#nav-links .nav-link')];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
