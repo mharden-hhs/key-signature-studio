@@ -192,7 +192,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
   <div class="row g-4 align-items-start">
     <div class="col-lg-6"><div class="card"><div class="card-body">
       <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center">
-        <div class="btn-group seg" id="nr-clef" role="group" aria-label="Clef"><button type="button" class="btn btn-outline-primary" data-m="treble">Treble</button><button type="button" class="btn btn-outline-primary" data-m="bass">Bass</button><button type="button" class="btn btn-outline-primary" data-m="both">Both</button></div>
+        <div class="btn-group seg" id="nr-clef" role="group" aria-label="Clef"><button type="button" class="btn btn-outline-primary" data-m="treble">Treble</button><button type="button" class="btn btn-outline-primary" data-m="bass">Bass</button><button type="button" class="btn btn-outline-primary" data-m="both">Both</button><button type="button" class="btn btn-outline-primary" data-m="grand">Grand staff</button></div>
         <div class="btn-group seg" id="nr-range" role="group" aria-label="Range"><button type="button" class="btn btn-outline-primary" data-m="staff">On the staff</button><button type="button" class="btn btn-outline-primary" data-m="ledger">Ledger lines</button></div>
       </div><div class="score" id="nr-score"></div></div>
       <h2 class="ks-title">Name this note</h2>
@@ -210,6 +210,8 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
       <div class="tip"><h3>Bass clef</h3>Lines, bottom to top: G B D F A (Good Boys Do Fine Always). Spaces: A C E G (All Cows Eat Grass). The two dots sit on either side of the F line.</div>
       <svg class="staff" id="nr-ref2" viewBox="0 0 520 190" aria-label="Bass clef notes from low E to middle C, named"></svg>
       <div class="tip"><h3>Middle C</h3>Middle C sits on one ledger line below the treble staff, or one ledger line above the bass staff. It is the same note.</div>
+      <div class="tip"><h3>The grand staff</h3>Piano music joins the treble and bass staves with a brace. Push the two staves together and middle C's ledger line becomes a hidden 11th line between them (dashed below). Read up the bass staff, through middle C, and on into the treble: no letter is skipped.</div>
+      <svg class="staff" id="nr-ref3" viewBox="0 0 520 266" aria-label="Grand staff with a C major scale climbing from C below middle C, through middle C, to C above middle C"></svg>
     </div></div></div>
   </div>
 </section>
@@ -412,7 +414,7 @@ function clefSVG(clef,bot){
 /* engraved staff */
 const SP=8; /* half a staff space */
 function staff(svg,o){
-  svg._o=o;
+  svg._o=o;svg._g=null;
   const W=+svg.viewBox.baseVal.width,H=+svg.viewBox.baseVal.height;
   const bot=o.bot||118,base=o.clef==='treble'?30:18,y=i=>bot-(i-base)*SP;
   let h='';
@@ -447,6 +449,32 @@ function staff(svg,o){
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
 }
+/* grand staff: treble over bass, joined by a brace and a system line.
+   o.notes [{i, st:'t'|'b', cls, sub (a second label line)}], o.gap = extra space between the staves (0 = pushed together, so middle C's line is the hidden 11th line),
+   o.line11 draws that line dashed, o.names writes letter names under the system. Staff index i: E4 = 30 (treble bottom line), G2 = 18 (bass bottom line). */
+function grand(svg,o){
+  svg._g=o;svg._o=null;
+  const W=+svg.viewBox.baseVal.width,H=+svg.viewBox.baseVal.height,ex=o.gap??0;
+  const Yt=o.top??104,Yb=Yt+32+ex+8*SP,yT=i=>Yt-(i-30)*SP,yB=i=>Yb-(i-18)*SP,x0=30;
+  let h='';
+  for(let k=0;k<5;k++){h+=`<line class="ln" x1="${x0}" x2="${W-6}" y1="${Yt-k*16}" y2="${Yt-k*16}"/><line class="ln" x1="${x0}" x2="${W-6}" y1="${Yb-k*16}" y2="${Yb-k*16}"/>`}
+  h+=`<line class="ln" x1="${x0}" x2="${x0}" y1="${Yt-64}" y2="${Yb}" style="stroke-width:2"/><line class="ln" x1="${W-6}" x2="${W-6}" y1="${Yt-64}" y2="${Yb}"/>`;
+  {const x=x0-20,y1=Yt-64,y2=Yb,m=(y1+y2)/2,d=y2-y1,P=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+   h+=`<path fill="var(--ink)" d="M${P(x+13,y1)}C${P(x+3,y1+d*.06)} ${P(x+9,m-d*.2)} ${P(x,m)}C${P(x+9,m+d*.2)} ${P(x+3,y2-d*.06)} ${P(x+13,y2)}C${P(x+7.5,y2-d*.08)} ${P(x+13.5,m+d*.18)} ${P(x+3.5,m)}C${P(x+13.5,m-d*.18)} ${P(x+7.5,y1+d*.08)} ${P(x+13,y1)}Z"/>`}
+  h+=`<g transform="translate(${x0-4},0)">${clefSVG('treble',Yt)}${clefSVG('bass',Yb)}</g>`;
+  if(o.line11)h+=`<line x1="${x0}" x2="${W-6}" y1="${yT(28)}" y2="${yT(28)}" stroke="var(--sel)" stroke-width="1.3" stroke-dasharray="5 5" opacity=".75"/>`;
+  const notes=o.notes||[],nx0=x0+76,dx=(W-18-nx0)/Math.max(notes.length,1),ly=notes.some(n=>n.sub)?H-30:H-12;
+  notes.forEach((n,k)=>{const nx=notes.length===1?Math.max(nx0+40,W*.6):nx0+dx*k+dx/2,tb=n.st==='b',y=tb?yB:yT,lo=tb?16:28,hi=tb?28:40,ny=y(n.i),c=n.cls||'';
+    for(let L=lo;L>=n.i;L-=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(L)}" y2="${y(L)}"/>`;
+    for(let L=hi;L<=n.i;L+=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(L)}" y2="${y(L)}"/>`;
+    h+=`<ellipse class="${c}" cx="${nx}" cy="${ny}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`;
+    if(o.names)h+=`<text class="step${c?' '+c:''}" x="${nx}" y="${ly}" text-anchor="middle" style="font-size:15px${c?'':';fill:var(--ink)'}">${LET[n.i%7]}</text>`;
+    if(n.sub)h+=`<text class="step${c?' '+c:''}" x="${nx}" y="${H-8}" text-anchor="middle" style="font-size:14px">${n.sub}</text>`;
+  });
+  svg.innerHTML=h;
+  svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
+}
+const redraw=g=>g._g?grand(g,g._g):g._o&&staff(g,g._o);
 const stepName=d=>d===1?'H':d===2?'W':d===3?'W+H':d<=0?'×':'?';
 
 /* scores */
@@ -893,7 +921,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
 
 /* ---------- Note reading ---------- */
 {
-  const st={clef:'treble',range:'staff'},R={treble:{staff:[30,38],ledger:[26,42]},bass:{staff:[18,26],ledger:[14,30]}};
+  const st={clef:'treble',range:'staff'},R={treble:{staff:[30,38],ledger:[26,42]},bass:{staff:[18,26],ledger:[14,30]},grand:{staff:[18,38],ledger:[14,42]}};
   const ORDN=['1st','2nd','3rd','4th','5th'];
   function where(i,clef){const base=clef==='treble'?30:18,d=i-base;
     if(i===28)return clef==='treble'?'on one ledger line below the treble staff. This is middle C':'on one ledger line above the bass staff. This is middle C';
@@ -901,18 +929,27 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     if(d===-1)return 'in the space just below the staff';if(d===9)return 'in the space just above the staff';
     const n=d<0?Math.floor(-d/2):Math.floor((d-8)/2),dir=d<0?'below':'above';
     return d%2===0?`on the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`:`${dir} the ${n===1?'1st':'2nd'} ledger line ${dir} the staff`;}
+  /* in grand-staff mode, say which staff the note is on */
+  const whereG=(i,c)=>{const w=where(i,c);return i===28?w:/the staff/.test(w)?w.replace(/the staff/g,`the ${c} staff`):`${w} of the ${c} staff`};
+  const sv=$('nr-staff');
+  function draw(cls){if(st.g){sv.setAttribute('viewBox','0 0 400 292');grand(sv,{gap:32,top:112,notes:[{i:st.i,st:st.c==='bass'?'b':'t',cls}]})}
+    else{sv.setAttribute('viewBox','0 0 400 170');staff(sv,{clef:st.c,notes:[{i:st.i,cls}]})}}
   function next(){tStart('nr');
-    const clef=st.clef==='both'?(Math.random()<.5?'treble':'bass'):st.clef,[lo,hi]=R[clef][st.range];let i;
-    do{i=lo+Math.floor(Math.random()*(hi-lo+1))}while(i===st.i&&clef===st.c);
-    Object.assign(st,{i,c:clef,done:false});
-    $('nr-clefname').textContent=clef==='treble'?'Treble clef':'Bass clef';
-    staff($('nr-staff'),{clef,notes:[{i}]});
+    const g=st.clef==='grand',[lo,hi]=R[g?'grand':'treble'][st.range];let i,clef;
+    if(g){do{i=lo+Math.floor(Math.random()*(hi-lo+1))}while(i===st.i);
+      /* around middle C a note can sit on either staff: ledger range A3 to E4, staff range B3 to D4 */
+      const both=st.range==='ledger'?i>=26&&i<=30:i>=27&&i<=29;clef=both?(Math.random()<.5?'treble':'bass'):i>=29?'treble':'bass'}
+    else{clef=st.clef==='both'?(Math.random()<.5?'treble':'bass'):st.clef;const r=R[clef][st.range];
+      do{i=r[0]+Math.floor(Math.random()*(r[1]-r[0]+1))}while(i===st.i&&clef===st.c)}
+    Object.assign(st,{i,c:clef,g,done:false});
+    $('nr-clefname').textContent=g?'Grand staff':clef==='treble'?'Treble clef':'Bass clef';
+    draw();
     $('nr-letters').querySelectorAll('button').forEach(b=>b.classList.remove('ok','bad'));fbSet($('nr-fb'));
   }
   function answer(l){if(st.done)return;st.done=true;const ok=l===st.i%7,right=LET[st.i%7];
-    score('nr',ok);staff($('nr-staff'),{clef:st.c,notes:[{i:st.i,cls:ok?'okc':'badc'}]});
+    score('nr',ok);draw(ok?'okc':'badc');const wh=st.g?whereG(st.i,st.c):where(st.i,st.c);
     $('nr-letters').querySelectorAll('button').forEach(b=>{if(+b.dataset.l===st.i%7)b.classList.add('ok');else if(+b.dataset.l===l)b.classList.add('bad')});
-    fbSet($('nr-fb'),ok?'good':'miss',ok?`<b>Correct: ${right}.</b> It sits ${where(st.i,st.c)}.`:`<b>That's ${right}, not ${LET[l]}.</b> It sits ${where(st.i,st.c)}. ${st.c==='treble'?'Treble lines: E G B D F. Spaces: F A C E.':'Bass lines: G B D F A. Spaces: A C E G.'}`);
+    fbSet($('nr-fb'),ok?'good':'miss',ok?`<b>Correct: ${right}.</b> It sits ${wh}.`:`<b>That's ${right}, not ${LET[l]}.</b> It sits ${wh}. ${st.c==='treble'?'Treble lines: E G B D F. Spaces: F A C E.':'Bass lines: G B D F A. Spaces: A C E G.'}`);
     if(ok)setTimeout(()=>{if(st.done&&view==='notes')next()},900);}
   $('nr-letters').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.l)};
   $('nr-next').onclick=next;
@@ -923,6 +960,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   const rng=(a,b)=>Array.from({length:b-a+1},(_,k)=>({i:a+k}));
   staff($('nr-ref1'),{clef:'treble',notes:rng(28,40),names:true});
   staff($('nr-ref2'),{clef:'bass',notes:rng(16,28),names:true});
+  grand($('nr-ref3'),{gap:0,top:104,line11:true,names:true,notes:rng(21,35).map(n=>({...n,st:n.i<28?'b':'t',...(n.i===28?{cls:'you',sub:'Middle C'}:{})}))});
   drawScore('nr');next();
 }
 
@@ -931,7 +969,7 @@ const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','seve
 const links=[...document.querySelectorAll('#nav-links .nav-link')];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
-  $('v-'+view).querySelectorAll('svg.staff').forEach(g=>g._o&&staff(g,g._o));
+  $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
   links.forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);
     if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});}
 window.addEventListener('hashchange',route);
@@ -945,7 +983,7 @@ $('reset-go').onclick=()=>{S={};try{localStorage.removeItem('kss')}catch(e){}
   const d=$('reset-done');d.textContent='Scores reset.';clearTimeout(d._t);d._t=setTimeout(()=>d.textContent='',4000)};
 drawCircle();drawDetail();nkNew();wsNew();bsNew();route();
 /* clefs are fitted by measuring the glyph, so redraw every visible staff once the music font has really loaded */
-const redrawAll=()=>{measureTreble();return document.querySelectorAll('svg.staff').forEach(g=>{if(g._o&&g.getClientRects().length)staff(g,g._o)})};
+const redrawAll=()=>{measureTreble();return document.querySelectorAll('svg.staff').forEach(g=>{if(g.getClientRects().length)redraw(g)})};
 if(document.fonts){document.fonts.load('60px "Noto Music"','\u{1D11E}\u{1D122}').catch(()=>{}).then(redrawAll);document.fonts.ready.then(redrawAll);document.fonts.addEventListener?.('loadingdone',redrawAll)}
 }
 </script>
