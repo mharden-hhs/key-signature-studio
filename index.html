@@ -549,12 +549,14 @@ function drawDetail(){
     <div class="row g-2"><div class="col-sm-6"><svg class="staff" id="d-t" viewBox="0 0 260 170"></svg></div><div class="col-sm-6"><svg class="staff" id="d-b" viewBox="0 0 260 170"></svg></div></div>
     <h3 style="font-size:20px;margin-top:8px">${minor?'Harmonic minor':'Major'} scale</h3>
     <div class="notes">${minor?sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join(''):[sc8.slice(0,4),sc8.slice(4)].map(g=>`<div class="tet">${g.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>`).join('')}</div>${minor?'':'<p class="text-body-secondary small" style="margin:-4px 0 8px">Two W W H tetrachords joined by a whole step.</p>'}
-    <svg class="staff" id="d-s" viewBox="0 0 520 185"></svg>
+    <svg class="staff" id="d-s" viewBox="0 0 520 160" aria-label="The scale in treble clef"></svg>
+    <svg class="staff" id="d-s2" viewBox="0 0 520 185" aria-label="The scale in bass clef, with whole and half steps"></svg>
     <div class="tip"><h3>How to recognize it</h3>${trick(s,minor)}</div>`;
   const sig=sigList(s);
   staff($('d-t'),{clef:'treble',sig});staff($('d-b'),{clef:'bass',sig});
   const steps=sc8.slice(1).map((n,k)=>({t:stepName(n.p-sc8[k].p)}));
-  staff($('d-s'),{clef:'treble',notes:sc8,steps,bot:126});
+  staff($('d-s'),{clef:'treble',notes:sc8,bot:126});
+  staff($('d-s2'),{clef:'bass',notes:spell(name,minor,'bass'),steps,bot:126});
 }
 window.addEventListener('keydown',e=>{if(view!=='learn'||e.target.closest('input,select'))return;
   if(e.key==='ArrowLeft'&&sel.s<7){sel.s++;drawCircle();drawDetail()}
