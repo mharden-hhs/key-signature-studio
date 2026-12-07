@@ -209,6 +209,20 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .ivq .btn,.ivn .btn{padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
 .ivq .btn small{font:700 11px var(--lato);color:var(--soft)}
 .staff.tap{cursor:crosshair}
+/* dictation */
+.dict-play{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 8px}
+.dict-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dict-st{font-size:15px;color:var(--soft)}.dict-st b{color:var(--ink)}
+.staff.md{touch-action:manipulation}
+.md-dur .btn{min-width:46px;min-height:44px;padding:2px 8px}
+.md-dur .smufl,.md-dot .smufl{font-size:26px;line-height:1;display:inline-block;height:1em;overflow:visible;pointer-events:none;vertical-align:middle;padding:0}
+.md-dur .btn,.md-dot{overflow:hidden}
+.md-msg{color:var(--bad);min-height:1.3em;margin-top:6px}
+.hd-wrap{min-width:560px}
+.hd-rn{display:grid;gap:4px;margin-top:2px;box-sizing:border-box}
+.hd-c{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px var(--lato);color:var(--soft);min-width:0}
+.hd-c select{min-height:36px;padding:2px 4px;font-size:14px;width:100%;background-image:none;text-align:center;text-align-last:center}
+.hd-c.given b{font-size:19px;color:var(--ink);line-height:1.6}.hd-c small{font-weight:400}
 #iv-wr .btn{font-size:22px;min-width:52px;line-height:1}
 .fh-choices.deg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .fh-choices.fn{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -254,6 +268,9 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
             <li><a class="dropdown-item" href="#figured-bass"><i class="fa-duotone fa-light fa-list-ol fa-fw ico" aria-hidden="true"></i>Figured Bass</a></li>
             <li><a class="dropdown-item" href="#cadence-writing"><i class="fa-duotone fa-light fa-flag-checkered fa-fw ico" aria-hidden="true"></i>Cadence Writing</a></li>
             <li><a class="dropdown-item" href="#part-writing"><i class="fa-duotone fa-light fa-feather-pointed fa-fw ico" aria-hidden="true"></i>Part Writing</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#melodic-dictation"><i class="fa-duotone fa-light fa-ear-listen fa-fw ico" aria-hidden="true"></i>Melodic Dictation</a></li>
+            <li><a class="dropdown-item" href="#harmonic-dictation"><i class="fa-duotone fa-light fa-headphones fa-fw ico" aria-hidden="true"></i>Harmonic Dictation</a></li>
           </ul>
         </li>
       </ul>
@@ -480,6 +497,8 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 <section id="v-figured-bass" class="view"></section>
 <section id="v-cadence-writing" class="view"></section>
 <section id="v-part-writing" class="view"></section>
+<section id="v-melodic-dictation" class="view"></section>
+<section id="v-harmonic-dictation" class="view"></section>
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
@@ -630,7 +649,7 @@ function grand(svg,o){
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
 }
-const redraw=g=>g._s?satb(g,g._s):g._g?grand(g,g._g):g._o&&staff(g,g._o);
+const redraw=g=>g._f?g._f():g._s?satb(g,g._s):g._g?grand(g,g._g):g._o&&staff(g,g._o);
 const stepName=d=>d===1?'H':d===2?'W':d===3?'W+H':d<=0?'×':'?';
 
 /* scores */
@@ -638,7 +657,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -1437,7 +1456,7 @@ function pwEditor(p){
   let xs=0;
   const yT=i=>Yt-(i-30)*SP,yB=i=>Yb-(i-18)*SP,cx=k=>xs+colW*(k+.5);
   function draw(){
-    xs=x0+64+17*Math.abs(E.s)+24;const W=Math.max(520,xs+colW*E.chs.length+12),H=E.figs?376:342;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    xs=x0+64+17*Math.abs(E.s)+24;const W=Math.max(520,xs+colW*E.chs.length+12),H=E.H||(E.figs?376:342);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     let h='';
     if(!E.locked)h+=`<rect x="${xs+colW*E.sel.k+5}" y="26" width="${colW-10}" height="${Yb+44-26}" rx="10" fill="var(--sel)" opacity=".08"/>`;
     for(let k=0;k<5;k++){h+=`<line class="ln" x1="${x0}" x2="${W-6}" y1="${Yt-k*16}" y2="${Yt-k*16}"/><line class="ln" x1="${x0}" x2="${W-6}" y1="${Yb-k*16}" y2="${Yb-k*16}"/>`}
@@ -1629,6 +1648,468 @@ function pwSetup(p,E,st,build){
   seg(p+'-mode',()=>st.mode,m=>{st.mode=m;next()});
   seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
   drawScore(p);next();
+}
+
+/* ---------- Dictation: a small built-in piano (Web Audio) ----------
+   Additive harmonics with a decaying envelope, so nothing is loaded from the network. */
+const AU={ctx:null,out:null,comp:null,wave:null,timers:[],
+  init(){if(this.ctx){if(this.ctx.state!=='running')this.ctx.resume();return this.ctx}
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    /* iPad and iPhone: play even when the ring/silent switch is set to silent */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    const c=this.ctx=new C();
+    this.wave=c.createPeriodicWave(new Float32Array(10),new Float32Array([0,1,.42,.24,.13,.09,.05,.035,.02,.012]));
+    this.comp=c.createDynamicsCompressor();this.comp.threshold.value=-14;this.comp.ratio.value=4;this.comp.connect(c.destination);
+    this.fresh();if(c.state!=='running')c.resume();return c},
+  fresh(){this.out=this.ctx.createGain();this.out.gain.value=.9;this.out.connect(this.comp)},
+  note(m,t,d,v){const c=this.ctx,f=440*2**((m-69)/12),o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();
+    v*=Math.min(1.45,Math.max(.75,1+(60-m)/60));
+    o.setPeriodicWave(this.wave);o.frequency.value=f;lp.type='lowpass';lp.Q.value=.4;
+    lp.frequency.setValueAtTime(Math.min(9000,f*7),t);lp.frequency.setTargetAtTime(Math.max(700,f*2.2),t,.5);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setTargetAtTime(v*.3,t+.008,.35);g.gain.setTargetAtTime(0,t+d,.07);
+    o.connect(lp);lp.connect(g);g.connect(this.out);o.start(t);o.stop(t+d+.6)},
+  click(t,accent){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.value=accent?1660:1180;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(accent?.32:.2,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+.06);
+    o.connect(g);g.connect(this.out);o.start(t);o.stop(t+.08)},
+  /* ev: [{t,m,d,v}] or [{t,click:true,acc}], times in seconds; done() runs when it has finished */
+  play(ev,done){const c=this.init();if(!c)return false;this.stop();const t0=c.currentTime+.12;let end=0;
+    ev.forEach(e=>{if(e.click)this.click(t0+e.t,e.acc);else this.note(e.m,t0+e.t,e.d,e.v||.2);end=Math.max(end,e.t+(e.d||.1))});
+    this.timers.push(setTimeout(()=>{this.timers=[];done&&done()},(end+.3)*1000+120));return true},
+  stop(){this.timers.forEach(clearTimeout);this.timers=[];if(!this.ctx||!this.out)return;
+    const o=this.out;o.gain.setTargetAtTime(0,this.ctx.currentTime,.02);setTimeout(()=>{try{o.disconnect()}catch(e){}},250);this.fresh()}};
+const midi=(i,a)=>pitch(i,a)+12;   /* pitch(): C4 = 48 */
+const nameOct=(i,a)=>LET[i%7]+SYM[a]+Math.floor(i/7);
+const HALT=[];   /* stop any playback or exam timer when the tab changes */
+const cap=w=>w[0].toUpperCase()+w.slice(1);
+const ICO=n=>`<i class="fa-duotone fa-light fa-${n} fa-fw ico" aria-hidden="true"></i>`;
+
+/* Listening controls shared by the dictation tabs.
+   Practice: replay as often as you like. Exam: four playings with the exam's pauses (30 s after the first, then 1 minute). */
+const dictPlayHTML=(p,extras)=>`<div class="dict-play" id="${p}-play">
+  ${segHTML(p+'-lmode','Listening mode',[['practice','Practice'],['exam','Exam']])}
+  <div class="dict-row" id="${p}-prac">
+    <button type="button" class="btn btn-primary dict-go" id="${p}-go">${ICO('play')}<span>Play</span></button>
+    <button type="button" class="${BTN}" id="${p}-tonic">${ICO('music')}Tonic chord</button>
+    ${extras.map(([id,t,lab])=>`<button type="button" class="${BTN} dict-x" data-x="${id}"${lab?` aria-label="${lab}"`:''}>${t}</button>`).join('')}
+  </div>
+  <div class="dict-row d-none" id="${p}-exam">
+    <button type="button" class="btn btn-primary" id="${p}-ex">${ICO('play')}<span>Start</span></button>
+    <button type="button" class="${BTN} d-none" id="${p}-skip">${ICO('forward')}Play it now</button>
+    <span class="dict-st" id="${p}-exst" aria-live="polite"></span>
+  </div></div>`;
+function dictCtl(p,o){
+  const S={mode:'practice',n:0,phase:'idle',left:0,iv:null,playing:false},N=4;
+  const go=$(p+'-go'),ex=$(p+'-ex'),skip=$(p+'-skip'),stEl=$(p+'-exst');
+  const mm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  function paint(){
+    $(p+'-prac').classList.toggle('d-none',S.mode!=='practice');$(p+'-exam').classList.toggle('d-none',S.mode!=='exam');
+    if(go._p!==S.playing){go._p=S.playing;go.innerHTML=ICO(S.playing?'stop':'play')+`<span>${S.playing?'Stop':'Play'}</span>`}
+    go.setAttribute('aria-label',S.playing?'Stop':'Play the whole '+o.what);
+    ex.classList.toggle('d-none',S.phase==='play'||S.phase==='wait'||S.phase==='done');
+    ex.querySelector('span').textContent=S.n?`Continue with playing ${S.n+1} of ${N}`:`Start playing 1 of ${N}`;
+    skip.classList.toggle('d-none',S.phase!=='wait');
+    stEl.innerHTML=S.phase==='play'?`<b>Playing ${S.n} of ${N}…</b>`:S.phase==='wait'?`Pause. Playing ${S.n+1} of ${N} starts in <b>${mm(S.left)}</b>.`:
+      S.phase==='done'?`<b>All ${N} playings are done.</b> Finish your answer, then check it.`:
+      S.n?`Paused after playing ${S.n} of ${N}.`:`${N} playings, as on the exam: a 30-second pause after the first, then 1-minute pauses.`}
+  function halt(){AU.stop();clearInterval(S.iv);S.playing=false;if(S.phase==='play'||S.phase==='wait')S.phase='idle';paint()}
+  function once(){clearInterval(S.iv);S.phase='play';S.n++;paint();
+    AU.play(o.full(true),()=>{if(S.n>=N){S.phase='done';paint();return}
+      S.phase='wait';S.left=S.n===1?30:60;paint();
+      S.iv=setInterval(()=>{S.left--;if(S.left<=0)once();else paint()},1000)})}
+  go.onclick=()=>{if(S.playing){halt();return}S.playing=true;paint();if(!AU.play(o.full(true),()=>{S.playing=false;paint()})){S.playing=false;paint()}};
+  $(p+'-tonic').onclick=()=>{S.playing=false;AU.play(o.tonic(),()=>{});paint()};
+  $(p+'-prac').querySelectorAll('.dict-x').forEach(b=>b.onclick=()=>{S.playing=true;paint();AU.play(o.extra(b.dataset.x),()=>{S.playing=false;paint()})});
+  ex.onclick=once;skip.onclick=once;
+  seg(p+'-lmode',()=>S.mode,m=>{halt();S.mode=m;S.n=0;S.phase='idle';paint();o.onMode&&o.onMode(m)});
+  HALT.push(halt);
+  paint();
+  return{halt,reset(){halt();S.n=0;S.phase='idle';paint()},get mode(){return S.mode},get done(){return S.phase==='done'}}}
+
+/* ---------- Melodic Dictation ----------
+   Time is counted in sixteenth notes. 4/4: 16 per measure, segments of 8 (half a measure).
+   6/8: 12 per measure, segments of 6 (three eighth notes), as in the AP scoring guidelines. */
+const MD_M={s:{n:4,d:4,comp:false,mLen:16,beat:4,seg:8},c:{n:6,d:8,comp:true,mLen:12,beat:6,seg:6}};
+const MD_CELL={  /* half-measure rhythm cells by level */
+  s:{1:[[4,4],[4,4],[2,2,4],[4,2,2],[2,2,2,2],[8]],2:[[6,2],[6,2],[2,2,4],[4,2,2],[4,4],[8],[2,2,2,2]],
+     3:[[1,1,2,4],[4,1,1,2],[3,1,4],[4,3,1],[2,1,1,4],[1,1,1,1,4],[3,1,2,2],[6,1,1],[2,2,1,1,2]]},
+  c:{1:[[6],[4,2],[2,2,2],[4,2],[2,2,2]],2:[[4,2],[2,2,2],[6],[2,4],[3,1,2]],3:[[3,1,2],[2,1,1,2],[1,1,2,2],[2,2,1,1],[1,1,1,1,2]]}};
+const DUR={16:{b:1,d:0},12:{b:.5,d:1},8:{b:.5,d:0},6:{b:.25,d:1},4:{b:.25,d:0},3:{b:.125,d:1},2:{b:.125,d:0},1:{b:.0625,d:0}};
+const DUR_NAME={16:'whole note',12:'dotted half note',8:'half note',6:'dotted quarter note',4:'quarter note',3:'dotted eighth note',2:'eighth note',1:'sixteenth note'};
+function mdSem(deg,minor){const iv=minor?MINI:MAJI,m=((deg%7)+7)%7;return iv[m]+12*Math.floor(deg/7)}
+/* can a melody move from degree a to degree b (0 = tonic) at this level? */
+function mdMove(a,b,level,minor){
+  const d=b-a,ad=Math.abs(d),ma=((a%7)+7)%7,mb=((b%7)+7)%7,sem=Math.abs(mdSem(b,minor)-mdSem(a,minor));
+  if(ad>0&&ad<7&&![[0],[1,2],[3,4],[5],[7],[8,9],[10,11]][ad].includes(sem))return false;   /* no augmented or diminished intervals */
+  if(ma===6&&!(d===1||(level>=2&&d===-2)))return false;   /* the leading tone rises to the tonic (or drops to 5) */
+  if(ad===0)return true;if(ad===1)return true;
+  const T=[[0,2,4],[4,6,1],[3,5,0],[1,3,5]].slice(0,level===1?1:level===2?2:4),inC=T.some(c=>c.includes(ma)&&c.includes(mb));
+  if(ad===2)return inC;
+  if(ad<=4)return level>=2&&inC&&(level>=3||[0,4].includes(ma)||[0,4].includes(mb));
+  if(ad===5)return level>=3&&inC;
+  if(ad===7)return level>=3&&ma===mb&&(ma===0||ma===4);
+  return false}
+function mdDegrees(n,level,minor){
+  for(let tries=0;tries<600;tries++){
+    const d=[rnd(level===1?[0,0,0,2,4]:[0,0,2,4,4,-3])];let ok=true;
+    for(let k=1;k<n-2&&ok;k++){const a=d[k-1],pp=k>1?d[k-2]:null,leap=pp!=null&&Math.abs(a-pp)>=3;
+      const opts=[];
+      for(let iv=-7;iv<=7;iv++){const b=a+iv;if(b<-5||b>10||!mdMove(a,b,level,minor))continue;
+        if(leap&&!(Math.abs(iv)===1&&Math.sign(iv)!==Math.sign(a-pp)))continue;
+        if(iv===0&&k>1&&d[k-2]===a)continue;
+        const w=iv===0?.05:Math.abs(iv)===1?.62:Math.abs(iv)===2?.24:.1;opts.push([b,w])}
+      if(!opts.length){ok=false;break}
+      let r=Math.random()*opts.reduce((s,x)=>s+x[1],0);d.push(opts.find(x=>(r-=x[1])<=0)[0])}
+    if(!ok)continue;
+    const a=d[n-3],F=[0,7,-7].reduce((m,f)=>Math.abs(f-a)<Math.abs(m-a)?f:m),pens=shuffle([F+1,F-1]).filter(pn=>mdMove(a,pn,level,minor)&&mdMove(pn,F,level,minor)&&!(n>=4&&Math.abs(a-d[n-4])>=3&&!(Math.abs(pn-a)===1&&Math.sign(pn-a)!==Math.sign(a-d[n-4])))&&!(pn===a&&n>=4&&d[n-4]===a));
+    if(!pens.length)continue;d.push(pens[0],F);
+    const lo=Math.min(...d),hi=Math.max(...d);if(hi-lo>(level===1?7:9)||hi-lo<3)continue;
+    return d}
+  return null}
+function mdGen(level,meterSel,clefSel,keys){
+  for(;;){
+    const mk=meterSel==='both'?(Math.random()<.5?'s':'c'):meterSel==='compound'?'c':'s',M=MD_M[mk];
+    const minor=keys==='both'?Math.random()<.5:keys==='minor',lim=level===1?3:4,s=Math.floor(Math.random()*(2*lim+1))-lim;
+    const clef=clefSel==='both'?(Math.random()<.5?'treble':'bass'):clefSel;
+    const pool=[...MD_CELL[mk][level],...MD_CELL[mk][level],...(level>1?MD_CELL[mk][level-1]:[]),...(level>2?MD_CELL[mk][1]:[])];
+    const durs=[];let longs=0;
+    for(let m=0;m<4;m++){for(let h=0;h<2;h++){
+      if(m===3&&h===1){durs.push(M.seg);break}
+      let c;do{c=rnd(pool)}while((c.length===1&&(longs>=1||m===0&&h===0))||(m===3&&c.some(x=>x<2)));
+      if(c.length===1)longs++;durs.push(...c)}}
+    if(durs.length<9||durs.length>[0,16,18,22][level])continue;
+    const deg=mdDegrees(durs.length,level,minor);if(!deg)continue;
+    const name=(minor?MIN:MAJ)[s+7],t=parse(name),tp=PC[t.l]+t.a,base=clef==='treble'?[27,41,34]:[14,29,22];
+    let best=null;for(let o=1;o<=5;o++){const i0=o*7+t.l,is=deg.map(x=>i0+x),over=is.reduce((v,i)=>v+Math.max(0,base[0]-i,i-base[1]),0),c=Math.abs(is.reduce((a,b)=>a+b,0)/is.length-base[2]);
+      if(!best||over<best.over||(over===best.over&&c<best.c))best={i0,over,c}}
+    if(best.over)continue;
+    let tt=0;const notes=deg.map((x,k)=>{const i=best.i0+x,l=i%7,a=((tp+mdSem(x,minor)-PC[l])%12+18)%12-6,n={i,a,dur:durs[k],t:tt};tt+=durs[k];return n});
+    if(notes.some(n=>Math.abs(n.a)>1))continue;
+    return{s,minor,clef,mk,M,notes,name}}}
+/* rests in time for each note */
+const mdTimes=ns=>{let t=0;return ns.map(n=>{const r=t;t+=n.dur;return r})};
+/* which accidental each note shows: the key signature, then any accidental earlier in the same measure, carries */
+function mdShown(mel,notes){const ts=mdTimes(notes);let m=-1,carry={};
+  return notes.map((n,k)=>{const mi=Math.floor(ts[k]/mel.M.mLen);if(mi!==m){m=mi;carry={}}
+    const cur=carry[n.i]??kSig(mel.s,n.i%7);carry[n.i]=n.a;return n.a!==cur?n.a:null})}
+function mdDefaultAcc(mel,notes,k,i){const ts=mdTimes(notes),mi=Math.floor(ts[k]/mel.M.mLen);let a=kSig(mel.s,i%7);
+  for(let j=0;j<k;j++)if(Math.floor(ts[j]/mel.M.mLen)===mi&&notes[j].i===i)a=notes[j].a;return a}
+
+/* draw a four-measure melody on two systems; returns note positions for tapping */
+/* two measures per line, or one per line on narrow screens */
+const mdGeo=per=>per===1?{per:1,W:440,B:[118,262,406,550],H:592}:{per:2,W:760,B:[118,270],H:316};
+function mdLayout(mel,G){const P=G.per,hdr=k=>24+52+17*Math.abs(mel.s)+(k===0?40:0)+8;
+  return{hdr,mw:k=>(G.W-10-hdr(k))/P,sys:t=>Math.floor(Math.min(3,Math.floor(t/mel.M.mLen))/P),
+    x(t){const M=mel.M,m=Math.min(3,Math.floor(t/M.mLen)),k=Math.floor(m/P),w=this.mw(k);return hdr(k)+(m%P)*w+22+((t-m*M.mLen)/M.mLen)*(w-40)}}}
+function mdDraw(svg,mel,notes,o={}){
+  const G=o.G||mdGeo(2),M=mel.M,L=mdLayout(mel,G),base=mel.clef==='treble'?30:18,mid=base+4,max=4*M.mLen;
+  const yy=(k,i)=>G.B[k]-(i-base)*SP;let h='';
+  const tsg=v=>[...String(v)].map(c=>String.fromCharCode(0xE080+(+c))).join('');
+  for(let k=0;k<G.B.length;k++){const B=G.B[k],last=k===G.B.length-1;
+    for(let j=0;j<5;j++)h+=`<line class="ln" x1="12" x2="${G.W-8}" y1="${B-j*16}" y2="${B-j*16}"/>`;
+    h+=`<line class="ln" x1="12" x2="12" y1="${B-64}" y2="${B}"/>`;
+    h+=`<g transform="translate(4,0)">${clefSVG(mel.clef,B)}</g>`;
+    let x=24+52;sigList(mel.s).forEach(n=>{const it=(n.a>0?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31])[(n.a>0?SH:FL).indexOf(n.l)]-(mel.clef==='treble'?0:14);h+=acc(n.a,x+5,yy(k,it));x+=17});
+    if(k===0)h+=`<text x="${x+18}" y="${B-48}" text-anchor="middle" style="font-family:Bravura;font-size:64px;fill:var(--ink)">${tsg(M.n)}</text><text x="${x+18}" y="${B-16}" text-anchor="middle" style="font-family:Bravura;font-size:64px;fill:var(--ink)">${tsg(M.d)}</text>`;
+    const w=L.mw(k),x0=L.hdr(k);
+    for(let j=1;j<=G.per;j++){const bx=x0+j*w;
+      h+=last&&j===G.per?`<line class="ln" x1="${bx-7}" x2="${bx-7}" y1="${B-64}" y2="${B}"/><rect x="${bx-4}" y="${B-64}" width="4.5" height="64" fill="var(--ink)"/>`:`<line class="ln" x1="${bx}" x2="${bx}" y1="${B-64}" y2="${B}"/>`;
+      h+=`<text class="step" x="${x0+(j-1)*w+6}" y="${B-76}">${k*G.per+j}</text>`}}
+  const ts=mdTimes(notes),shown=mdShown(mel,notes),xs=ts.map(t=>L.x(t)),sy=ts.map(t=>L.sys(t));
+  const col=k=>{const c=o.cls&&o.cls[k];return c?`var(--${c})`:'var(--ink)'};
+  /* the given first pitch, until the first note is written */
+  if(o.ghost&&!notes.length){const g=mel.notes[0],x=L.x(0),y=yy(0,g.i);h+=mdLedger(x,g.i,base,y0=>yy(0,y0));
+    h+=`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="5.4" transform="rotate(-22 ${x} ${y})" fill="var(--soft)"/>`;
+    const sa=g.a!==kSig(mel.s,g.i%7)?g.a:null;if(sa!=null)h+=acc(sa,x-20,y);
+    h+=`<text class="step" x="${x}" y="${G.B[0]+40}" text-anchor="middle">first pitch</text>`}
+  /* beam groups: eighths and shorter inside one beat */
+  const fl=d=>d<=1?2:d<=3?1:0,grp=notes.map(()=>null);
+  notes.forEach((n,k)=>{if(!fl(n.dur))return;const bt=Math.floor(ts[k]/M.beat);
+    if(k>0&&grp[k-1]!=null&&Math.floor(ts[k-1]/M.beat)===bt&&ts[k-1]+notes[k-1].dur===ts[k])grp[k]=grp[k-1];else grp[k]=k});
+  const members=g=>notes.map((_,j)=>j).filter(j=>grp[j]===g);
+  const dirOf=k=>{const g=grp[k],ms=g!=null?members(g):[k];if(ms.length<2)return notes[k].i<mid?1:-1;
+    const avg=ms.reduce((s,j)=>s+notes[j].i,0)/ms.length;return avg<mid?1:-1};
+  const stemEnd={};
+  notes.forEach((n,k)=>{const x=xs[k],k2=sy[k],y=yy(k2,n.i),c=col(k),D=DUR[n.dur]||{b:.25,d:0},up=dirOf(k)>0;
+    h+=mdLedger(x,n.i,base,i=>yy(k2,i));
+    if(o.sel===k)h+=`<rect x="${x-13}" y="${G.B[k2]-112}" width="26" height="150" rx="8" fill="var(--sel)" opacity=".12"/>`;
+    const hollow=D.b>=.5;
+    h+=hollow?`<ellipse cx="${x}" cy="${y}" rx="${D.b===1?8.6:7.4}" ry="5.4" transform="rotate(${D.b===1?0:-22} ${x} ${y})" style="fill:none;stroke:${c};stroke-width:${D.b===1?2.8:2.2}"/>`
+      :`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="5.4" transform="rotate(-22 ${x} ${y})" fill="${c}"/>`;
+    if(D.d)h+=`<circle cx="${x+13}" cy="${(n.i-base)%2===0?y-6:y}" r="2.4" fill="${c}"/>`;
+    if(shown[k]!=null)h+=acc(shown[k],x-20,y,o.cls&&o.cls[k]==='bad'?'badc':o.cls&&o.cls[k]==='ok'?'okc':undefined);
+    if(D.b<1){const g=grp[k],ms=g!=null?members(g):[k],beamed=ms.length>1;
+      let end;if(beamed){const ys=ms.map(j=>yy(sy[j],notes[j].i));end=up?Math.min(...ys)-30:Math.max(...ys)+30}else end=up?y-30:y+30;
+      const sx=up?x+6.6:x-6.6;stemEnd[k]={sx,end};
+      h+=`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${end}" stroke="${c}" stroke-width="1.6"/>`;
+      if(!beamed)for(let f=0;f<fl(n.dur);f++){const t=end+(up?f*7:-f*7);
+        h+=up?`<path d="M${sx} ${t}c1 7 12 9 9 21c3-9-4-12-9-13z" fill="${c}"/>`:`<path d="M${sx} ${t}c1 -7 12 -9 9 -21c3 9 -4 12 -9 13z" fill="${c}"/>`}}});
+  const seen=new Set();
+  notes.forEach((n,k)=>{const g=grp[k];if(g==null||seen.has(g))return;seen.add(g);const ms=members(g);if(ms.length<2)return;
+    const up=dirOf(ms[0])>0,sx=j=>stemEnd[j].sx,e=stemEnd[ms[0]].end,c=col(ms[0]),bh=4.6;
+    const yl=lv=>up?e+(lv-1)*7.5:e-(lv-1)*7.5-bh;
+    h+=`<rect x="${sx(ms[0])-.8}" y="${yl(1)}" width="${sx(ms.at(-1))-sx(ms[0])+1.6}" height="${bh}" fill="${c}"/>`;
+    ms.forEach((j,q)=>{if(fl(notes[j].dur)<2)return;const nx=ms[q+1],pv=ms[q-1];
+      if(nx!=null&&fl(notes[nx].dur)>=2)h+=`<rect x="${sx(j)-.8}" y="${yl(2)}" width="${sx(nx)-sx(j)+1.6}" height="${bh}" fill="${c}"/>`;
+      else if(!(pv!=null&&fl(notes[pv].dur)>=2)){const left=nx==null;h+=`<rect x="${left?sx(j)-10:sx(j)-.8}" y="${yl(2)}" width="10.8" height="${bh}" fill="${c}"/>`}})});
+  /* where the next note goes */
+  const tot=ts.length?ts.at(-1)+notes.at(-1).dur:0;let caret=null;
+  if(o.caret&&tot<max){const x=L.x(tot)+(notes.length&&tot%M.mLen===0?0:0),k=L.sys(tot);caret={x,k};
+    h+=`<line x1="${x}" x2="${x}" y1="${G.B[k]-78}" y2="${G.B[k]+14}" stroke="var(--sel)" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>`}
+  svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);svg.innerHTML=h;
+  return{xs,sy,caret,tot}}
+function mdLedger(x,i,base,y){let h='';for(let L=base-2;L>=i;L-=2)h+=`<line class="ln" x1="${x-13}" x2="${x+13}" y1="${y(L)}" y2="${y(L)}"/>`;
+  for(let L=base+10;L<=i;L+=2)h+=`<line class="ln" x1="${x-13}" x2="${x+13}" y1="${y(L)}" y2="${y(L)}"/>`;return h}
+
+/* AP scoring guidelines for melodic dictation (9 points) */
+function mdGrade(mel,notes){
+  const M=mel.M,L=M.seg,max=4*M.mLen,O=mel.notes,R=notes.map((n,k,a)=>({...n,t:mdTimes(a)[k]}));
+  const tot=R.length?R.at(-1).t+R.at(-1).dur:0;
+  const wins=ns=>{const end=ns.length?ns.at(-1).t+ns.at(-1).dur:0,B=new Set([...ns.map(n=>n.t),end]),out=[];
+    ns.forEach(n=>{const s=n.t;if(B.has(s+L))out.push({s,key:ns.filter(q=>q.t>=s&&q.t<s+L).map(q=>`${q.t-s}:${q.dur}:${q.i}:${q.a}`).join('|')})});return out};
+  const WO=wins(O),WR=wins(R),pairs=[];
+  WO.forEach(a=>WR.forEach(b=>{if(a.key===b.key&&Math.abs(a.s-b.s)<=L)pairs.push({o:a.s,r:b.s})}));
+  pairs.sort((a,b)=>a.o-b.o||a.r-b.r);
+  const f=pairs.map(()=>({n:1,prev:-1}));
+  pairs.forEach((q,j)=>{for(let i=0;i<j;i++){const p=pairs[i];if(p.o+L<=q.o&&p.r+L<=q.r&&f[i].n+1>f[j].n)f[j]={n:f[i].n+1,prev:i}}});
+  let bi=-1;f.forEach((x,j)=>{if(bi<0||x.n>f[bi].n)bi=j});
+  const chosen=[];for(let j=bi;j>=0;j=f[j].prev)chosen.unshift(pairs[j]);
+  const segs=Math.min(8,chosen.length),full=tot===max,bonus=segs>=1&&full?1:0,reg=segs+bonus;
+  /* alternate guides: fixed half-measure segments, pitches only or rhythm only */
+  let ap=0,ar=0;
+  for(let k=0;k<8;k++){const a=O.filter(n=>n.t>=k*L&&n.t<(k+1)*L),b=R.filter(n=>n.t>=k*L&&n.t<(k+1)*L);if(!a.length||!b.length)continue;
+    if(a.length===b.length&&a.every((n,j)=>n.i===b[j].i&&n.a===b[j].a))ap++;
+    if(a.length===b.length&&a.every((n,j)=>n.t===b[j].t&&n.dur===b[j].dur))ar++}
+  const altP=Math.min(4,ap/2),altR=Math.min(2,ar/4),alt=Math.max(altP,altR);
+  const rnd2=x=>{const fr=x-Math.floor(x);if(fr===0)return x;if(fr===.5)return x<2?Math.ceil(x):Math.floor(x);return Math.round(x)};
+  const useAlt=reg<4&&alt>reg,final=useAlt?rnd2(alt):reg;
+  const okNote=R.map(n=>chosen.some(c=>n.t>=c.r&&n.t<c.r+L));
+  return{segs,bonus,reg,full,ap,ar,altP,altR,alt,useAlt,final,okNote,chosen,tot,max}}
+
+{
+  const p='md';
+  $('v-melodic-dictation').innerHTML=`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
+    <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
+    <p class="text-body-secondary mb-0" id="${p}-key"></p>
+    <h2 class="ks-title">Write the melody you hear</h2>
+    ${dictPlayHTML(p,[['m0','m. 1','Play measure 1'],['m1','m. 2','Play measure 2'],['m2','m. 3','Play measure 3'],['m3','m. 4','Play measure 4']])}
+    <div class="scroll"><svg class="staff md tap" id="${p}-svg" viewBox="0 0 760 316" role="img" aria-label="Staff for your melody: four measures"></svg></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center my-2">
+      <div class="btn-group md-dur" id="${p}-dur" role="group" aria-label="Note value">${[[16,'','whole note'],[8,'','half note'],[4,'','quarter note'],[2,'','eighth note'],[1,'','sixteenth note']].map(([d,g,t])=>`<button type="button" class="${SEGB}" data-d="${d}" aria-label="${t}"><span class="smufl">${g}</span></button>`).join('')}</div>
+      <button type="button" class="${BTN} md-dot" id="${p}-dot" aria-pressed="false" aria-label="Dotted"><span class="smufl"></span> Dot</button>
+      <div class="d-flex gap-1 pw-acc" id="${p}-acc" role="group" aria-label="Accidental for the selected note">${[[-1,'♭'],[0,'♮'],[1,'♯']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['flat','natural','sharp'][a+1]}">${t}</button>`).join('')}</div>
+      <div class="btn-group nudge" id="${p}-nudge" role="group" aria-label="Move the selected note"><button type="button" class="${BTN}" data-d="1" aria-label="Move the selected note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move the selected note down a step">▼</button></div>
+      <button type="button" class="${BTN}" id="${p}-erase">Erase note</button>
+    </div>
+    <p class="text-body-secondary small mb-0">Pick a note value, then tap the staff to add the next note where the dashed line is. Tap a note to select it: then tap higher or lower, or use ▲ ▼, to move it, and the note-value buttons change its rhythm. ♭ ♮ ♯ and ▲ ▼ work on the selected note, or on the last note you wrote. Notes follow the key signature. Keys: ← → select, ↑ ↓ move, Backspace erases.</p>
+    <div class="md-msg small" id="${p}-msg" aria-live="polite"></div>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-show">Show the melody</button><button type="button" class="${BTN}" id="${p}-clear">Clear my notes</button><button type="button" class="${BTN}" id="${p}-next">New melody</button></div>
+    <div id="${p}-res" class="pw-res" aria-live="polite"></div>
+    <div id="${p}-ans" class="d-none mt-3"><h3 class="fs-5 mb-1">The melody</h3><div class="scroll"><svg class="staff md" id="${p}-ans-svg" viewBox="0 0 760 316" role="img" aria-label="The melody that was played"></svg></div></div>
+  </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
+    <h3 class="ks-h">Melodic dictation</h3>
+    <p class="mb-0">Hear a short melody, remember it, and write its pitches and rhythm. The key signature, meter and first pitch are given.</p>
+    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> four measures with no rests, in treble or bass clef.</li><li><b>Given:</b> the key signature, meter and first pitch. You still write the first note's rhythm.</li><li><b>Playings:</b> three or four, with a 30-second pause after the first and 1-minute pauses after the rest. The pulse is set before the melody starts.</li><li><b>Accidentals:</b> use ones that fit the key, such as the raised leading tone in minor.</li></ul></div>
+    <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> just listen. Sing it back, find the tonic and notice how it ends.</li><li><b>Playing 2:</b> rhythm. Say it in Takadimi and write the note values.</li><li><b>Playing 3:</b> pitches. Hear each note as a scale degree. Skips usually outline the tonic or dominant chord.</li><li><b>Playing 4:</b> check and fill gaps. Most melodies end <span class="sd">2</span>–<span class="sd">1</span> or <span class="sd">7</span>–<span class="sd">1</span>.</li></ul></div>
+    <div class="tip"><h3>How It's Scored</h3>The AP guidelines (9 points):<ul><li><b>Segments:</b> half a measure (in 6/8, three eighth notes). 1 point for each segment right in both pitch and rhythm, up to 8. A right segment still counts if it is shifted by up to one segment.</li><li><b>Extra point:</b> +1 when at least one segment is right and every measure has the right number of beats, so a perfect answer earns 9.</li><li><b>Alternate guides:</b> below 4 points, you get the better of ½ point per segment with the right pitches (up to 4) or ¼ point per segment with the right rhythm (up to 2).</li></ul></div>
+    <div class="tip"><h3>Practice or Exam</h3><ul><li><b>Practice:</b> replay the melody, or one measure, as often as you like. The tonic chord helps you find the key.</li><li><b>Exam:</b> four playings with the exam's pauses, and no replays.</li></ul></div>
+  </div></div></div></div>`;
+  const st={level:'1',meter:'simple',clef:'treble',keys:'major',tempo:'mod',mel:null,notes:[],sel:null,dur:4,dot:false,checked:false,scored:false,shown:false,marks:null};
+  $(p+'-segs').innerHTML=segHTML(p+'-level','Level',[['1','Steps'],['2','Skips'],['3','AP style']])+segHTML(p+'-meter','Meter',[['simple','4/4'],['compound','6/8'],['both','Both']])+
+    segHTML(p+'-clef','Clef',[['treble','Treble'],['bass','Bass'],['both','Both']])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-tempo','Tempo',[['slow','Slow'],['mod','Moderato']]);
+  const svg=$(p+'-svg'),msg=$(p+'-msg');let lay=null;
+  const say=t=>{msg.textContent=t||''};
+  const spu=()=>{const M=st.mel.M,bpm=M.comp?(st.tempo==='slow'?42:56):(st.tempo==='slow'?60:84);return 60/bpm/M.beat};
+  const evs=(ns,from=0,countIn=false)=>{const u=spu(),M=st.mel.M,ev=[];let off=0;
+    if(countIn){const beats=M.comp?2:4;for(let b=0;b<beats;b++)ev.push({t:b*M.beat*u,click:true,acc:b===0});off=beats*M.beat*u}
+    ns.forEach(n=>ev.push({t:off+(n.t-from)*u,m:midi(n.i,n.a),d:n.dur*u*.94,v:.24}));return ev};
+  const ctl=dictCtl(p,{what:'melody',full:c=>evs(st.mel.notes,0,c),
+    tonic(){const t=parse(st.mel.name),i0=(st.mel.clef==='treble'?4:3)*7+t.l,tp=PC[t.l]+t.a;return[0,2,4].map(x=>{const i=i0+x,l=i%7;return{t:0,m:midi(i,((tp+mdSem(x,st.mel.minor)-PC[l])%12+18)%12-6),d:1.4,v:.17}})},
+    extra(x){const m=+x.slice(1),M=st.mel.M;return evs(st.mel.notes.filter(n=>n.t>=m*M.mLen&&n.t<(m+1)*M.mLen),m*M.mLen)}});
+  const pickGeo=()=>{const w=svg.parentElement.clientWidth;return mdGeo(w&&w<560?1:2)};let geo=mdGeo(2);
+  function draw(){const cls=st.marks?st.notes.map((_,k)=>st.marks[k]?'ok':'bad'):null;geo=pickGeo();
+    lay=mdDraw(svg,st.mel,st.notes,{G:geo,sel:st.checked?null:st.sel,ghost:true,caret:!st.checked&&st.sel==null,cls});
+    svg.setAttribute('aria-label',`Your melody: ${st.notes.length?st.notes.map(n=>nameOct(n.i,n.a)+' '+DUR_NAME[n.dur]).join(', '):'no notes yet'}`);
+    $(p+'-dur').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d,on=d===st.dur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+      b.disabled=st.mel.M.comp&&d===16});
+    $(p+'-dot').classList.toggle('active',st.dot);$(p+'-dot').setAttribute('aria-pressed',st.dot);
+    const n=cur();$(p+'-acc').querySelectorAll('button').forEach(b=>{b.disabled=!n;b.classList.toggle('sel',!!n&&+b.dataset.a===n.a)});
+    $(p+'-nudge').querySelectorAll('button').forEach(b=>b.disabled=!n);$(p+'-erase').disabled=!st.notes.length}
+  /* the selected note, or else the note just written */
+  const ci=()=>st.sel!=null?st.sel:st.notes.length?st.notes.length-1:null,cur=()=>ci()!=null?st.notes[ci()]:null;
+  const fits=ns=>{const M=st.mel.M,ts=mdTimes(ns);return ns.every((n,k)=>ts[k]%M.mLen+n.dur<=M.mLen)&&(!ns.length||ts.at(-1)+ns.at(-1).dur<=4*M.mLen)};
+  const dval=()=>st.dot?(st.dur===16?null:st.dur*1.5):st.dur;
+  function edited(){st.marks=null;if(st.checked){st.checked=false;$(p+'-res').innerHTML=''}}
+  function setPitch(k,i){const n=st.notes[k];n.i=i;n.a=mdDefaultAcc(st.mel,st.notes,k,i);edited()}
+  const range=()=>st.mel.clef==='treble'?[24,43]:[10,31];
+  function append(i){const d=dval();if(!d){say('A whole note cannot be dotted in 4/4.');return}
+    const ns=[...st.notes,{i,a:0,dur:d}];if(!fits(ns)){const M=st.mel.M,t=mdTimes(st.notes),tot=st.notes.length?t.at(-1)+st.notes.at(-1).dur:0,left=tot>=4*M.mLen?0:M.mLen-tot%M.mLen;
+      say(left?`${cap(art(DUR_NAME[d]))} ${DUR_NAME[d]} does not fit: only ${DUR_NAME[left]?art(DUR_NAME[left])+' '+DUR_NAME[left]:left+' sixteenths'} of space is left in this measure.`:'All four measures are full. Select a note to change it, or erase one.');return}
+    ns.at(-1).a=mdDefaultAcc(st.mel,ns,ns.length-1,i);st.notes=ns;say('');edited();draw()}
+  svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const B=geo.B,k=B.reduce((m,y,j)=>Math.abs(q.y-(y-32))<Math.abs(q.y-(B[m]-32))?j:m,0),base=st.mel.clef==='treble'?30:18,[lo,hi]=range(),i=Math.max(lo,Math.min(hi,Math.round(base+(B[k]-q.y)/SP)));
+    if(st.checked){st.checked=false;st.marks=null;$(p+'-res').innerHTML=''}
+    let best=-1;lay.xs.forEach((x,j)=>{if(lay.sy[j]===k&&Math.abs(x-q.x)<=15&&(best<0||Math.abs(x-q.x)<Math.abs(lay.xs[best]-q.x)))best=j});
+    if(best>=0){if(st.sel===best||st.notes[best].i!==i){setPitch(best,i)}st.sel=best;say('');draw();return}
+    if(lay.caret&&lay.caret.k===k&&q.x>=lay.caret.x-18){st.sel=null;append(i);return}
+    if(st.sel!=null){st.sel=null;draw()}});
+  $(p+'-dur').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.dur=+b.dataset.d;if(st.dur===16)st.dot=false;applyDur()};
+  $(p+'-dot').onclick=()=>{if(st.dur===16)return;st.dot=!st.dot;applyDur()};
+  function applyDur(){if(st.sel!=null){const d=dval(),ns=st.notes.map((n,k)=>k===st.sel?{...n,dur:d}:n);
+      if(d&&fits(ns)){st.notes=ns;say('');edited()}else say(d?`Changing it to ${art(DUR_NAME[d])} ${DUR_NAME[d]} would move a later note across a bar line. Erase the notes after it first, then rewrite them.`:'A whole note cannot be dotted in 4/4.')}
+    draw()}
+  $(p+'-acc').onclick=e=>{const b=e.target.closest('button'),n=cur();if(!b||!n)return;n.a=+b.dataset.a;edited();draw()};
+  const nudge=d=>{const n=cur();if(!n)return;const [lo,hi]=range();setPitch(ci(),Math.max(lo,Math.min(hi,n.i+d)));draw()};
+  $(p+'-nudge').onclick=e=>{const b=e.target.closest('button');if(b)nudge(+b.dataset.d)};
+  function erase(){if(!st.notes.length)return;const k=st.sel??st.notes.length-1,ns=st.notes.filter((_,j)=>j!==k);
+    if(!fits(ns)){say('Erasing that note would push a later note across a bar line. Erase from the end, or change note values first.');return}
+    st.notes=ns;st.sel=st.sel==null?null:ns.length?Math.min(k,ns.length-1):null;if(st.sel!=null&&k>=ns.length)st.sel=null;say('');edited();draw()}
+  $(p+'-erase').onclick=erase;
+  window.addEventListener('keydown',e=>{if(view!=='melodic-dictation'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;const K=e.key;
+    if(K==='ArrowUp'||K==='ArrowDown'){if(cur()){nudge(K==='ArrowUp'?1:-1);e.preventDefault()}}
+    else if(K==='ArrowLeft'||K==='ArrowRight'){if(!st.notes.length)return;const n=st.notes.length;st.sel=st.sel==null?(K==='ArrowLeft'?n-1:null):st.sel+(K==='ArrowLeft'?-1:1);
+      if(st.sel!=null&&(st.sel<0))st.sel=0;if(st.sel!=null&&st.sel>=n)st.sel=null;draw();e.preventDefault()}
+    else if(K==='Backspace'||K==='Delete'){erase();e.preventDefault()}
+    else if(K==='Escape'){st.sel=null;draw()}});
+  function showAns(){$(p+'-ans').classList.remove('d-none');mdDraw($(p+'-ans-svg'),st.mel,st.mel.notes.map(n=>({i:n.i,a:n.a,dur:n.dur})),{G:pickGeo()});st.shown=true}
+  $(p+'-check').onclick=()=>{if(!st.notes.length){say('Write some notes first.');return}
+    const g=mdGrade(st.mel,st.notes);st.checked=true;st.sel=null;st.marks=g.okNote;draw();
+    const perfect=g.final===9;
+    const lines=[`<b>Regular guide:</b> ${g.segs} segment${g.segs===1?'':'s'} right in pitch and rhythm${g.bonus?' + 1 extra point':''} = ${g.reg}.`];
+    if(!g.full)lines.push('Some beats are still missing. The melody fills all four measures, and the extra point needs every measure complete.');
+    if(g.reg<4)lines.push(`<b>Alternate guides:</b> ${g.ap} segment${g.ap===1?'':'s'} with the right pitches (${g.altP}) or ${g.ar} with the right rhythm (${g.altR}).${g.useAlt?` The better total, ${g.alt}, rounds to ${g.final}.`:' The regular guide is higher.'}`);
+    $(p+'-res').innerHTML=`<div class="fb alert mt-3 mb-0 ${perfect?'alert-success':'alert-danger'}"><b>${perfect?'Full credit':'Score'}: ${g.final}/9.</b> ${perfect?'Every pitch and rhythm is right.':'Green notes are in segments that earned credit; red notes are not. Fix them and check again, or show the melody.'}<ul class="pw-err">${lines.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    if(st.shown)showAns();
+    if(!st.scored&&g.full){st.scored=true;score(p,perfect)}};
+  $(p+'-show').onclick=()=>{showAns();if(!st.scored){st.scored=true;tStop(p)}};
+  $(p+'-clear').onclick=()=>{st.notes=[];st.sel=null;say('');edited();draw()};
+  function next(){ctl.reset();tStart(p);
+    st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,checked:false,scored:false,shown:false,marks:null});
+    if(st.mel.M.comp&&st.dur===16)st.dur=4;
+    $(p+'-key').textContent=`${keyName(st.mel.s,st.mel.minor)} · ${st.mel.M.n}/${st.mel.M.d} · ${st.mel.clef} clef · first pitch ${nameOct(st.mel.notes[0].i,st.mel.notes[0].a)}`;
+    $(p+'-res').innerHTML='';$(p+'-ans').classList.add('d-none');say('');draw()}
+  svg._f=draw;$(p+'-ans-svg')._f=()=>{if(st.shown)showAns()};
+  let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='melodic-dictation'){const g=pickGeo();if(g.per!==geo.per){draw();if(st.shown)showAns()}}},150)});
+  $(p+'-next').onclick=next;
+  seg(p+'-level',()=>st.level,m=>{st.level=m;next()});seg(p+'-meter',()=>st.meter,m=>{st.meter=m;next()});
+  seg(p+'-clef',()=>st.clef,m=>{st.clef=m;next()});seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});seg(p+'-tempo',()=>st.tempo,m=>{st.tempo=m});
+  drawScore(p);next();
+  window.mdDebug={st,gen:mdGen,grade:mdGrade,AU};
+}
+
+/* ---------- Harmonic Dictation ----------
+   A four-part progression is played; the student writes the soprano and bass and the Roman numerals with figures.
+   Scored like AP Questions 3 and 4: 1 point per soprano pitch, 1 per bass pitch (any octave), 1 per chord symbol (½ without the right figures). */
+{
+  const p='hd';
+  const HDT={1:['I V I V7 I','I V6 I V7 I','I V43 I6 V7 I','I vii6 I6 V I','I V65 I V7 I','I I6 V V7 I','I V42 I6 V7 I','I V I6 V7 I','I V6 I V I'],
+    2:['I V6 I IV ii6 V I','I I6 IV ii6 I64c V I','I V43 I6 IV V7 I','I vii6 I6 ii6 V7 I','I IV I6 ii65 V7 I','I ii6 V I vi IV V','I vi ii6 I64c V7 I','I V42 I6 IV V7 I','I vi IV ii6 V7 vi','I IV V vi ii6 V7 I'],
+    3:['I V6 I IV I6 ii6 I64c V I','I I6 IV V vi ii6 I64c V I','I V43 I6 ii6 V vi IV V7 I','I vii6 I6 IV V vi ii65 V7 I','I V65 I IV I6 ii6 I64c V7 I','I V42 I6 IV V vi IV V7 I','I vi IV ii6 V I6 IV V7 I','I I6 ii6 V I IV ii6 V7 vi','I V I6 ii65 V7 I IV V I','I vi ii6 V I V6 I IV V']};
+  const FIGS=[['','none'],['6','6'],['64','6/4'],['7','7'],['65','6/5'],['43','4/3'],['42','4/2']];
+  /* the smoothest voicing often parks the soprano on one note, which makes a dull dictation:
+     try several good voicings and keep the one whose soprano moves most (by step), ending on the tonic after V */
+  function hdVoice(chs){let best=null,bs=-1e9;
+    for(let r=0;r<36;r++){const v=solveProg(chs);if(!v)continue;const S=v.map(x=>x.v[0].p);let sc=0;
+      for(let k=1;k<S.length;k++){const d=Math.abs(S[k]-S[k-1]);sc+=d===0?-1.2:d<=2?1.4:d<=4?.8:0;if(k>1&&S[k]===S[k-1]&&S[k-1]===S[k-2])sc-=2}
+      const last=chs.at(-1);if(last.d===0&&v.at(-1).v[0].m===0)sc+=2;
+      if(sc>bs){bs=sc;best=v}}
+    return best}
+  const figOf=ch=>ch.sz===4?['7','65','43','42'][ch.inv]:['','6','64'][ch.inv];
+  $('v-harmonic-dictation').innerHTML=`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
+    <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
+    <p class="text-body-secondary mb-0" id="${p}-key"></p>
+    <h2 class="ks-title">Write the soprano, bass and Roman numerals</h2>
+    ${dictPlayHTML(p,[['sop','Soprano only'],['bass','Bass only']])}
+    <div class="scroll"><div class="hd-wrap"><svg class="staff pw tap" id="${p}-svg" viewBox="0 0 520 342" role="img" aria-label="Grand staff for the soprano and bass"></svg>
+    <div class="hd-rn" id="${p}-rnrow"></div></div></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center my-2">
+      <div class="btn-group seg pw-voice" id="${p}-voice" role="group" aria-label="Voice to write"><button type="button" class="${SEGB}" data-v="0" aria-label="Soprano">S</button><button type="button" class="${SEGB}" data-v="3" aria-label="Bass">B</button></div>
+      <div class="d-flex gap-1 pw-acc" id="${p}-acc" role="group" aria-label="Accidental for the selected note">${[[-1,'♭'],[0,'♮'],[1,'♯']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['flat','natural','sharp'][a+1]}">${t}</button>`).join('')}</div>
+      <div class="btn-group nudge" id="${p}-nudge" role="group" aria-label="Move the selected note"><button type="button" class="${BTN}" data-d="1" aria-label="Move the selected note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move the selected note down a step">▼</button></div>
+      <button type="button" class="${BTN}" id="${p}-erase">Erase note</button>
+    </div>
+    <p class="text-body-secondary small mb-0">Tap the treble staff for the soprano and the bass staff for the bass, in each chord's column. ▲ ▼ (or the arrow keys) move the selected note a step; ← → change chord. Under each chord, choose the Roman numeral and its figures.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-model">Show the answer</button><button type="button" class="${BTN}" id="${p}-clear">Clear my answer</button><button type="button" class="${BTN}" id="${p}-next">New progression</button></div>
+    <div id="${p}-res" class="pw-res" aria-live="polite"></div>
+  </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
+    <h3 class="ks-h">Harmonic dictation</h3>
+    <p class="mb-0">Hear a four-part progression. Write the soprano and bass, then name every chord with a Roman numeral and its inversion figures.</p>
+    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> nine chords in four parts. You write only the soprano and bass.</li><li><b>Given:</b> the soprano and bass notes of the first chord and its Roman numeral.</li><li><b>Playings:</b> four, with a 30-second pause after the first and 1-minute pauses after the rest.</li><li><b>Numerals:</b> each chord gets a Roman numeral and Arabic figures for its inversion.</li></ul></div>
+    <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> the bass line, as scale degrees.</li><li><b>Playing 2:</b> the soprano line. Listen for the cadence at the end.</li><li><b>Playing 3:</b> Roman numerals. The bass note narrows the choices and the soprano confirms one.</li><li><b>Playing 4:</b> check inversions, the cadence, and any chord you are unsure of.</li></ul></div>
+    <div class="tip"><h3>Bass Notes and Likely Chords</h3><div class="scroll"><table class="table ref mb-0"><thead><tr><th>Bass</th><th style="text-align:left">Likely chords</th></tr></thead><tbody>
+      <tr><td><span class="sd">1</span></td><td style="text-align:left">I</td></tr>
+      <tr><td><span class="sd">2</span></td><td style="text-align:left">V4/3 or vii°6 (between I and I6), ii</td></tr>
+      <tr><td><span class="sd">3</span></td><td style="text-align:left">I6</td></tr>
+      <tr><td><span class="sd">4</span></td><td style="text-align:left">IV, ii6, ii6/5, V4/2 (then I6)</td></tr>
+      <tr><td><span class="sd">5</span></td><td style="text-align:left">V, V7, or a cadential I6/4 just before V</td></tr>
+      <tr><td><span class="sd">6</span></td><td style="text-align:left">vi, often after V (deceptive) or before IV or ii6</td></tr>
+      <tr><td><span class="sd">7</span></td><td style="text-align:left">V6, V6/5 (then I)</td></tr>
+    </tbody></table></div></div>
+    <div class="tip"><h3>How It's Scored</h3>Like AP Questions 3 and 4 (24 points for nine chords):<ul><li><b>Pitches:</b> 1 point per soprano note and 1 per bass note. The bass may be in any octave; the soprano must be in the right one.</li><li><b>Chord symbols:</b> 1 point when the Roman numeral and its figures are right; ½ when only the Roman numeral is right. Upper or lower case both count.</li><li><b>Cadential 6/4:</b> write I6/4 or V6/4; both are accepted here.</li><li><b>Rounding:</b> a half point rounds up, except 23½ rounds down.</li></ul></div>
+  </div></div></div></div>`;
+  const st={level:'1',keys:'major',tempo:'mod',chs:[],sol:null,checked:false,scored:false,model:false};
+  $(p+'-segs').innerHTML=segHTML(p+'-level','Level',[['1','Tonic & dominant'],['2','Predominants'],['3','AP style']])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-tempo','Tempo',[['slow','Slow'],['mod','Moderato']]);
+  const E=pwEditor(p),rnrow=$(p+'-rnrow');
+  const spb=()=>60/(st.tempo==='slow'?48:66);
+  const evs=voices=>{const u=spb(),N=st.sol.length,ev=[];st.sol.forEach((c,k)=>{const d=(k===N-1?2:1)*u;voices.forEach(v=>{const n=c.v[v];ev.push({t:k*u,m:midi(n.i,n.a),d:d*.96,v:v===0||v===3?.17:.13})})});return ev};
+  const ctl=dictCtl(p,{what:'progression',full:()=>evs([0,1,2,3]),
+    tonic(){const T=st.chs[0].tones,r=T[0];return[{i:21+r.l,a:r.a},{i:28+r.l,a:r.a},{i:30+r.l,a:T[1].a},{i:32+r.l,a:T[2].a}].map(n=>({t:0,m:midi(n.i,n.a),d:1.4,v:.14}))},
+    extra:x=>evs(x==='sop'?[0]:[3])});
+  const sels=()=>[...rnrow.querySelectorAll('.hd-c')].map(c=>c.classList.contains('given')?{d:'',f:''}:{d:c.querySelector('[data-f="d"]').value,f:c.querySelector('[data-f="f"]').value});
+  function next(){ctl.reset();tStart(p);
+    let tries=0;
+    for(;;){const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor',key=rnd(minor?MIN:MAJ),s=(minor?MIN:MAJ).indexOf(key)-7;
+      if(Math.abs(s)>4&&tries<200){tries++;continue}
+      const chs=rnd(HDT[st.level]).split(' ').map(t=>pwChord(key,minor,pwToken(t,minor))),sol=hdVoice(chs);
+      if(sol||++tries>60){Object.assign(st,{minor,key,s,chs,sol,checked:false,scored:false,model:false});if(sol)break}}
+    const N=st.chs.length;
+    Object.assign(E,{H:300,s:st.s,chs:st.chs,figs:null,labels:null,sel:{k:1,v:0},marks:null,locked:false,
+      notes:st.sol.map((x,k)=>k===0?[{i:x.v[0].i,a:x.v[0].a},null,null,{i:x.v[3].i,a:x.v[3].a}]:[null,null,null,null]),
+      given:st.chs.map((_,k)=>k===0?[1,1,1,1]:[0,1,1,0])});
+    $(p+'-key').textContent=`${keyName(st.s,st.minor)} · ${N} chords · first chord given`;
+    rnrow.innerHTML=st.chs.map((c,k)=>k===0?`<div class="hd-c given"><span>1</span><b>${rnHTML(c.rn)}</b><small>given</small></div>`:
+      `<div class="hd-c"><span>${k+1}</span><select class="form-select" data-f="d" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${['I','II','III','IV','V','VI','VII'].map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select>
+       <select class="form-select" data-f="f" aria-label="Figures for chord ${k+1}">${FIGS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
+    $(p+'-res').innerHTML='';E.draw();layoutRN()}
+  /* line the numeral boxes up under the chord columns */
+  function layoutRN(){const vb=$(p+'-svg').viewBox.baseVal,xs0=30+64+17*Math.abs(st.s)+24,colW=78;
+    rnrow.style.width='100%';rnrow.style.paddingLeft=(xs0/vb.width*100)+'%';rnrow.style.paddingRight=((vb.width-xs0-colW*st.chs.length)/vb.width*100)+'%';
+    rnrow.style.gridTemplateColumns=`repeat(${st.chs.length},minmax(0,1fr))`}
+  E.onEdit=()=>{if(st.checked){st.checked=false;$(p+'-res').innerHTML='';E.marks=null}};
+  rnrow.addEventListener('change',()=>E.onEdit());
+  function grade(){const N=st.chs.length,rows={s:[],b:[],r:[]},bad=E.notes.map(()=>[0,0,0,0]),msgs=[],R=sels();
+    for(let k=1;k<N;k++){const sol=st.sol[k].v,sN=E.notes[k][0],bN=E.notes[k][3],ch=st.chs[k];
+      const sOK=!!sN&&sN.i===sol[0].i&&sN.a===sol[0].a,bOK=!!bN&&bN.i%7===sol[3].i%7&&bN.a===sol[3].a;
+      rows.s.push(+sOK);rows.b.push(+bOK);bad[k][0]=+!sOK;bad[k][3]=+!bOK;
+      const r=R[k],acc=ch.c64?[0,4]:[ch.d],want=figOf(ch),rOK=r.d!==''&&acc.includes(+r.d)?(r.f===want?1:.5):0;rows.r.push(rOK);
+      const errs=[];
+      if(!sOK)errs.push(sN?`the soprano is ${nameOct(sol[0].i,sol[0].a)}, not ${nameOct(sN.i,sN.a)}`:`the soprano is ${nameOct(sol[0].i,sol[0].a)}`);
+      if(!bOK)errs.push(bN?`the bass is ${nn(sol[3].i%7,sol[3].a)}, not ${nn(bN.i%7,bN.a)}`:`the bass is ${nn(sol[3].i%7,sol[3].a)}`);
+      if(rOK<1)errs.push(`the chord is ${ch.c64?'a cadential 6/4 (I6/4 or V6/4)':rnText(ch.rn)}${rOK?' (the Roman numeral is right; check the figures)':''}`);
+      if(errs.length)msgs.push(`<li><b>Chord ${k+1}:</b> ${errs.join('; ')}.</li>`)}
+    const sum=a=>a.reduce((x,y)=>x+y,0),S=sum(rows.s),B=sum(rows.b),RN=sum(rows.r),max=3*(N-1),raw=S+B+RN;
+    const tot=raw%1?(raw===max-.5?Math.floor(raw):Math.ceil(raw)):raw;
+    return{rows,bad,msgs,S,B,RN,max,raw,tot,N}}
+  const cell=x=>x===1?'1':x===.5?'½':'0';
+  $(p+'-check').onclick=()=>{if(st.model)return;const g=grade();st.checked=true;E.marks=g.bad;E.draw();
+    const perfect=g.tot===g.max,head=`<tr><th></th>${st.chs.slice(1).map((_,k)=>`<th>${k+2}</th>`).join('')}<th>Total</th></tr>`;
+    $(p+'-res').innerHTML=`<div class="fb alert mt-3 mb-0 ${perfect?'alert-success':'alert-danger'}"><b>${perfect?'Full credit':'Score'}: ${g.tot}/${g.max}.</b>${g.raw%1?` (${String(g.raw).replace('.5','½')} rounded)`:''}
+      <div class="scroll"><table class="table ref mt-2 mb-1"><thead>${head}</thead><tbody>
+      <tr><td>Soprano</td>${g.rows.s.map(x=>`<td>${cell(x)}</td>`).join('')}<td class="tot">${g.S}</td></tr>
+      <tr><td>Bass</td>${g.rows.b.map(x=>`<td>${cell(x)}</td>`).join('')}<td class="tot">${g.B}</td></tr>
+      <tr><td>Chords</td>${g.rows.r.map(x=>`<td>${cell(x)}</td>`).join('')}<td class="tot">${String(g.RN).replace('.5','½')}</td></tr></tbody></table></div>${g.msgs.length?`<ol class="pw-err">${g.msgs.join('')}</ol>`:''}</div>`;
+    const done=E.notes.slice(1).every(v=>v[0]&&v[3])&&sels().slice(1).every(r=>r.d!=='');
+    if(!st.scored&&done){st.scored=true;score(p,perfect)}};
+  $(p+'-model').onclick=()=>{st.model=true;tStop(p);E.notes=st.sol.map(x=>[{i:x.v[0].i,a:x.v[0].a},null,null,{i:x.v[3].i,a:x.v[3].a}]);E.marks=E.notes.map(()=>[0,0,0,0]);E.locked=true;
+    E.labels=st.chs.map(c=>rnText(c.rn));E.H=338;E.draw();
+    rnrow.querySelectorAll('.hd-c:not(.given)').forEach((c,j)=>{const ch=st.chs[j+1];c.querySelector('[data-f="d"]').value=String(ch.d);c.querySelector('[data-f="f"]').value=figOf(ch)});
+    $(p+'-res').innerHTML=`<div class="fb alert alert-success mt-3 mb-0"><b>The answer</b> (not scored). Play it again and follow along.</div>`};
+  $(p+'-clear').onclick=()=>{if(E.locked)return;E.notes=E.notes.map((v,k)=>k?[null,null,null,null]:v);E.marks=null;st.checked=false;$(p+'-res').innerHTML='';
+    rnrow.querySelectorAll('select').forEach(s=>s.selectedIndex=0);E.draw()};
+  $(p+'-next').onclick=next;
+  window.addEventListener('keydown',e=>{if(view!=='harmonic-dictation'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;if(E.key(e))e.preventDefault()});
+  seg(p+'-level',()=>st.level,m=>{st.level=m;next()});seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});seg(p+'-tempo',()=>st.tempo,m=>{st.tempo=m});
+  drawScore(p);next();
+  window.hdDebug={st,E,grade,HDT,figOf,MAJ,MIN,rnText};
 }
 
 /* ---------- Rhythm (Takadimi) ----------
@@ -1852,9 +2333,10 @@ function rhDraw(svg,o){
 }
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing'];
+const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
-function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
+function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
+  if(was!==view)HALT.forEach(f=>f());
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
   if(view==='learn')setTimeout(()=>keyAnim(true));
   $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
