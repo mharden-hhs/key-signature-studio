@@ -155,6 +155,11 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .chips .btn{font-size:18px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px}
 .chips .empty{color:var(--soft);font-size:15px}
 .scroll{overflow-x:auto}
+.staff.rh{min-width:480px}
+.rh-in{font:700 18px var(--lato);letter-spacing:.02em;min-height:46px}
+.rh-keys .btn{min-width:52px;font-size:17px}
+.rh-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin:6px 0 10px}
+.rh-gal svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .staff.pw{min-width:560px;touch-action:manipulation}
 .pw-rn{display:grid;gap:6px;margin:8px 0 0}
 .pw-rn label{display:flex;flex-direction:column;align-items:center;font:700 12px var(--lato);color:var(--soft);gap:2px}
@@ -198,6 +203,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
     <div class="collapse navbar-collapse align-self-end" id="nav-links">
       <ul class="navbar-nav">
         <li class="nav-item"><a class="nav-link" href="#notes"><i class="fa-duotone fa-light fa-music fa-fw ico" aria-hidden="true"></i>Note Reading</a></li>
+        <li class="nav-item"><a class="nav-link" href="#rhythm"><i class="fa-duotone fa-light fa-drum fa-fw ico" aria-hidden="true"></i>Rhythm</a></li>
         <li class="nav-item"><a class="nav-link" href="#learn"><i class="fa-duotone fa-light fa-arrows-spin fa-fw ico" aria-hidden="true"></i>Circle of Fourths</a></li>
         <li class="nav-item"><a class="nav-link" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
         <li class="nav-item"><a class="nav-link" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
@@ -249,6 +255,22 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
   </div>
 </section>
 
+<section id="v-rhythm" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-xl-7"><div class="card"><div class="card-body">
+      <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="rh-segs"></div><div class="score" id="rh-score"></div></div>
+      <p class="text-body-secondary mb-0" id="rh-key"></p>
+      <h2 class="ks-title">Say it in Takadimi</h2>
+      <div class="scroll"><svg class="staff rh" id="rh-svg" viewBox="0 0 600 200" role="img" aria-label="A rhythm to read"></svg></div>
+      <label class="form-label small text-body-secondary mt-2 mb-1" for="rh-in">Your syllables, one per note (rests and tied notes are not voiced)</label>
+      <input class="form-control rh-in" id="rh-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ta di ta ka di mi">
+      <div class="d-flex flex-wrap gap-1 my-2 rh-keys" id="rh-keys" role="group" aria-label="Syllable buttons"></div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="rh-check">Check</button><button type="button" class="btn btn-outline-secondary" id="rh-show">Show answer</button><button type="button" class="btn btn-outline-secondary" id="rh-next">Next rhythm</button></div>
+      <div class="fb" id="rh-fb" aria-live="polite"></div>
+    </div></div></div>
+    <div class="col-xl-5"><div class="card"><div class="card-body" id="rh-ref"></div></div></div>
+  </div>
+</section>
 <section id="v-learn" class="view">
   <div class="row g-4 align-items-start">
     <div class="col-lg-6"><div class="card"><div class="card-body">
@@ -563,7 +585,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',nk:'name-key',ws:'write-sig',bs:'build-scale',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -1512,6 +1534,171 @@ function pwSetup(p,E,st,build){
   drawScore(p);next();
 }
 
+/* ---------- Rhythm (Takadimi) ----------
+   Takadimi (Hoffman, Pelto and White): the beat is always ta. Simple meters: ta-di (division), ta-ka-di-mi (subdivision).
+   Compound meters: ta-ki-da (division), ta-va-ki-di-da-ma (subdivision). Triplets in simple meter are ta-ki-da;
+   duplets in compound meter are ta-di. Rests and tied notes are not voiced; a felt beat is written (ta).
+   Time is counted in units: 12 per beat in simple meters (so 16ths and triplets are whole numbers), 6 per beat in compound. */
+const RH_SYL={0:{0:'ta',3:'ka',6:'di',9:'mi',4:'ki',8:'da'},1:{0:'ta',1:'va',2:'ki',3:'di',4:'da',5:'ma'}};
+const RH_WHERE={ta:'on the beat',ka:'on the second sixteenth of the beat',di:'halfway through the beat',mi:'on the last sixteenth of the beat',
+  ki:'on the second third of the beat',da:'on the last third of the beat',va:'on the second sixteenth of the beat',ma:'on the last sixteenth of the beat'};
+const RH_CWHERE={ki:'on the second eighth of the beat',da:'on the third eighth of the beat',di:'halfway through the beat'};
+function rhMeter(n,d){const comp=n%3===0&&n>3,B=comp?n/3:n,UPB=comp?6:12,beat=comp?3/d:1/d;return{n,d,comp,B,UPB,unit:beat/UPB,beat}}
+const rhKind=m=>`${m.comp?'compound':'simple'} ${['','','duple','triple','quadruple'][m.B]}`;
+const RH_VAL=[[1,'whole'],[1/2,'half'],[1/4,'quarter'],[1/8,'eighth'],[1/16,'sixteenth'],[1/32,'32nd']];
+const rhBeatName=m=>(m.comp?'dotted ':'')+RH_VAL.find(([v])=>Math.abs(v-(m.comp?m.beat/1.5:m.beat))<1e-9)[1];
+/* written value of an event -> {base, dots} or null */
+function rhNote(m,e){const v=e.dur*m.unit*(e.tup===3?1.5:1);
+  for(const [b] of RH_VAL){if(Math.abs(v-b)<1e-9)return{base:b,dots:0};if(Math.abs(v-1.5*b)<1e-9)return{base:b,dots:1}}return null}
+/* draw a rhythm on a one-line staff. o: {m, ev, L, ts, bars, labels[], sub[], felt[], sel} */
+function rhDraw(svg,o){
+  const m=o.m,Y=o.Y??78,H=o.H??(o.labels?172:112),sl=34,ev=o.ev;let h='',x=o.x0??(o.ts===false?14:64);
+  const xs=[],bars=o.bars||[];
+  ev.forEach(e=>{if(bars.includes(e.start)&&e.start>0){h+=`<line class="ln" x1="${x+6}" x2="${x+6}" y1="${Y-18}" y2="${Y+18}"/>`;x+=18}
+    xs.push(x+12);x+=(o.tight?20:24)+(o.tight?20:30)*Math.sqrt(e.dur/m.UPB)});
+  const W=Math.max(o.minW??0,x+(o.ts===false?6:24));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  h=`<line class="ln" x1="6" x2="${W-6}" y1="${Y}" y2="${Y}"/>`+h;
+  if(o.ts!==false)h+=`<text x="34" y="${Y-4}" text-anchor="middle" style="font:900 26px var(--lato);fill:var(--ink)">${m.n}</text><text x="34" y="${Y+22}" text-anchor="middle" style="font:900 26px var(--lato);fill:var(--ink)">${m.d}</text>`;
+  if(o.ts!==false)h+=`<line class="ln" x1="${W-12}" x2="${W-12}" y1="${Y-18}" y2="${Y+18}"/><rect x="${W-9}" y="${Y-18}" width="4" height="36" fill="var(--ink)"/>`;
+  const N=ev.map(e=>rhNote(m,e)),top=Y-sl;
+  /* beam groups: flagged notes inside one beat */
+  const grp=ev.map(()=>null);
+  for(let i=0;i<ev.length;i++){if(ev[i].rest||!N[i]||N[i].base>1/8)continue;const bt=Math.floor(ev[i].start/m.UPB);
+    if(i>0&&grp[i-1]!=null&&!ev[i-1].rest&&Math.floor(ev[i-1].start/m.UPB)===bt)grp[i]=grp[i-1];else grp[i]=i}
+  const flags=n=>n?Math.max(0,Math.round(Math.log2(1/n.base))-2):0;
+  ev.forEach((e,i)=>{const nx=xs[i],n=N[i];if(!n)return;
+    const col=e.cls?`var(--${e.cls})`:'var(--ink)';
+    if(e.rest){const g={1:'\u{1D13B}',0.5:'\u{1D13C}',0.25:'\u{1D13D}',0.125:'\u{1D13E}',0.0625:'\u{1D13F}',0.03125:'\u{1D140}'}[n.base];
+      const dy=n.base===1?-7:n.base===.5?1:9;
+      h+=`<text x="${nx}" y="${Y+dy}" text-anchor="middle" style="font-family:'Noto Music';font-size:34px;fill:${col}">${g}</text>`;
+      if(n.dots)h+=`<circle cx="${nx+13}" cy="${Y-5}" r="2.3" fill="${col}"/>`;return}
+    const hollow=n.base>=1/2;
+    h+=hollow?`<ellipse cx="${nx}" cy="${Y}" rx="${n.base===1?8.6:7.4}" ry="5.4" transform="rotate(${n.base===1?0:-22} ${nx} ${Y})" style="fill:none;stroke:${col};stroke-width:${n.base===1?2.8:2.2}"/>`
+      :`<ellipse cx="${nx}" cy="${Y}" rx="7.4" ry="5.4" transform="rotate(-22 ${nx} ${Y})" fill="${col}"/>`;
+    if(n.dots)h+=`<circle cx="${nx+13}" cy="${Y-5}" r="2.3" fill="${col}"/>`;
+    if(n.base<1)h+=`<line x1="${nx+6.6}" x2="${nx+6.6}" y1="${Y-2}" y2="${top}" stroke="${col}" stroke-width="1.6"/>`;
+    const f=flags(n),inBeam=grp[i]!=null&&ev.some((q,j)=>j!==i&&grp[j]===grp[i]);
+    if(f&&!inBeam)for(let k=0;k<f;k++){const t=top+k*7,sx=nx+6.6;h+=`<path d="M${sx} ${t}c1 7 12 9 9 21c3-9-4-12-9-13z" fill="${col}"/>`}
+    if(e.tie&&i+1<ev.length){const x2=xs[i+1];h+=`<path d="M${nx+4} ${Y+8}Q${(nx+x2)/2} ${Y+20} ${x2-4} ${Y+8}" fill="none" stroke="var(--ink)" stroke-width="1.7"/>`}});
+  /* beams */
+  const seen=new Set();
+  ev.forEach((e,i)=>{const g=grp[i];if(g==null||seen.has(g))return;seen.add(g);
+    const idx=ev.map((_,j)=>j).filter(j=>grp[j]===g);if(idx.length<2)return;
+    const sx=j=>xs[j]+6.6,col=ev[idx[0]].cls?`var(--${ev[idx[0]].cls})`:'var(--ink)';
+    h+=`<rect x="${sx(idx[0])-.8}" y="${top}" width="${sx(idx.at(-1))-sx(idx[0])+1.6}" height="4.6" fill="${col}"/>`;
+    for(let lv=2;lv<=3;lv++){const yy=top+(lv-1)*7.5;
+      idx.forEach((j,k)=>{if(flags(N[j])<lv)return;const nxt=idx[k+1],prv=idx[k-1];
+        if(nxt!=null&&flags(N[nxt])>=lv)h+=`<rect x="${sx(j)-.8}" y="${yy}" width="${sx(nxt)-sx(j)+1.6}" height="4.6" fill="${col}"/>`;
+        else if(!(prv!=null&&flags(N[prv])>=lv)){const left=nxt==null;h+=`<rect x="${left?sx(j)-10:sx(j)-.8}" y="${yy}" width="10.8" height="4.6" fill="${col}"/>`}})}
+    if(ev[idx[0]].tup===3)h+=`<text x="${(sx(idx[0])+sx(idx.at(-1)))/2}" y="${top-7}" text-anchor="middle" style="font:italic 700 14px var(--lato);fill:var(--ink)">3</text>`});
+  /* syllables under the notes */
+  let v=0;ev.forEach((e,i)=>{if(e.rest||e.tied)return;const L=o.labels&&o.labels[v],S=o.sub&&o.sub[v];
+    if(L)h+=`<text x="${xs[i]}" y="${Y+46}" text-anchor="middle" style="font:700 16px var(--lato);fill:var(--${L.cls||'ink'})">${L.t}</text>`;
+    if(S)h+=`<text x="${xs[i]}" y="${Y+68}" text-anchor="middle" style="font:700 15px var(--lato);fill:var(--${S.cls||'ok'})">${S.t}</text>`;
+    if(o.sel===v)h+=`<rect x="${xs[i]-11}" y="${Y+52}" width="22" height="3" rx="1.5" fill="var(--sel)"/>`;v++});
+  (o.felt||[]).forEach(u=>{const i=ev.findIndex(e=>e.start<=u&&u<e.start+e.dur);if(i<0)return;
+    const x0=xs[i]+(u>ev[i].start?14:0);h+=`<text x="${x0}" y="${Y+46}" text-anchor="middle" style="font:700 14px var(--lato);fill:var(--soft)">(ta)</text>`});
+  svg.innerHTML=h;return xs}
+{
+  const POOL={0:[[[12]],[[6,6]],[[6,6]]],1:[[[2,2,2]],[[2,2,2]],[[6]],[[4,2]],[[2,4]]]},
+    POOL2={0:[[[3,3,3,3]],[[6,3,3]],[[3,3,6]],[[9,3]],[[3,9]],[[3,6,3]]],1:[[[1,1,1,1,1,1]],[[3,1,2]],[[2,1,1,2]],[[2,2,1,1]]]},
+    POOL3={0:[[[4,4,4],3]],1:[[[3,3]]]};
+  /* 3/8 only at the first level: its subdivisions would be 32nd notes */
+  const METERS={0:[[2,4],[3,4],[4,4],[2,4],[3,4],[4,4],[2,2],[3,2],[3,8]],1:[[6,8],[9,8],[12,8],[6,8],[6,4]]};
+  const st={meter:'both',level:1,done:true};
+  $('rh-segs').innerHTML=segHTML('rh-meter','Meters',[['simple','Simple'],['compound','Compound'],['both','Both']])+
+    segHTML('rh-level','Level',[['1','Beat & division'],['2','Subdivision'],['3','Rests, ties & tuplets']]);
+  /* longer notes that start on a beat: k beats, only where they keep the beat structure clear */
+  const longOK=(m,b,k)=>b+k<=m.B&&(k===1?false:m.B===2?b===0:m.B===3?(k===2||b===0):k===2?b%2===0:b===0)&&rhNote(m,{dur:k*m.UPB});
+  function gen(m,level){
+    const meas=m.B>=4?1:2,ev=[];
+    for(let me=0;me<meas;me++){let b=0;const base=me*m.B*m.UPB;
+      while(b<m.B){
+        const longs=[2,3,4].filter(k=>longOK(m,b,k));
+        if(longs.length&&Math.random()<(level===1?.22:.14)){const k=rnd(longs);ev.push({start:base+b*m.UPB,dur:k*m.UPB});b+=k;continue}
+        let pool=[...POOL[+m.comp]];if(level>=2)pool=pool.concat(POOL2[+m.comp],POOL2[+m.comp]);if(level>=3)pool=pool.concat(POOL3[+m.comp]);
+        const [pat,tup]=rnd(pool);let t=base+b*m.UPB;pat.forEach(d=>{ev.push({start:t,dur:d,tup});t+=d});b++}}
+    if(level>=3){
+      /* rests on a beat (the felt beat is (ta)), and ties across beats (syncopation) */
+      for(let i=0;i<ev.length;i++){const e=ev[i];
+        if(e.start%m.UPB===0&&e.dur<m.UPB&&!e.tup&&Math.random()<.22)e.rest=true;
+        else if(e.dur===m.UPB&&Math.random()<.08)e.rest=true}
+      for(let i=0;i+1<ev.length;i++){const a=ev[i],b2=ev[i+1];
+        if(!a.rest&&!b2.rest&&!a.tup&&!b2.tup&&b2.start%m.UPB===0&&a.start%m.UPB!==0&&Math.random()<.35){a.tie=true;b2.tied=true}}}
+    ev.forEach(e=>{e.syl=RH_SYL[+m.comp][e.start%m.UPB]});
+    return{ev,L:meas*m.B*m.UPB,bars:Array.from({length:meas},(_,k)=>k*m.B*m.UPB)}}
+  const inp=$('rh-in'),sv=$('rh-svg');
+  const voiced=()=>st.ev.filter(e=>!e.rest&&!e.tied);
+  const tokens=()=>inp.value.toLowerCase().replace(/\([^)]*\)/g,' ').split(/[\s,\-–—|.;:/]+/).filter(Boolean);
+  function keys(){const set=st.m.comp?['ta','va','ki','di','da','ma']:st.level>=3?['ta','ka','di','mi','ki','da']:['ta','ka','di','mi'];
+    $('rh-keys').innerHTML=set.map(t=>`<button type="button" class="${BTN}" data-s="${t}">${t}</button>`).join('')+
+      `<button type="button" class="${BTN}" data-s="⌫" aria-label="Remove the last syllable">⌫</button>`}
+  function draw(){const tk=tokens(),V=voiced(),okSet=new Set(Object.values(RH_SYL[+st.m.comp]));
+    const labels=V.map((e,k)=>{const t=tk[k];if(!t)return null;
+      if(!st.done)return{t,cls:okSet.has(t)||t==='ki'||t==='da'?'sel':'bad'};return{t,cls:t===e.syl?'ok':'bad'}});
+    const sub=st.done?V.map((e,k)=>tk[k]===e.syl?null:{t:e.syl,cls:'ok'}):null;
+    const felt=st.done?Array.from({length:st.L/st.m.UPB},(_,b)=>b*st.m.UPB).filter(u=>!st.ev.some(e=>e.start===u&&!e.rest&&!e.tied)&&st.ev.some(e=>e.start>u&&e.start<u+st.m.UPB&&!e.rest&&!e.tied)):[];
+    rhDraw(sv,{m:st.m,ev:st.ev.map(e=>({...e,cls:null})),L:st.L,bars:st.bars,labels,sub,felt,sel:st.done?null:Math.min(tk.length,V.length-1)})}
+  function next(){tStart('rh');
+    const comp=st.meter==='both'?Math.random()<.45:st.meter==='compound';let g,m,tries=0;
+    do{const [n,d]=rnd(METERS[+comp].filter(([n,d])=>!(d===8&&n===3&&st.level>1)));m=rhMeter(n,d);g=gen(m,st.level)}while((g.ev.filter(e=>!e.rest&&!e.tied).length<3||g.ev.some(e=>!rhNote(m,e)))&&++tries<50);
+    Object.assign(st,{m,...g,done:false});
+    $('rh-key').textContent=`${m.n}/${m.d} · ${rhKind(m)} · beat = ${rhBeatName(m)}`;
+    inp.value='';keys();fbSet($('rh-fb'));draw()}
+  function answerLine(){const out=[];let bar=0;
+    for(let u=0;u<st.L;u+=st.m.UPB){if(st.bars.includes(u)&&u>0)out.push('|');
+      const inBeat=st.ev.filter(e=>e.start>=u&&e.start<u+st.m.UPB&&!e.rest&&!e.tied);
+      if(inBeat.length&&inBeat[0].start!==u)out.push('<span class="text-body-secondary">(ta)</span>');
+      inBeat.forEach(e=>out.push(e.syl))}
+    return out.join(' ')}
+  function explain(wrong){const m=st.m,parts=[];
+    parts.push(`${m.n}/${m.d} is ${rhKind(m)}: ${m.B} ${rhBeatName(m)} beats per measure, each divided into ${m.comp?'three (ta-ki-da)':'two (ta-di)'}${m.comp?'':', or four sixteenths (ta-ka-di-mi)'}.`);
+    if(wrong.length){const V=voiced();parts.push(wrong.slice(0,3).map(k=>{const e=V[k],b=Math.floor(e.start/m.UPB)%m.B+1,me=Math.floor(e.start/(m.B*m.UPB))+1;
+      const where=(m.comp&&RH_CWHERE[e.syl])||RH_WHERE[e.syl];return `Note ${k+1} (beat ${b}${st.bars.length>1?`, measure ${me}`:''}) falls ${where}: <b>${e.syl}</b>${e.tup===3?' (a triplet divides the beat into three)':''}.`}).join(' '))}
+    if(st.ev.some(e=>e.rest||e.tied))parts.push('Rests and tied notes are not voiced; a beat you only feel is shown as (ta).');
+    return parts.join(' ')}
+  function check(){if(st.done)return;const tk=tokens(),V=voiced();
+    if(tk.length<V.length)return fbSet($('rh-fb'),'miss',`<b>${V.length-tk.length} more syllable${V.length-tk.length>1?'s':''} to go.</b> This rhythm has ${V.length} voiced notes.`);
+    const wrong=V.map((e,k)=>tk[k]===e.syl?-1:k).filter(k=>k>=0),ok=!wrong.length&&tk.length===V.length;
+    st.done=true;score('rh',ok);draw();
+    fbSet($('rh-fb'),ok?'good':'miss',`<b>${ok?'Correct.':tk.length>V.length?`Too many syllables (${tk.length} for ${V.length} notes).`:`${wrong.length} of ${V.length} not quite.`}</b> ${explain(wrong)}<div class="mt-2" style="font:700 17px var(--lato)">${answerLine()}</div>`)}
+  inp.addEventListener('input',()=>{if(!st.done){fbSet($('rh-fb'));draw()}});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();st.done?next():check()}});
+  $('rh-keys').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;const s=b.dataset.s,tk=tokens();
+    if(s==='⌫')tk.pop();else tk.push(s);inp.value=tk.join(' ')+(tk.length&&s!=='⌫'?' ':'');fbSet($('rh-fb'));draw()};
+  $('rh-check').onclick=check;$('rh-next').onclick=next;
+  $('rh-show').onclick=()=>{if(st.done)return;inp.value=voiced().map(e=>e.syl).join(' ');st.done=true;tStop('rh');draw();
+    fbSet($('rh-fb'),'miss',`<b>Answer shown</b> (not scored). ${explain([])}<div class="mt-2" style="font:700 17px var(--lato)">${answerLine()}</div>`)};
+  window.addEventListener('keydown',e=>{if(view!=='rhythm'||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();st.done?next():check()}});
+  seg('rh-meter',()=>st.meter,m=>{st.meter=m;next()});
+  seg('rh-level',()=>String(st.level),m=>{st.level=+m;next()});
+  /* reference card: syllable charts, pattern gallery drawn with the same renderer, CED meter table */
+  const gal=(m,pats)=>pats.map(([pat,tup])=>{let t=0;const ev=pat.map(d=>{const e={start:t,dur:d,tup,syl:RH_SYL[+m.comp][t%m.UPB]};t+=d;return e});
+    return{m,ev,L:m.UPB}});
+  $('rh-ref').innerHTML=`<h3 class="ks-h">Takadimi</h3>
+    <p class="mb-0">The beat is always <b>ta</b>, whatever note gets the beat. The other syllables name where a note falls inside the beat.</p>
+    <div class="scroll"><table class="table ref"><thead><tr><th>Meter</th><th>Beat</th><th>Division</th><th>Subdivision</th></tr></thead><tbody>
+      <tr><td>Simple</td><td>ta</td><td>ta di</td><td>ta ka di mi</td></tr>
+      <tr><td>Compound</td><td>ta</td><td>ta ki da</td><td>ta va ki di da ma</td></tr></tbody></table></div>
+    <h3 style="font-size:19px;margin-top:12px">Common beat patterns: simple (♩ = ta)</h3><div class="rh-gal" id="rh-g1"></div>
+    <h3 style="font-size:19px">Compound (♩. = ta)</h3><div class="rh-gal" id="rh-g2"></div>
+    <div class="tip"><h3>Rests, ties and borrowed divisions</h3>Rests and tied notes are not spoken; a beat you only feel is written (ta), as in (ta) di. A triplet in simple meter is <b>ta ki da</b>; a duplet in compound meter is <b>ta di</b>, because di is always the middle of the beat.</div>
+    <h3 style="font-size:19px;margin-top:14px">Reading a time signature (CED)</h3>
+    <div class="scroll"><table class="table ref"><thead><tr><th>Top number</th><th>Meter</th><th>Bottom number</th></tr></thead><tbody>
+      <tr><td>2 · 3 · 4</td><td>simple duple · triple · quadruple</td><td>the beat (4 = quarter)</td></tr>
+      <tr><td>6 · 9 · 12</td><td>compound duple · triple · quadruple</td><td>the division (8 = eighth); three make a dotted beat</td></tr></tbody></table></div>
+    <p class="small text-body-secondary mb-0">Takadimi was developed by Richard Hoffman, William Pelto and John W. White (<a href="https://www.takadimi.net">takadimi.net</a>).</p>`;
+  const S=rhMeter(2,4),C=rhMeter(6,8);
+  [[S,[...POOL[0],...POOL2[0],...POOL3[0]].filter((p,i,a)=>a.findIndex(q=>q[0].join()===p[0].join())===i),'rh-g1'],[C,[...POOL[1],...POOL2[1],...POOL3[1]].filter((p,i,a)=>a.findIndex(q=>q[0].join()===p[0].join())===i),'rh-g2']].forEach(([m,pats,id])=>{
+    $(id).innerHTML=gal(m,pats).map(()=>'<svg class="staff"></svg>').join('');
+    /* draw once to measure, then again at one common width with each pattern centered, so every card uses the same scale */
+    const opt=g=>({m:g.m,ev:g.ev,L:g.L,ts:false,tight:true,Y:52,H:118,labels:g.ev.map(e=>({t:e.syl}))});
+    const ws=gal(m,pats).map((g,k)=>{const el=$(id).children[k];rhDraw(el,opt(g));return el.viewBox.baseVal.width}),Wm=Math.max(...ws);
+    gal(m,pats).forEach((g,k)=>rhDraw($(id).children[k],{...opt(g),minW:Wm,x0:14+(Wm-ws[k])/2}))});
+  drawScore('rh');next();
+}
+
 /* ---------- Note reading ---------- */
 {
   const st={clef:'treble',range:'staff'},R={treble:{staff:[30,38],ledger:[26,42]},bass:{staff:[18,26],ledger:[14,30]},grand:{staff:[18,38],ledger:[14,42]}};
@@ -1558,7 +1745,7 @@ function pwSetup(p,E,st,build){
 }
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing'];
+const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
