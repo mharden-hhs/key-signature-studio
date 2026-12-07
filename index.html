@@ -422,16 +422,17 @@ function staff(svg,o){
   h+=clefSVG(o.clef,bot);
   const sig=o.sig||[];let x=68;
   sig.forEach(n=>{const i=(n.a>0?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31])[(n.a>0?SH:FL).indexOf(n.l)]-(o.clef==='treble'?0:14);
-    h+=acc(n.a,x+5,y(i),o.sigCls);x+=17});
+    h+=acc(n.a,x+5,y(i),n.cls||o.sigCls);x+=17});
   const notes=o.notes||[];
   if(notes.length){
-    const x0=Math.max(x+28,92),dx=(W-24-x0)/notes.length;
+    const x0=Math.max(x+28,92),dx=(W-24-x0)/(o.slots||notes.length);
     notes.forEach((n,k)=>{const nx=x0+dx*k+dx/2,ny=y(n.i),d=n.i-base,c=n.cls||'';
       for(let L=-2;L>=d;L-=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
       for(let L=10;L<=d;L+=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
       h+=`<ellipse class="${c}" cx="${nx}" cy="${ny}" rx="9.5" ry="7" fill="currentColor" style="fill:none;stroke-width:3.2" stroke="${c?'':'currentColor'}"/>`;
       if(n.a)h+=acc(n.a,nx-22,ny,c);
       if(o.names)h+=`<text class="step" x="${nx}" y="${H-10}" text-anchor="middle" style="font-size:15px;fill:var(--ink)">${LET[n.i%7]}</text>`;
+      if(o.labels&&o.labels[k]){const L=o.labels[k],c2=L.cls?' '+L.cls:'';h+=`<text class="step${c2}" x="${nx}" y="${H-30}" text-anchor="middle" style="font-size:17px${L.cls?'':';fill:var(--ink)'}">${L.t}</text><text class="step${c2}" x="${nx}" y="${H-10}" text-anchor="middle">${L.s}</text>`}
       if(o.steps&&k>0){const st=o.steps[k-1];h+=`<text class="step${st.cls?' '+st.cls:''}" x="${nx-dx/2}" y="${H-8}" text-anchor="middle">${st.t}</text>`}
     });
   }
@@ -540,6 +541,33 @@ function pickWedge(g){
 }
 $('circle').addEventListener('click',e=>{const g=e.target.closest('.wedge');if(g)pickWedge(g)});
 $('circle').addEventListener('keydown',e=>{const g=e.target.closest('.wedge');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickWedge(g);document.querySelector(`.wedge[data-pos="${g.dataset.pos}"][data-m="${g.dataset.m}"]`)?.focus()}});
+/* animated trick: flat keys count down from the last flat (Fa) to Do; sharp keys step up from the last sharp (Ti) to Do;
+   minor keys then drop a minor third from Do to La */
+let animT=[];
+const SOL=['Do','Re','Mi','Fa','Sol','La','Ti'];
+function keyAnim(play){
+  animT.forEach(clearTimeout);animT=[];
+  const box=$('d-anim');if(!box)return;
+  const {s,minor}=sel;if(s===0){box.hidden=true;return}box.hidden=false;
+  const sharp=s>0,sig=sigList(s),last=sig.at(-1),maj=spell(MAJ[s+7],false,'treble');
+  const pos=(sharp?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31])[(sharp?SH:FL).indexOf(last.l)];
+  const idx=sharp?[pos,pos+1]:[pos,pos-1,pos-2,pos-3];if(minor)idx.push(idx.at(-1)-2);
+  const notes=idx.map(i=>{const l=i%7,m=maj.find(n=>n.l===l);return{i,l,a:m.a,d:(l-maj[0].l+7)%7}}),N=notes.length;
+  const nm=n=>nn(n.l,n.a),doN=notes[sharp?1:3],cls=k=>k===N-1?'okc':'you';
+  const cap=f=>{
+    if(f===0)return `The last ${sharp?'sharp':'flat'} is ${nn(last.l,last.a)}. ${sharp?'In a sharp key it is Ti, the 7th degree.':'In a flat key it is Fa, the 4th degree.'}`;
+    if(sharp&&f===1)return `${nm(notes[0])} is Ti. Go up a half step…`;
+    if(sharp&&f===2)return `${nm(notes[0])} is Ti. Up a half step to ${nm(doN)}, Do: ${keyName(s,false)}.`;
+    if(!sharp&&f<=4)return `Count down: ${notes.slice(0,f).map(n=>`${nm(n)} ${SOL[n.d]}`).join(', ')}${f===4?`. ${nm(doN)} is Do: ${keyName(s,false)}.`:'…'}`;
+    return `${nm(doN)} is Do (${keyName(s,false)}). Down a minor third to La: ${keyName(s,true)}.`};
+  const svg=$('d-a'),c=$('d-cap');
+  const draw=f=>{staff(svg,{clef:'treble',bot:118,slots:N,sig:sig.map((n,j)=>j===sig.length-1?{...n,cls:'you'}:n),
+      notes:notes.slice(0,f).map((n,k)=>({i:n.i,a:0,cls:cls(k)})),labels:notes.slice(0,f).map((n,k)=>({t:nm(n),s:`${SOL[n.d]} · ${n.d+1}`,cls:cls(k)}))});
+    c.textContent=cap(f)};
+  if(!play||matchMedia('(prefers-reduced-motion: reduce)').matches){draw(N);c.textContent=cap(N);return}
+  draw(0);for(let f=1;f<=N;f++)animT.push(setTimeout(()=>draw(f),300+f*800));
+}
+$('detail').addEventListener('click',e=>{if(e.target.closest('#d-replay'))keyAnim(true)});
 function drawDetail(){
   const {s,minor}=sel,name=minor?MIN[s+7]:MAJ[s+7],sc8=spell(name,minor,'treble');
   const rel=minor?keyName(s,false):keyName(s,true);
@@ -551,12 +579,16 @@ function drawDetail(){
     <div class="notes">${minor?sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join(''):[sc8.slice(0,4),sc8.slice(4)].map(g=>`<div class="tet">${g.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>`).join('')}</div>${minor?'':'<p class="text-body-secondary small" style="margin:-4px 0 8px">Two W W H tetrachords joined by a whole step.</p>'}
     <svg class="staff" id="d-s" viewBox="0 0 520 160" aria-label="The scale in treble clef"></svg>
     <svg class="staff" id="d-s2" viewBox="0 0 520 185" aria-label="The scale in bass clef, with whole and half steps"></svg>
-    <div class="tip"><h3>How to recognize it</h3>${trick(s,minor)}</div>`;
+    <div class="tip"><h3>How to recognize it</h3>
+      <div id="d-anim"><svg class="staff" id="d-a" viewBox="0 0 520 210" aria-hidden="true"></svg>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="d-replay">▶ Replay</button><span class="small text-body-secondary" id="d-cap"></span></div></div>
+      ${trick(s,minor)}</div>`;
   const sig=sigList(s);
   staff($('d-t'),{clef:'treble',sig});staff($('d-b'),{clef:'bass',sig});
   const steps=sc8.slice(1).map((n,k)=>({t:stepName(n.p-sc8[k].p)}));
   staff($('d-s'),{clef:'treble',notes:sc8,bot:126});
   staff($('d-s2'),{clef:'bass',notes:spell(name,minor,'bass'),steps,bot:126});
+  keyAnim(view==='learn');
 }
 window.addEventListener('keydown',e=>{if(view!=='learn'||e.target.closest('input,select'))return;
   if(e.key==='ArrowLeft'&&sel.s<7){sel.s++;drawCircle();drawDetail()}
@@ -971,6 +1003,7 @@ const VIEWS=['notes','learn','name-key','write-sig','build-scale','triads','seve
 const links=[...document.querySelectorAll('#nav-links .nav-link')];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
+  if(view==='learn')setTimeout(()=>keyAnim(true));
   $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
   links.forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);
     if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});}
