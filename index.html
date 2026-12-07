@@ -153,6 +153,25 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .fg1{position:static;font-size:.5em;vertical-align:.95em;line-height:0;margin-left:.06em}
 .letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
 .letters .btn{padding:0;font-size:18px}
+.stk{border:1px solid var(--bs-border-color);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:var(--bs-tertiary-bg)}
+.stk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.stk-head h3{font-size:20px;margin:0}
+.stk-roots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.stk-roots .btn{padding:0;font-size:18px;min-height:40px}
+.stk-body{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.3fr);gap:14px;align-items:center;max-width:500px;margin:0 auto}
+.stk-roots .btn.active,.stk-roots .btn.active:hover{background:var(--goldd);border-color:var(--goldd);color:#1b2a38;font-weight:700}
+.stk-ladder{display:flex;flex-direction:column;gap:6px}
+.stk-row{display:flex;align-items:center;gap:10px}
+.stk-row span{width:42px;text-align:right;font-size:14px;color:var(--bs-secondary-color)}
+.stk-row b{flex:1;max-width:84px;text-align:center;font-size:22px;line-height:1;padding:7px 0;border:2px solid var(--bs-border-color);border-radius:10px;background:var(--bs-body-bg)}
+.stk-row.on b{border-color:var(--goldd)}
+.stk-row.root b{background:var(--goldd);border-color:var(--goldd);color:#1b2a38}
+.stk-staff{width:100%;max-width:260px;height:auto;margin:0 auto;display:block}
+.stk-cap{text-align:center;font-size:13.5px;color:var(--bs-secondary-color);margin:2px 0 0}
+.stk-skip{font-size:19px;letter-spacing:.04em;margin:10px 0 0;text-align:center}
+.stk-skip i{font-style:normal;color:var(--bs-secondary-color);opacity:.55;font-size:.8em}
+@media(max-width:420px){.stk-body{grid-template-columns:1fr}}
+.card-body>.stk:last-child{margin:18px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;margin:8px 0 4px;align-items:center}
 .chips .btn{font-size:18px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px}
 .chips .empty{color:var(--soft);font-size:15px}
@@ -819,6 +838,30 @@ function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
 const segHTML=(id,label,opts)=>`<div class="btn-group seg" id="${id}" role="group" aria-label="${label}">${opts.map(([m,t])=>`<button type="button" class="${SEGB}" data-m="${m}">${t}</button>`).join('')}</div>`;
 const lettersHTML=p=>`<div class="letters" id="${p}-letters">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-label="Add ${L}">${L}</button>`).join('')}</div>`;
 const KEYSEG=[['major','Major'],['minor','Minor'],['both','Both']];
+/* chord stack: the student taps a root and the stack fills in every other letter.
+   Letters only, no accidentals: students add those from the key. */
+const stackHTML=(id,size)=>`<div class="stk" id="${id}"><div class="stk-head"><h3>Chord stack</h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
+ <p class="small text-body-secondary mb-0">Tap the root. Each chord member skips a letter. Then add any sharps or flats from the key.</p>
+ <div class="stk-roots" role="group" aria-label="Choose a root">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-pressed="false">${L}</button>`).join('')}</div>
+ <div class="stk-body"><div class="stk-ladder" aria-live="polite"></div><div><svg class="staff stk-staff" viewBox="0 0 200 142" aria-label="The chord stacked on a staff"></svg><p class="stk-cap"></p></div></div>
+ <p class="stk-skip" aria-hidden="true"></p></div>`;
+function stackInit(id,size){
+  const el=$(id);if(!el)return;const S={l:null,n:size==='both'?3:size};
+  const names=['Root','3rd','5th','7th'];
+  function draw(){
+    const n=S.n,ls=S.l==null?null:[0,2,4,6].slice(0,n).map(o=>(S.l+o)%7);
+    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}"><span>${nm}</span><b>${ls?LET[ls[k]]:'?'}</b></div>`).reverse().join('');
+    el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+    const sv=el.querySelector('svg');
+    if(ls){const i0=29+(S.l+6)%7;staff(sv,{clef:'treble',bot:104,chord:ls.map((_,k)=>({i:i0+2*k,show:null}))});
+      el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+ls.map(l=>LET[l]).join(' ');
+      el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>{const L=LET[(S.l+k)%7];return k%2?`<i>${L}</i>`:L}).join(' ');
+      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(l=>LET[l]).join(' '))}
+    else{staff(sv,{clef:'treble',bot:104});el.querySelector('.stk-cap').textContent='Pick a root to build the stack';el.querySelector('.stk-skip').innerHTML='&nbsp;'}
+  }
+  el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;draw()}};
+  if(size==='both')seg(id+'-sz',()=>String(S.n),v=>{S.n=+v;draw()});
+  draw()}
 function chordView(p,size,title){
   const ex=size===3;
   const qrow=minor=>[0,1,2,3,4,5,6].map(d=>`<td style="font-size:14px">${quality(chordAt(minor?'a':'C',minor,d,size))[0].split(' ')[0]}</td>`).join('');
@@ -838,6 +881,7 @@ function chordView(p,size,title){
    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-undo">Remove top note</button><button type="button" class="${BTN}" id="${p}-show">Show answer</button><button type="button" class="${BTN}" id="${p}-next">Next chord</button></div>
    <div class="fb" id="${p}-fb" aria-live="polite"></div>
   </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
+   ${stackHTML(p+'-stk',size)}
    <h3 class="ks-h">${title} in every key</h3>
    <p class="mb-0">The quality on each scale degree is the same in every major key, and the same in every minor key.</p>
    <div class="scroll"><table class="table ref"><thead><tr><th></th>${[1,2,3,4,5,6,7].map(n=>`<th>${n}</th>`).join('')}</tr></thead>
@@ -847,6 +891,7 @@ function chordView(p,size,title){
    <div class="scroll"><table class="table ref"><thead><tr><th>Position</th><th>In the bass</th><th>Figure</th><th>Example</th></tr></thead><tbody>${invRows}</tbody></table></div>
    <div class="tip"><h3>Spell in thirds</h3>${ex?'Use every other letter: root, third, fifth (D F A). Major = M3 + m3, minor = m3 + M3, diminished = m3 + m3, augmented = M3 + M3.':'Use every other letter: root, third, fifth, seventh (G B D F). MM7 (major seventh) = major triad + M7; Mm7 (dominant seventh) = major triad + m7; mm7 (minor seventh) = minor triad + m7; ø7 (half-diminished) = diminished triad + m7; °7 (fully diminished) = diminished triad + d7.'}</div>
   </div></div></div></div>`;
+  stackInit(p+'-stk',size);
   const st={mode:'major',inv:'all',notes:[]};
   function next(){tStart(p);
     const minor=st.mode==='both'?Math.random()<.5:st.mode==='minor';let key,deg,inv;
@@ -932,6 +977,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="fb-check">Check</button><button type="button" class="${BTN}" id="fb-undo">Remove last note</button><button type="button" class="${BTN}" id="fb-show">Show answer</button><button type="button" class="${BTN}" id="fb-next">Next</button></div>
    <div class="fb" id="fb-fb" aria-live="polite"></div>
   </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
+   ${stackHTML('fb-stk','both')}
    <h3 class="ks-h">Reading figured bass</h3>
    <p class="mb-0">Figures are intervals above the bass note, counted in the key signature. They are not chord members: a 6 means "a 6th above the bass", not "the 6th of the chord".</p>
    <div class="scroll"><table class="table ref"><thead><tr><th>Figure</th><th>Short for</th><th>Bass is the</th><th>Above C</th></tr></thead><tbody>
@@ -953,6 +999,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
    <div class="tip"><h3>Raised means "from the key signature"</h3>Raising a note can call for a sharp or a natural. In C minor the raised 7th is B♮, so V can show ♮, a slashed 6 or a +. In minor keys, the raised 7th of harmonic minor is where these symbols appear most: ♯ or ♮ under V, a slashed 6 under vii°6 5 and V4 3, 4+ under V4 2, 2+ under vii°4 2.</div>
    <div class="tip"><h3>From figures to Roman numeral</h3>Spell the notes above the bass, stack them in thirds to find the root, then name the chord on that scale degree. The figure tells you the inversion.</div>
   </div></div></div></div>`;
+  stackInit('fb-stk','both');
   function next(){tStart(p);
     const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
@@ -1348,6 +1395,7 @@ function pwGrade(chs,notes,o){
 
 /* ---------- Part writing: grand-staff editor ---------- */
 function pwEditor(p){
+  stackInit(p+'-stk','both');
   const svg=$(p+'-svg'),Yt=96,Yb=Yt+128,x0=30,colW=78,E={s:0,chs:[],notes:[],given:[],sel:{k:0,v:0},marks:null,figs:null,labels:null,locked:false,model:false};
   let xs=0;
   const yT=i=>Yt-(i-30)*SP,yB=i=>Yb-(i-18)*SP,cx=k=>xs+colW*(k+.5);
@@ -1423,7 +1471,7 @@ const pwPanel=(p,side)=>`<div class="row g-4 align-items-start"><div class="col-
   <p class="text-body-secondary small mb-0">Pick a voice (S A T B), then tap the staff. Tap below the soprano for the alto, below the tenor for the bass. ▲ ▼ (or the arrow keys) move the selected note a step; ←→ change chord. Notes follow the key signature; use the accidental buttons to change one.</p>
   <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-model">Show a model answer</button><button type="button" class="${BTN}" id="${p}-clear">Clear my notes</button><button type="button" class="${BTN}" id="${p}-next">New exercise</button></div>
   <div id="${p}-res" class="pw-res" aria-live="polite"></div>
- </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">${side}</div></div></div></div>`;
+ </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">${side}${stackHTML(p+'-stk','both')}</div></div></div></div>`;
 /* results grid laid out like the CED scoring worksheet, plus every error */
 function pwResults(p,g,chs,extra){
   const N=chs.length,cell=x=>x==null?'—':x===.5?'½':x;
