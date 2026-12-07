@@ -332,7 +332,14 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <div class="fbx d"><b>Dominant</b><span>V · V7 · vii°</span></div><span class="arr" aria-hidden="true">→</span>
         <div class="fbx t"><b>Tonic</b><span>I</span></div>
       </div>
-      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii°, III+ · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style.</p>
+      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii°, III+ · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style. Two cadences bend the plan: the plagal cadence goes from predominant straight to tonic (IV–I), and the deceptive cadence swaps the expected I for vi (V–vi).</p>
+      <h3 style="font-size:20px;margin-top:16px">Cadences</h3>
+      <div class="scroll"><table class="table ref"><thead><tr><th>Cadence</th><th>Major</th><th>Minor</th><th style="text-align:left">What you hear</th></tr></thead><tbody>
+        <tr><td>Authentic</td><td>V(7)–I</td><td>V(7)–i</td><td style="text-align:left">Full stop on the tonic. Perfect (PAC) when both chords are in root position and the tonic is in the soprano; otherwise imperfect (IAC).</td></tr>
+        <tr><td>Half</td><td>?–V</td><td>?–V</td><td style="text-align:left">A pause on the dominant, often after I, IV or ii. In minor, iv6–V is the Phrygian half cadence.</td></tr>
+        <tr><td>Plagal</td><td>IV–I</td><td>iv–i</td><td style="text-align:left">Subdominant to tonic, the "Amen" cadence. It often extends a phrase that already closed with V–I.</td></tr>
+        <tr><td>Deceptive</td><td>V(7)–vi</td><td>V(7)–VI</td><td style="text-align:left">The dominant promises the tonic, but the submediant arrives instead.</td></tr>
+      </tbody></table></div>
       <div class="tip"><h3>Name from the root, not the bass</h3>In an inversion the lowest note is not the root. Stack the notes in thirds first, then name the degree of the root: E G C in C major is still the tonic.</div>
       <div class="tip"><h3>Where the names come from</h3>Super- means above and sub- means below. The supertonic is one step above the tonic; the subdominant is a fifth below it, as the dominant is a fifth above. The mediant sits halfway up to the dominant, the submediant halfway down to the subdominant.</div>
       <div class="tip"><h3>Leading tone or subtonic?</h3>The 7th degree a half step below the tonic is the leading tone. Natural minor's lowered 7th, a whole step below, is the subtonic (VII). This tab uses harmonic minor, so the 7th is always the leading tone.</div>
@@ -436,17 +443,20 @@ function staff(svg,o){
       if(o.steps&&k>0){const st=o.steps[k-1];h+=`<text class="step${st.cls?' '+st.cls:''}" x="${nx-dx/2}" y="${H-8}" text-anchor="middle">${st.t}</text>`}
     });
   }
-  if(o.chord&&o.chord.length){
-    const cx=Math.max(x+80,W*.56),ch=[...o.chord].sort((p,q)=>p.i-q.i);let prev=null;
+  const drawChord=(chord,cx,figs,lab)=>{
+    const ch=[...chord].sort((p,q)=>p.i-q.i);let prev=null;
     ch.forEach(n=>{n.dx=prev&&n.i-prev.i===1&&!prev.dx?19:0;prev=n});
     const lo=ch[0].i-base,hi=ch.at(-1).i-base,wd=ch.some(n=>n.dx)?19:0;
     for(let L=-2;L>=lo;L-=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
     const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
-    if(o.figs){const fy=Math.max(bot+36,y(ch[0].i)+32);o.figs.forEach((r,k)=>{const fx=cx+4,yy=fy+k*21,t=r.t??r;h+=`<text class="figt" x="${fx}" y="${yy}" text-anchor="middle">${t}</text>`;
+    if(lab)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${lab}</text>`;
+    if(figs){const fy=Math.max(bot+36,y(ch[0].i)+32);figs.forEach((r,k)=>{const fx=cx+4,yy=fy+k*21,t=r.t??r;h+=`<text class="figt" x="${fx}" y="${yy}" text-anchor="middle">${t}</text>`;
       if(r.sl){const dx=t.length>1?-4:0;h+=r.sl==='back'?`<line x1="${fx+dx-6}" y1="${yy-15}" x2="${fx+dx+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`:`<line x1="${fx+dx-6}" y1="${yy+1}" x2="${fx+dx+6}" y2="${yy-15}" stroke="var(--ink)" stroke-width="2"/>`}})}
-  }
+  };
+  if(o.chord&&o.chord.length)drawChord(o.chord,Math.max(x+80,W*.56),o.figs);
+  if(o.chords){const n=o.chords.length,a=x+40,w=W-30-a;o.chords.forEach((c,k)=>drawChord(c,a+w*(k+.5)/n,null,o.chordLabels?.[k]))}
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
 }
@@ -913,31 +923,45 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     'it holds the leading tone and resolves to the tonic, as in an authentic or half cadence.',
     'a tonic substitute. Dominant to submediant is the deceptive cadence, and the submediant also leads easily to a predominant.',
     'it holds the leading tone and the 4th degree, which both pull to the tonic. It works like V7 without its root.'];
+  const CADN=['Authentic','Half','Plagal','Deceptive'],CADK=['A','H','P','D'];
+  const CADWHY=['dominant to tonic, the strongest close. With both chords in root position and the tonic in the soprano it is a perfect authentic cadence (PAC); otherwise it is imperfect (IAC).',
+    'the phrase pauses on the dominant, like a comma. Many chords can lead to V here; I, IV and ii are the most common.',
+    'subdominant to tonic, the "Amen" cadence. It skips the dominant, and often extends a phrase that already closed with V–I.',
+    'the dominant sets up the tonic, but the submediant arrives instead. It surprises the ear and keeps the phrase going.'];
   const st={ask:'deg',keys:'major',chords:'3',inv:'root',done:true};
-  $('fh-segs').innerHTML=segHTML('fh-ask','Question',[['deg','Degree name'],['fn','Function'],['both','Both']])+segHTML('fh-keys','Keys to practice',KEYSEG)+
+  $('fh-segs').innerHTML=segHTML('fh-ask','Question',[['deg','Degree name'],['fn','Function'],['cad','Cadence'],['both','Mix']])+segHTML('fh-keys','Keys to practice',KEYSEG)+
     segHTML('fh-chords','Chords',[['3','Triads'],['4','Sevenths'],['both','Both']])+segHTML('fh-inv','Inversions',[['root','Root position'],['all','Inversions']]);
   $('fh-table').innerHTML=`<thead><tr><th>Degree</th><th style="text-align:left">Name</th><th>Major</th><th>Minor</th><th>Function</th></tr></thead><tbody>`+
     DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td><span class="sd">${d+1}</span></td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${FUNN[FUN[d]]}${d===5?'*':''}</td></tr>`}).join('')+'</tbody>';
-  function draw(cls){const idx=stackIdx(st.ans,st.clef);
-    staff($('fh-staff'),{clef:st.clef,sig:sigList(st.s),chord:st.ans.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls}))})}
+  const sv=$('fh-staff'),mark=(ns,cls)=>{const idx=stackIdx(ns,st.clef);return ns.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls}))};
+  function draw(cls){
+    if(st.q2==='cad'){sv.setAttribute('viewBox','0 0 520 190');staff(sv,{clef:st.clef,sig:sigList(st.s),chords:st.pair.map(c=>mark(c.tones,cls)),chordLabels:cls?st.pair.map(c=>rnText(c.rn)):null});return}
+    sv.setAttribute('viewBox','0 0 400 190');staff(sv,{clef:st.clef,sig:sigList(st.s),chord:mark(st.ans,cls)})}
+  /* a two-chord cadence in root position; V may be a V7 when sevenths are on */
+  function makeCad(key,minor,size){
+    const t=Math.floor(Math.random()*4),v7=size===4,pick=[[4,0],[rnd([0,3,1]),4],[3,0],[4,5]][t];
+    const pair=pick.map((d,k)=>{const sz=d===4&&k===0&&v7?4:3,tones=chordAt(key,minor,d,sz),q=quality(tones);return{d,tones,q,rn:rnParts(d,q,0,sz)}});
+    return{cad:t,pair}}
   function next(){tStart('fh');
     const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==='root'?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
-    const q2=st.ask==='both'?(Math.random()<.5?'deg':'fn'):st.ask;
+    const q2=st.ask==='both'?rnd(['deg','fn','cad']):st.ask;
     Object.assign(st,{key,minor,s,deg,inv0:inv,size,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',q2,done:false});
+    if(q2==='cad'){let c;do{c=makeCad(key,minor,size)}while(c.cad===st.cad&&st.ask==='cad'&&Math.random()<.6);Object.assign(st,c)}
     $('fh-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
-    $('fh-prompt').textContent=q2==='deg'?'What is this chord’s scale-degree name?':'Which function does this chord have?';
+    $('fh-prompt').textContent=q2==='deg'?'What is this chord’s scale-degree name?':q2==='fn'?'Which function does this chord have?':'Which cadence is this?';
     const ch=$('fh-choices');ch.className='choices fh-choices '+q2;
     ch.innerHTML=q2==='deg'?DEGN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small><span class="sd">${k+1}</span></small></button>`).join(''):
-      FUNN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${FUNK[k]}</small></button>`).join('');
-    $('fh-hint').textContent=q2==='deg'?'Tap a name, or press 1 to 7.':'Tap a function, or press T, P or D.';
+      (q2==='fn'?FUNN:CADN).map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small>${(q2==='fn'?FUNK:CADK)[k]}</small></button>`).join('');
+    $('fh-hint').textContent=q2==='deg'?'Tap a name, or press 1 to 7.':q2==='fn'?'Tap a function, or press T, P or D.':'Tap a cadence, or press A, H, P or D. Cadence chords are shown in root position.';
     fbSet($('fh-fb'));draw();
   }
   function explain(){const nm=t=>nn(t.l,t.a),r=st.tones[0],inv=st.inv0;
+    if(st.q2==='cad'){const [a,b]=st.pair;return `${rnHTML(a.rn)} to ${rnHTML(b.rn)} in ${keyName(st.s,st.minor)} (${a.tones.map(nm).join(' ')}, then ${b.tones.map(nm).join(' ')}) is ${art(CADN[st.cad])} <b>${CADN[st.cad].toLowerCase()} cadence</b>: ${CADWHY[st.cad]}`}
     return `${inv?`The bass is ${nm(st.ans[0])}, but stacked in thirds the root is ${nm(r)}`:`The root is ${nm(r)}`}, scale degree ${st.deg+1} of ${keyName(st.s,st.minor)}: the <b>${DEGN[st.deg].toLowerCase()}</b>. The chord is ${rnHTML(st.rn)} (${st.tones.map(nm).join(' ')}), ${art(st.q[0])} ${st.q[0]} ${st.size===3?'triad':'chord'}${inv?` with the ${MEM[inv]} in the bass`:''}. <b>${FUNN[FUN[st.deg]]} function</b>: ${WHY[st.deg]}`}
-  function answer(a){if(st.done)return;st.done=true;const right=st.q2==='deg'?st.deg:FUN[st.deg],ok=a===right;
+  function answer(a){if(st.done)return;st.done=true;const right=st.q2==='deg'?st.deg:st.q2==='fn'?FUN[st.deg]:st.cad,ok=a===right;
     $('fh-choices').querySelectorAll('button').forEach(x=>{const v=+x.dataset.a;if(v===right)x.classList.add('ok');else if(v===a)x.classList.add('bad');x.disabled=true});
     score('fh',ok);draw(ok?'okc':'badc');fbSet($('fh-fb'),ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)}
   $('fh-choices').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.a)};
@@ -945,7 +969,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
   window.addEventListener('keydown',e=>{if(view!=='functions'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;
     if(st.done){if(e.key==='Enter'&&!e.target.closest('button')||e.key.toLowerCase()==='n'){e.preventDefault();next()}return}
     if(st.q2==='deg'&&/^[1-7]$/.test(e.key)){e.preventDefault();answer(+e.key-1)}
-    else if(st.q2==='fn'){const i=FUNK.indexOf(e.key.toUpperCase());if(i>=0){e.preventDefault();answer(i)}}});
+    else if(st.q2!=='deg'){const i=(st.q2==='fn'?FUNK:CADK).indexOf(e.key.toUpperCase());if(i>=0){e.preventDefault();answer(i)}}});
   seg('fh-ask',()=>st.ask,m=>{st.ask=m;next()});
   seg('fh-keys',()=>st.keys,m=>{st.keys=m;next()});
   seg('fh-chords',()=>st.chords,m=>{st.chords=m;next()});
