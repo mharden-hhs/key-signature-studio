@@ -569,7 +569,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.1 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.2 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1820,7 +1820,7 @@ function mdMove(a,b,level,minor){
   return false}
 function mdDegrees(n,level,minor){
   for(let tries=0;tries<600;tries++){
-    const d=[rnd(level===1?[0,0,0,2,4]:[0,0,2,4,4,-3])];let ok=true;
+    const d=[0];   /* AP melodies begin (and end) on the tonic */let ok=true;
     for(let k=1;k<n-2&&ok;k++){const a=d[k-1],pp=k>1?d[k-2]:null,leap=pp!=null&&Math.abs(a-pp)>=3;
       const opts=[];
       for(let iv=-7;iv<=7;iv++){const b=a+iv;if(b<-5||b>10||!mdMove(a,b,level,minor))continue;
@@ -1980,8 +1980,8 @@ function mdGrade(mel,notes){
   </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
     <h3 class="ks-h">Melodic dictation</h3>
     <p class="mb-0">Hear a short melody, remember it, and write its pitches and rhythm. The key signature, meter and first pitch are given.</p>
-    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> four measures with no rests, in treble or bass clef.</li><li><b>Given:</b> the key signature, meter and first pitch. You still write the first note's rhythm.</li><li><b>Playings:</b> three or four, with a 30-second pause after the first and 1-minute pauses after the rest. The pulse is set before the melody starts.</li><li><b>Accidentals:</b> use ones that fit the key, such as the raised leading tone in minor.</li></ul></div>
-    <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> just listen. Sing it back, find the tonic and notice how it ends.</li><li><b>Playing 2:</b> rhythm. Say it in Takadimi and write the note values.</li><li><b>Playing 3:</b> pitches. Hear each note as a scale degree. Skips usually outline the tonic or dominant chord.</li><li><b>Playing 4:</b> check and fill gaps. Most melodies end <span class="sd">2</span>–<span class="sd">1</span> or <span class="sd">7</span>–<span class="sd">1</span>.</li></ul></div>
+    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> four measures with no rests, in treble or bass clef.</li><li><b>Given:</b> the key signature, meter and first pitch. You still write the first note's rhythm.</li><li><b>Tonic:</b> the melodies begin and end on the tonic, so the given first pitch tells you where home is.</li><li><b>Playings:</b> three or four, with a 30-second pause after the first and 1-minute pauses after the rest. The pulse is set before the melody starts.</li><li><b>Accidentals:</b> use ones that fit the key, such as the raised leading tone in minor.</li></ul></div>
+    <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> just listen. Sing it back, find the tonic and notice how it ends.</li><li><b>Playing 2:</b> rhythm. Say it in Takadimi and write the note values.</li><li><b>Playing 3:</b> pitches. Hear each note as a scale degree. Skips usually outline the tonic or dominant chord.</li><li><b>Playing 4:</b> check and fill gaps. The last note is the tonic, usually reached <span class="sd">2</span>–<span class="sd">1</span> or <span class="sd">7</span>–<span class="sd">1</span>.</li></ul></div>
     <div class="tip"><h3>How It's Scored</h3>The AP guidelines (9 points):<ul><li><b>Segments:</b> half a measure (in 6/8, three eighth notes). 1 point for each segment right in both pitch and rhythm, up to 8. A right segment still counts if it is shifted by up to one segment.</li><li><b>Extra point:</b> +1 when at least one segment is right and every measure has the right number of beats, so a perfect answer earns 9.</li><li><b>Alternate guides:</b> below 4 points, you get the better of ½ point per segment with the right pitches (up to 4) or ¼ point per segment with the right rhythm (up to 2).</li></ul></div>
     <div class="tip"><h3>Practice or Exam</h3><ul><li><b>Practice:</b> replay the melody, or one measure, as often as you like. The tonic chord helps you find the key.</li><li><b>Exam:</b> four playings with the exam's pauses, and no replays.</li></ul></div>
   </div></div></div></div>`;
