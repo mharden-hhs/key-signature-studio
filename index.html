@@ -267,8 +267,13 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <li class="nav-item"><a class="nav-link" href="#learn"><i class="fa-duotone fa-light fa-arrows-spin fa-fw ico" aria-hidden="true"></i>Circle of Fourths</a></li>
         <li class="nav-item"><a class="nav-link" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
         <li class="nav-item"><a class="nav-link" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
-        <li class="nav-item"><a class="nav-link" href="#build-scale"><i class="fa-duotone fa-light fa-stairs fa-fw ico" aria-hidden="true"></i>Build the Scale</a></li>
-        <li class="nav-item"><a class="nav-link" href="#minor-scales"><i class="fa-duotone fa-light fa-moon fa-fw ico" aria-hidden="true"></i>Minor Scales</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#scales" role="button" id="nav-scales" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-stairs fa-fw ico" aria-hidden="true"></i>Build the Scale</a>
+          <ul class="dropdown-menu" aria-labelledby="nav-scales">
+            <li><a class="dropdown-item" href="#build-scale"><i class="fa-duotone fa-light fa-sun fa-fw ico" aria-hidden="true"></i>Major Scales</a></li>
+            <li><a class="dropdown-item" href="#minor-scales"><i class="fa-duotone fa-light fa-moon fa-fw ico" aria-hidden="true"></i>Minor Scales</a></li>
+          </ul>
+        </li>
         <li class="nav-item"><a class="nav-link" href="#intervals"><i class="fa-duotone fa-light fa-arrows-up-down fa-fw ico" aria-hidden="true"></i>Intervals</a></li>
         <li class="nav-item"><a class="nav-link" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
         <li class="nav-item"><a class="nav-link" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
@@ -545,7 +550,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.</div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.0 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -2451,7 +2456,8 @@ function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?loca
   $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
   links.forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);
     if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});
-  const inAdv=!!document.querySelector('.dropdown-menu .dropdown-item.active');$('nav-adv').classList.toggle('active',inAdv);}
+  /* a dropdown's toggle is highlighted when one of its items is the current tab */
+  document.querySelectorAll('#nav-links .dropdown').forEach(d=>d.querySelector('.dropdown-toggle').classList.toggle('active',!!d.querySelector('.dropdown-item.active')));}
 window.addEventListener('hashchange',route);
 /* on phones, close the collapsed menu after picking a section */
 links.forEach(a=>a.addEventListener('click',()=>{const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide()}));
