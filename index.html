@@ -123,7 +123,8 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .notes span{font:18px var(--lato);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:14px 0}
 .tip h3{font-size:19px;margin-bottom:4px}
-.tip ul{margin:4px 0 0;padding-left:1.15em}.tip li{margin:3px 0}.tip li::marker{color:var(--goldd)}
+.tip ul,.tip ol{margin:4px 0 0;padding-left:1.15em}.tip li{margin:3px 0}
+.sf-choices{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.sf-choices .btn .rn{font-size:20px}.tip li::marker{color:var(--goldd)}
 .degs,.tetra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));gap:6px}
 .degs{margin:4px 0 12px}
 /* minor scales: an 8-note row under a pentachord bracket (1-5) and a top-three bracket (6-8) */
@@ -291,6 +292,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
             <li><a class="dropdown-item" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
             <li><a class="dropdown-item" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
             <li><a class="dropdown-item" href="#functions"><i class="fa-duotone fa-light fa-diagram-project fa-fw ico" aria-hidden="true"></i>Functional Harmony</a></li>
+            <li><a class="dropdown-item" href="#secondary"><i class="fa-duotone fa-light fa-route fa-fw ico" aria-hidden="true"></i>Secondary Functions</a></li>
             <li><a class="dropdown-item" href="#figured-bass"><i class="fa-duotone fa-light fa-list-ol fa-fw ico" aria-hidden="true"></i>Figured Bass</a></li>
           </ul>
         </li>
@@ -561,6 +563,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
     </div></div></div>
   </div>
 </section>
+<section id="v-secondary" class="view"></section>
 <section id="v-figured-bass" class="view"></section>
 <section id="v-cadence-writing" class="view"></section>
 <section id="v-part-writing" class="view"></section>
@@ -569,7 +572,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.5 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -724,7 +727,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',sf:'secondary',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -956,6 +959,8 @@ function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
 const segHTML=(id,label,opts)=>`<div class="btn-group seg" id="${id}" role="group" aria-label="${label}">${opts.map(([m,t])=>`<button type="button" class="${SEGB}" data-m="${m}">${t}</button>`).join('')}</div>`;
 const lettersHTML=p=>`<div class="letters" id="${p}-letters">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-label="Add ${L}">${L}</button>`).join('')}</div>`;
 const KEYSEG=[['major','Major'],['minor','Minor'],['both','Both']];
+/* a segment label with a shorter form for phones */
+const RL=(full,short)=>`<span class="d-none d-md-inline">${full}</span><span class="d-md-none">${short}</span>`;
 /* chord stack: the student taps a root and the stack fills in every other letter.
    Letters only, no accidentals: students add those from the key. */
 const stackHTML=(id,size)=>`<div class="stk" id="${id}"><div class="stk-head"><h3>Chord Stack</h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
@@ -1279,15 +1284,22 @@ const RNG=[[50,67],[45,62],[36,52],[28,48]]; /* S D4–G5, A A3–D5, T C3–E4,
 const MEL_U=new Set(['0,0','0,1','1,1','1,2','2,3','2,4','3,5','4,7']),MEL_B=new Set([...MEL_U,'5,8','5,9','7,12']);
 /* chord object for part writing: degree d, size sz, inversion inv, c64 = cadential 6/4 (a tonic 6/4 with dominant function) */
 /* applied (secondary) chords: V(7) or vii°(7) of a diatonic target, spelled from the target's root */
-function appTones(T,kind,size){const tp=PC[T.l]+T.a,rl=kind==='V'?(T.l+4)%7:(T.l+6)%7,rp=tp+(kind==='V'?7:11),iv=kind==='V'?[0,4,7,10]:[0,3,6,9];
+/* vii sevenths: fully diminished (°7) by default, half-diminished (ø7) when half is set */
+function appTones(T,kind,size,half){const tp=PC[T.l]+T.a,rl=kind==='V'?(T.l+4)%7:(T.l+6)%7,rp=tp+(kind==='V'?7:11),iv=kind==='V'?[0,4,7,10]:half?[0,3,6,10]:[0,3,6,9];
   return [0,2,4,6].slice(0,size).map((o,j)=>{const l=(rl+o)%7;return{l,a:((rp+iv[j]-PC[l])%12+18)%12-6}})}
 function pwChord(key,minor,spec){
   const sc=spell(key,minor,'treble'),LT={l:sc[6].l,a:sc[6].a},T1={l:sc[0].l,a:sc[0].a};
-  if(spec.app!=null){const T=sc[spec.app],tones=appTones(T,spec.kind,spec.sz),q=quality(tones),
-      tr=rnParts(spec.app,quality(chordAt(key,minor,spec.app,3)),0,3).r,r=rnParts(spec.kind==='V'?4:6,q,spec.inv,spec.sz);
-    return{...spec,d:spec.kind==='V'?4:6,c64:false,tones,q,rn:{r:r.r,f:r.f,of:tr},sev:spec.sz===4,lt:spec.kind==='V'?tones[1]:tones[0],LT,T1:{l:T.l,a:T.a},
+  if(spec.app!=null){const T=sc[spec.app],tq=quality(chordAt(key,minor,spec.app,3))[1],
+      /* a vii seventh is half-diminished before a major target and fully diminished before a minor one, unless the symbol says otherwise */
+      half=spec.kind==='vii'&&spec.sz===4&&(spec.half??(tq==='M'||tq==='A')),
+      tones=appTones(T,spec.kind,spec.sz,half),q=quality(tones),
+      tr=rnParts(spec.app,quality(chordAt(key,minor,spec.app,3)),0,3).r.replace('+',''),r=rnParts(spec.kind==='V'?4:6,q,spec.inv,spec.sz);
+    return{...spec,half,d:spec.kind==='V'?4:6,c64:false,tones,q,rn:{r:r.r,f:r.f,of:tr},sev:spec.sz===4,lt:spec.kind==='V'?tones[1]:tones[0],LT,T1:{l:T.l,a:T.a},
       dom:true,ton:false,vlike:spec.kind==='V'}}
-  const tones=chordAt(key,minor,spec.d,spec.sz),q=quality(tones);
+  const tones=chordAt(key,minor,spec.d,spec.sz);
+  /* in progressions the minor mediant uses the natural 7th (III, not III+), as when it is tonicized */
+  if(minor&&spec.d===2)tones[2]={...tones[2],a:tones[2].a-1};
+  const q=quality(tones);
   return{...spec,c64:!!spec.c64,tones,q,rn:rnParts(spec.d,q,spec.inv,spec.sz),sev:spec.sz===4,lt:tones.some(x=>x.l===LT.l&&x.a===LT.a)?LT:null,LT,T1,
     dom:(spec.d===4||spec.d===6)&&!spec.c64,ton:(spec.d===0&&!spec.c64)||spec.d===5}}
 function voicings(ch){
@@ -1314,7 +1326,7 @@ function vl(a,b,ch1,ch2){let cost=a.pen+b.pen;
   for(let k=0;k<4;k++){const x=a.v[k],y=b.v[k],dp=y.p-x.p,di=y.i-x.i;
     if(!(k===3?MEL_B:MEL_U).has(Math.abs(di)+','+Math.abs(dp)))return -1;
     /* leading tones resolve up: the key's into the tonic, an applied chord's into its target */
-    if(ch1.dom&&(ch1.app!=null?!ch2.app&&(ch2.d===ch1.app||(ch1.app===4&&ch2.c64)):ch2.ton)&&ch1.lt&&x.l===ch1.lt.l&&x.a===ch1.lt.a&&!(dp===1&&y.l===ch1.T1.l))return -1;
+    if(ch1.dom&&resolves(ch1,ch2)&&ch1.lt&&x.l===ch1.lt.l&&x.a===ch1.lt.a&&!(dp===1&&y.l===ch1.T1.l))return -1;
     if(ch1.sev&&x.m===3&&!sevOK(dp,ch1,ch2))return -1;
     if(ch2.sev&&y.m===3&&-di>=3)return -1;
     if(ch1.c64&&k<3&&x.m<2&&dp!==-1&&dp!==-2)return -1;
@@ -1330,6 +1342,10 @@ function vl(a,b,ch1,ch2){let cost=a.pen+b.pen;
   /* cross relations (a letter changing accidental between different voices) are avoided where possible */
   if(ch1.app!=null||ch2.app!=null)for(let j=0;j<4;j++)for(let k=0;k<4;k++)if(j!==k&&a.v[j].l===b.v[k].l&&a.v[j].a!==b.v[k].a&&!(a.v[k].l===b.v[k].l))cost+=6;
   return cost}
+/* does a dominant-function chord reach its goal here? the key's V or vii° goes to the tonic; an applied chord to its target (V/V also into a cadential 6/4) */
+const resolves=(c1,c2)=>c1.app!=null?c2.app==null&&(c2.d===c1.app||(c1.app===4&&c2.c64)):c2.ton;
+/* menu value for a chord: its degree, or kind/target for an applied chord (V/4 = V of V) */
+const chKey=ch=>ch.app!=null?`${ch.kind}/${ch.app}`:String(ch.d);
 /* best four-part path through a progression (dynamic programming); lastOK can require e.g. the tonic in the soprano */
 function solveProg(chs,lastOK){
   const V=chs.map(voicings);if(V.some(v=>!v.length))return null;
@@ -1485,8 +1501,8 @@ function pwGrade(chs,notes,o){
         if(ch.sev&&!c[3])e.push(`the seventh (${tn(ch.tones[3])}) is missing`);
         if(ch.inv>0&&!c[2])e.push(`inverted chords must be complete: the fifth (${tn(ch.tones[2])}) is missing`);
         if(ch.inv===0&&ch.sev&&ch.d!==4&&!c[2])e.push(`only a root-position dominant seventh may leave out its fifth`);
-        if(!e.length){const p=v.map(P),isLT=n=>ch.lt&&n.i%7===ch.LT.l&&n.a===ch.LT.a;
-          if(v.filter(isLT).length>1){c2.push(`the leading tone ${tn(ch.LT)} is doubled`);v.forEach((n,j)=>{if(isLT(n))mark(k,j)})}
+        if(!e.length){const p=v.map(P),isLT=n=>ch.lt&&n.i%7===ch.lt.l&&n.a===ch.lt.a;
+          if(v.filter(isLT).length>1){c2.push(`the ${ch.app!=null?'temporary ':''}leading tone ${tn(ch.lt)} is doubled`);v.forEach((n,j)=>{if(isLT(n))mark(k,j)})}
           if(ch.sev&&c[3]>1){c2.push(`the chordal seventh ${tn(ch.tones[3])} is doubled`);mem.forEach((m,j)=>{if(m===3)mark(k,j)})}
           if(ch.inv===2&&!ch.sev&&c[2]<2)c2.push(`in a 6/4 chord double the bass (${tn(ch.tones[2])})`);
           if(p[0]-p[1]>12){c2.push('more than an octave between the soprano and alto');mark(k,0);mark(k,1)}
@@ -1505,8 +1521,8 @@ function pwGrade(chs,notes,o){
       if(j<3&&!MEL_U.has(key)){D.push(`the ${VN[j]} leaps ${nm(x)} to ${nm(y)}: avoid augmented or diminished leaps and leaps larger than a fifth`);both(j)}
       if(j===3&&!o.bassGiven&&!MEL_B.has(key)&&!(di===-4&&dp===-6)){D.push(`the bass moves ${nm(x)} to ${nm(y)}, an uncharacteristic leap`);both(j)}
       if(c1.sev&&ma[j]===3&&!sevOK(dp,c1,c2)){D.push(`the chordal seventh ${nm(x)} in the ${VN[j]} should resolve down by step`);both(j)}
-      if((j===0||j===3)&&c1.dom&&c2.ton&&c1.lt&&x.i%7===c1.LT.l&&x.a===c1.LT.a&&!(dp===1&&y.i%7===c1.T1.l)&&!(c2.d===5&&k<N-1&&(dp===-1||dp===-2))){
-        D.push(`the leading tone ${nm(x)} in the ${VN[j]} (an outer voice) should rise to ${tn(c1.T1)}`);both(j)}
+      if((j===0||j===3)&&c1.dom&&resolves(c1,c2)&&c1.lt&&x.i%7===c1.lt.l&&x.a===c1.lt.a&&!(dp===1&&y.i%7===c1.T1.l)&&!(c1.app==null&&c2.d===5&&k<N-1&&(dp===-1||dp===-2))){
+        D.push(`the ${c1.app!=null?'temporary ':''}leading tone ${nm(x)} in the ${VN[j]} (an outer voice) should rise to ${tn(c1.T1)}`);both(j)}
       if(c1.c64&&j<3&&(ma[j]===0||ma[j]===1)&&dp!==-1&&dp!==-2){D.push(`the ${ma[j]===1?'6th':'4th'} above the bass of the cadential 6/4 (${nm(x)} in the ${VN[j]}) should fall by step`);both(j)}
       if(c2.sev&&mb[j]===3&&-di>=3){C.push(`the chordal seventh ${nm(y)} in the ${VN[j]} is approached by a descending leap`);both(j)}
       if(c2.c64&&j<3&&mb[j]===0&&-di>=3){C.push(`the 4th above the bass of the cadential 6/4 (${nm(y)}) is approached by a descending leap`);both(j)}}
@@ -1520,7 +1536,7 @@ function pwGrade(chs,notes,o){
       C.push(`${Math.abs(b[3].i-a[3].i)>1?'direct':'hidden'} ${o2?'fifth':'octave'} in the outer voices: similar motion into a perfect interval with a leap in the soprano`);both(0,3)}
     for(let j=0;j<3;j++)if(pb[j+1]>pa[j]||pb[j]<pa[j+1]){C.push(`the ${VN[j]} and ${VN[j+1]} overlap`);both(j,j+1)}
     out.conns.push({pts:D.length?0:C.length===0?2:C.length===1?1:0,errs:[...D,...C]})}
-  if(o.rn)chs.forEach((ch,k)=>{const r=o.rn[k];out.rn.push(r==null||r===''?0:(+r===ch.d||(ch.c64&&+r===4))?1:0)});
+  if(o.rn)chs.forEach((ch,k)=>{const r=o.rn[k];out.rn.push(r==null||r===''?0:(r===chKey(ch)||(ch.c64&&r==='4'))?1:0)});
   const sum=a=>a.reduce((x,y)=>x+(y||0),0);
   out.sp=sum(out.chords.map(c=>c.pts));out.spMax=out.chords.filter(c=>!c.given).length;
   out.vl=sum(out.conns.map(c=>c.pts));out.vlMax=2*(N-1);
@@ -1628,13 +1644,27 @@ function pwResults(p,g,chs,extra){
   $(p+'-res').innerHTML=`<div class="fb alert mt-3 mb-0 ${perfect?'alert-success':'alert-danger'}"><b>${perfect?'Full credit':'Score'}: ${g.total}/${g.max}.</b>${perfect?' Every chord and connection follows the CED conventions.':''}
     <div class="scroll"><table class="table ref mt-2 mb-1"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>${msgs.length?`<ol class="pw-err">${msgs.join('')}</ol>`:''}</div>`;
   return perfect}
-const PW_SIDE_RULES=`<div class="tip"><h3>Voice-Leading Checklist (CED)</h3><ul><li><b>Doubling:</b> double the root when possible. Never double the leading tone or a chordal seventh. In 6/4 chords, double the bass.</li><li><b>Tendency tones:</b> the leading tone in an outer voice rises to the tonic. Chordal sevenths fall by step. In a cadential 6/4, the 6th and 4th fall by step.</li><li><b>Parallels:</b> no parallel fifths or octaves, even by contrary motion.</li><li><b>Hidden fifths and octaves:</b> the outer voices may move into a perfect interval by similar motion only if the soprano moves by step.</li><li><b>Spacing:</b> no overlapping or crossed voices. Adjacent upper voices stay within an octave.</li><li><b>Leaps:</b> in the upper voices, no augmented or diminished leaps and nothing larger than a fifth.</li></ul></div>`;
-function pwToken(tok,minor){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)(64c|64|65|43|42|7|6)?(?:\/(vii|iii|ii|iv|vi|v|i))?$/i),f=m[2]||'';
-  if(m[3]){const app={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[3].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3;
-    return{app,kind:m[1].toLowerCase()==='v'?'V':'vii',sz,inv:{'':0,'6':1,'64':2,'7':0,'65':1,'43':2,'42':3}[f],c64:false}}
+const PW_SIDE_RULES=`<div class="tip"><h3>Voice-Leading Checklist (CED)</h3><ul><li><b>Doubling:</b> double the root when possible. Never double the leading tone or a chordal seventh. In 6/4 chords, double the bass.</li><li><b>Tendency tones:</b> the leading tone in an outer voice rises to the tonic. Chordal sevenths fall by step. In a cadential 6/4, the 6th and 4th fall by step.</li><li><b>Secondary chords:</b> treat V/x and vii°/x like the real dominant. The temporary leading tone is not doubled and rises to the target's root; the seventh falls by step.</li><li><b>Parallels:</b> no parallel fifths or octaves, even by contrary motion.</li><li><b>Hidden fifths and octaves:</b> the outer voices may move into a perfect interval by similar motion only if the soprano moves by step.</li><li><b>Spacing:</b> no overlapping or crossed voices. Adjacent upper voices stay within an octave.</li><li><b>Leaps:</b> in the upper voices, no augmented or diminished leaps and nothing larger than a fifth.</li></ul></div>`;
+/* tokens like V65/V, vii°7/vi, viiø43/V (° or ø picks the seventh's quality; without one it follows the target) */
+function pwToken(tok,minor){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)([°ø])?(64c|64|65|43|42|7|6)?(?:\/(vii|iii|ii|iv|vi|v|i))?$/i),f=m[3]||'';
+  if(m[4]){const app={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[4].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3;
+    return{app,kind:m[1].toLowerCase()==='v'?'V':'vii',half:m[2]==='ø'?true:m[2]==='°'?false:undefined,sz,inv:{'':0,'6':1,'64':2,'7':0,'65':1,'43':2,'42':3}[f],c64:false}}
   let d={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[1].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3,inv={'':0,'6':1,'64':2,'64c':2,'7':0,'65':1,'43':2,'42':3}[f];
   if(minor&&d===1&&inv===0)inv=1;   /* ii° is used in first inversion in minor */
   return{d,sz,inv,c64:f==='64c'}}
+/* seven-chord progressions with secondary (applied) chords, shared by Part Writing and Harmonic Dictation; M: major only, m: minor only */
+const SEC_T={V:['M:I IV V65/V V I6 V7 I','M:I I6 V7/IV IV ii6 V7 I','M:I V42/IV IV6 V43 I6 V7 I','M:I V65/ii ii V65 I V7 I','M:I V7/vi vi ii6 I64c V7 I',
+    'M:I IV V6/V V vi ii6 V','M:I I6 V65/iii iii IV V7 I','m:i V42/iv iv6 ii6 i64c V7 i','m:i i6 V65/iv iv ii6 V7 i','m:i iv V65/V V i6 V7 i',
+    'm:i V6 i V65/iv iv V7 i','m:i iv V7/III III VI ii6 V','m:i i6 V7/VI VI iv V7 i'],
+  vii:['M:I ii6 vii°7/V V I6 V7 I','M:I I6 IV viiø65/V I64c V7 I','M:I I6 IV ii6 vii°7/V V7 I','M:I I6 vii°6/ii ii I64c V7 I','M:I V6 vii°7/vi vi IV V7 I',
+    'M:I V43 I6 vii°6/IV IV V7 I','M:I IV V65/V V vii°7/vi vi V','m:i iv vii°7/V V i6 V7 i','m:i i6 iv6 vii°65/V i64c V7 i','m:i i6 vii°7/iv iv ii6 V7 i',
+    'm:i V6 i vii°43/iv iv6 V i','m:i VI iv viiø7/V V i6 V','m:i V65/iv iv vii°7/V i64c V7 i']};
+/* Roman numeral menu: the key's diatonic chords, then secondary dominants and/or secondary leading-tone chords of each major or minor triad */
+function rnMenu(key,minor,V,vii){const N=rnNames(key,minor),T=[1,2,3,4,5].filter(t=>!/°/.test(N[t])),nm=t=>N[t].replace('+','');
+  let h=N.map((r,d)=>`<option value="${d}">${r}</option>`).join('');
+  if(V)h+=`<optgroup label="Secondary dominants">${T.map(t=>`<option value="V/${t}">V/${nm(t)}</option>`).join('')}</optgroup>`;
+  if(vii)h+=`<optgroup label="Secondary leading-tone">${T.map(t=>`<option value="vii/${t}">vii°/${nm(t)}</option>`).join('')}</optgroup>`;
+  return h}
 function pwSetup(p,E,st,build){
   const svg=$(p+'-svg');
   E.onEdit=()=>{if(st.checked){st.checked=false;$(p+'-res').innerHTML=''}};
@@ -1703,13 +1733,14 @@ function pwSetup(p,E,st,build){
     <div class="tip"><h3>How It's Scored</h3>The AP Question 5 guidelines:<ul><li><b>Roman numerals:</b> 1 point each.</li><li><b>Spelling, spacing and doubling:</b> 1 point per chord; ½ with one doubling, spacing or crossing error.</li><li><b>Voice leading:</b> 2 points per connection; 1 with one minor error (such as hidden fifths or overlapping); 0 for parallels, unresolved tendency tones or uncharacteristic leaps.</li><li><b>Total:</b> a full seven-chord figured bass is worth 25 points.</li></ul></div>
     ${PW_SIDE_RULES}
     <div class="tip"><h3>A Good Working Order</h3>Spell every chord first. Write the bass (if it is not given), then a smooth soprano that moves against it, then fill in the alto and tenor, keeping common tones and moving by step.</div>`);
-  const st={mode:'rn',keys:'major',chs:[],sol:null};
-  $(p+'-segs').innerHTML=segHTML(p+'-mode','Exercise',[['rn','Roman numerals'],['fb','Figured bass']])+segHTML(p+'-keys','Keys to practice',KEYSEG);
+  const st={mode:'rn',keys:'major',chords:'dia',chs:[],sol:null};
+  $(p+'-segs').innerHTML=segHTML(p+'-mode','Exercise',[['rn','Roman numerals'],['fb','Figured bass']])+segHTML(p+'-chords','Chords',[['dia','Diatonic'],['V',RL('Secondary dominants','V/x')],['vii',RL('Secondary leading tone','vii°/x')]])+segHTML(p+'-keys','Keys to practice',KEYSEG);
   const E=pwEditor(p),rnrow=$(p+'-rnrow');
   function next(){tStart(p);
     let tries=0;
     for(;;){const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor',key=rnd(minor?MIN:MAJ),s=(minor?MIN:MAJ).indexOf(key)-7;
-      const chs=rnd(PWT).split(' ').map(t=>pwChord(key,minor,pwToken(t,minor))),sol=solveProg(chs);
+      const pool=st.chords==='dia'?PWT:SEC_T[st.chords].filter(t=>(t[0]==='m')===minor);
+      const chs=rnd(pool).replace(/^[mM]:/,'').split(' ').map(t=>pwChord(key,minor,pwToken(t,minor))),sol=solveProg(chs);
       if(sol||++tries>40){Object.assign(st,{minor,key,s,chs,sol,checked:false,scored:false,model:false});break}}
     const fb=st.mode==='fb',N=st.chs.length;
     const figs=fb?st.chs.map(ch=>figRender(figRows([...ch.tones.slice(ch.inv),...ch.tones.slice(0,ch.inv)],ch.sz,ch.inv,st.s),'acc')):null;
@@ -1719,16 +1750,17 @@ function pwSetup(p,E,st,build){
     $(p+'-key').textContent=`In ${keyName(st.s,st.minor)} · ${N} chords`;
     $(p+'-prompt').textContent=fb?'Realize the figured bass in four voices':'Write this progression in four voices';
     rnrow.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
-    rnrow.innerHTML=fb?st.chs.map((_,k)=>`<label>${k+1}<select class="form-select" data-k="${k}" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${rnNames(st.key,st.minor).map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select></label>`).join(''):'';
+    rnrow.innerHTML=fb?st.chs.map((_,k)=>`<label>${k+1}<select class="form-select" data-k="${k}" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${rnMenu(st.key,st.minor,st.chords!=='dia',st.chords==='vii')}</select></label>`).join(''):'';
     $(p+'-res').innerHTML='';E.draw()}
   rnrow.addEventListener('change',()=>E.onEdit&&E.onEdit());
   pwSetup(p,E,st,{next,
     grade(){const fb=st.mode==='fb',rn=fb?[...rnrow.querySelectorAll('select')].map(s=>s.value):null;
       return{g:pwGrade(st.chs,E.notes,{given:E.given,bassGiven:fb,rn})}},
-    showRN(){if(st.mode!=='fb')return;rnrow.querySelectorAll('select').forEach((s,k)=>{s.value=String(st.chs[k].d)});
+    showRN(){if(st.mode!=='fb')return;rnrow.querySelectorAll('select').forEach((s,k)=>{s.value=chKey(st.chs[k])});
       E.labels=st.chs.map(c=>rnText(c.rn));E.draw()},
     modelNote:()=>st.mode==='fb'?'The Roman numerals are filled in below the staff.':''});
   seg(p+'-mode',()=>st.mode,m=>{st.mode=m;next()});
+  seg(p+'-chords',()=>st.chords,m=>{st.chords=m;next()});
   seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
   drawScore(p);next();
 }
@@ -2133,14 +2165,15 @@ function mdGrade(mel,notes){
   const p='hd';
   const HDT={1:['I V I V7 I','I V6 I V7 I','I V43 I6 V7 I','I vii6 I6 V I','I V65 I V7 I','I I6 V V7 I','I V42 I6 V7 I','I V I6 V7 I','I V6 I V I'],
     2:['I V6 I IV ii6 V I','I I6 IV ii6 I64c V I','I V43 I6 IV V7 I','I vii6 I6 ii6 V7 I','I IV I6 ii65 V7 I','I ii6 V I vi IV V','I vi ii6 I64c V7 I','I V42 I6 IV V7 I','I vi IV ii6 V7 vi','I IV V vi ii6 V7 I'],
-    /* AP Question 3 style (2002-2017 exams, diatonic); m: minor only, M: major only */
-    3:['M:I I6 ii6 V7 vi IV I64c V I','m:i iv V VI iv ii65 i64c V i','I I6 V43 I IV I6 ii6 V I','m:i ii6 V i VI iv i64c V7 i','m:i ii6 V i6 iv V i iv6 V',
+    /* secondary dominants, then secondary leading-tone chords (seven chords, one or two applied chords each) */
+    3:SEC_T.V,4:SEC_T.vii,
+    /* AP style: Question 3 (2002-2017 exams, diatonic) and Question 4 (an applied chord, often with a deceptive or half cadence); m: minor only, M: major only */
+    5:['M:I I6 ii6 V7 vi IV I64c V I','m:i iv V VI iv ii65 i64c V i','I I6 V43 I IV I6 ii6 V I','m:i ii6 V i VI iv i64c V7 i','m:i ii6 V i6 iv V i iv6 V',
       'M:I V65 I ii6 I64c V vi V I','M:I V vi ii6 V V42 I6 V I','m:i V6 i V V42 i6 ii65 V i','m:i i6 iv V i6 ii65 i64c V i','M:I V vi V6 I ii6 I64c V7 I',
-      'I V64 I6 IV V I6 ii6 V I','M:I IV6 V65 I V vi ii6 V I','m:i V i6 ii6 V i6 iv V i','M:I V I6 ii6 V vi ii65 V I','I V64 I6 V42 I6 ii6 I64c V7 I','M:I V6 I vi IV ii6 I64c V7 I'],
-    /* AP Question 4 style: an applied (secondary) chord, often with a deceptive or half cadence */
-    4:['M:I V6 I V42/IV IV6 ii6 I64c V7 vi','m:i V65 i V42/iv iv6 iv i64c V7 VI','M:I IV V V65/vi vi I6 ii65 V I','M:I ii V65 I vi IV V65/V V vi','M:I I6 IV V6/V V vi I64c V7 I',
+      'I V64 I6 IV V I6 ii6 V I','M:I IV6 V65 I V vi ii6 V I','m:i V i6 ii6 V i6 iv V i','M:I V I6 ii6 V vi ii65 V I','I V64 I6 V42 I6 ii6 I64c V7 I','M:I V6 I vi IV ii6 I64c V7 I',
+      'M:I V6 I V42/IV IV6 ii6 I64c V7 vi','m:i V65 i V42/iv iv6 iv i64c V7 VI','M:I IV V V65/vi vi I6 ii65 V I','M:I ii V65 I vi IV V65/V V vi','M:I I6 IV V6/V V vi I64c V7 I',
       'M:I V6 I V7 vi V42/ii ii6 V I','m:i V43 i6 V65/iv iv V VI ii6 V','M:I I6 IV V65/V V vi ii ii65 V','m:i V43 i6 i V42/iv iv6 i64c V7 VI','M:I IV6 V6 V7 vi V65/V I64c V7 I',
-      'm:i V6 i V7 VI ii6 vii7/V V i','m:i i6 iv V42 i6 V65/iv iv iv6 V','m:i vii6 i6 VI iv V65/V i64c V7 i','M:I V65 I IV V65/V V I64c V7 I']};
+      'm:i V6 i V7 VI ii6 vii°7/V V i','m:i i6 iv V42 i6 V65/iv iv iv6 V','m:i vii6 i6 VI iv V65/V i64c V7 i','M:I V65 I IV V65/V V I64c V7 I']};
   const FIGS=[['','none'],['6','6'],['64','6/4'],['7','7'],['65','6/5'],['43','4/3'],['42','4/2']];
   /* the smoothest voicing often parks the soprano on one note, which makes a dull dictation:
      try several good voicings and keep the one whose soprano moves most (by step), ending on the tonic after V */
@@ -2150,12 +2183,8 @@ function mdGrade(mel,notes){
       const last=chs.at(-1);if(last.d===0&&v.at(-1).v[0].m===0)sc+=2;
       if(sc>bs){bs=sc;best=v}}
     return best}
-  /* Roman numeral menu: the key's diatonic chords, plus applied chords at the Applied level */
-  const hdKey=ch=>ch.app!=null?`${ch.kind}/${ch.app}`:String(ch.d);
-  function hdOpts(){const N=rnNames(st.key,st.minor);let h=N.map((r,d)=>`<option value="${d}">${r}</option>`).join('');
-    if(st.level==='4'){const T=[1,2,3,4,5].filter(t=>!/°/.test(N[t]));
-      h+=`<optgroup label="Applied">${T.map(t=>`<option value="V/${t}">V/${N[t].replace('+','')}</option>`).join('')}<option value="vii/4">vii°/${N[4]}</option></optgroup>`}
-    return h}
+  /* Roman numeral menu: secondary dominants from level 3, secondary leading-tone chords from level 4 */
+  const hdKey=chKey,hdOpts=()=>rnMenu(st.key,st.minor,+st.level>=3,+st.level>=4);
   const figOf=ch=>ch.sz===4?['7','65','43','42'][ch.inv]:['','6','64'][ch.inv];
   $('v-harmonic-dictation').innerHTML=`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
     <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
@@ -2186,13 +2215,13 @@ function mdGrade(mel,notes){
       <tr><td><span class="sd">5</span></td><td style="text-align:left">V, V7, or a cadential I6/4 just before V</td></tr>
       <tr><td><span class="sd">6</span></td><td style="text-align:left">vi, often after V (deceptive) or before IV or ii6</td></tr>
       <tr><td><span class="sd">7</span></td><td style="text-align:left">V6, V6/5 (then I)</td></tr>
-      <tr><td>Raised</td><td style="text-align:left">a chromatic bass note that rises a half step is the leading tone of an applied chord: ♯<span class="sd">4</span> → V6/5/V, ♯<span class="sd">5</span> → V6/5/vi, ♯<span class="sd">1</span> → V6/5/ii; in minor, ♮<span class="sd">3</span> → V6/5/iv</td></tr>
+      <tr><td>Raised</td><td style="text-align:left">a chromatic bass note that rises a half step is a temporary leading tone: ♯<span class="sd">4</span> → V6/5/V or vii°7/V, ♯<span class="sd">5</span> → V6/5/vi or vii°7/vi, ♯<span class="sd">1</span> → V6/5/ii or vii°6/ii; in minor, ♮<span class="sd">3</span> → V6/5/iv or vii°7/iv</td></tr>
       <tr><td>Lowered</td><td style="text-align:left">♭<span class="sd">7</span> falling to <span class="sd">6</span> → V4/2/IV (then IV6)</td></tr>
     </tbody></table></div></div>
-    <div class="tip"><h3>How It's Scored</h3>Like AP Questions 3 and 4 (24 points for nine chords):<ul><li><b>Pitches:</b> 1 point per soprano note and 1 per bass note. The bass may be in any octave; the soprano must be in the right one.</li><li><b>Chord symbols:</b> 1 point when the Roman numeral and its figures are right; ½ when only the Roman numeral is right. Upper or lower case both count.</li><li><b>Cadential 6/4:</b> write I6/4 or V6/4; both are accepted here.</li><li><b>Applied chords:</b> include the slash, as in V6/5/V (pick them under "Applied" in the menu at the Applied chords level).</li><li><b>Rounding:</b> a half point rounds up, except 23½ rounds down.</li></ul></div>
+    <div class="tip"><h3>How It's Scored</h3>Like AP Questions 3 and 4 (24 points for nine chords):<ul><li><b>Pitches:</b> 1 point per soprano note and 1 per bass note. The bass may be in any octave; the soprano must be in the right one.</li><li><b>Chord symbols:</b> 1 point when the Roman numeral and its figures are right; ½ when only the Roman numeral is right. Upper or lower case both count.</li><li><b>Cadential 6/4:</b> write I6/4 or V6/4; both are accepted here.</li><li><b>Secondary chords:</b> include the slash, as in V6/5/V or vii°7/V. They appear in the menu from the Secondary dominants level on; pick the figures separately. ° and ø are not graded.</li><li><b>Rounding:</b> a half point rounds up, except 23½ rounds down.</li></ul></div>
   </div></div></div></div>`;
   const st={level:'1',keys:'major',tempo:'mod',chs:[],sol:null,checked:false,scored:false,model:false};
-  $(p+'-segs').innerHTML=segHTML(p+'-level','Level',[['1','Tonic & dominant'],['2','Predominants'],['3','AP style'],['4','Applied chords']])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-tempo','Tempo',[['slow','Slow'],['mod','Moderato']]);
+  $(p+'-segs').innerHTML=segHTML(p+'-level','Level',[['1',RL('Tonic & dominant','I & V')],['2',RL('Predominants','IV & ii')],['3',RL('Secondary dominants','V/x')],['4',RL('Secondary leading tone','vii°/x')],['5',RL('AP style','AP')]])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-tempo','Tempo',[['slow','Slow'],['mod','Moderato']]);
   const E=pwEditor(p),rnrow=$(p+'-rnrow');
   const spb=()=>60/(st.tempo==='slow'?48:66);
   const evs=voices=>{const u=spb(),N=st.sol.length,ev=[];st.sol.forEach((c,k)=>{const d=(k===N-1?2:1)*u;voices.forEach(v=>{const n=c.v[v];ev.push({t:k*u,m:midi(n.i,n.a),d:d*.96,v:v===0||v===3?.17:.13})})});return ev};
@@ -2255,7 +2284,138 @@ function mdGrade(mel,notes){
   window.addEventListener('keydown',e=>{if(view!=='harmonic-dictation'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;if(E.key(e))e.preventDefault()});
   seg(p+'-level',()=>st.level,m=>{st.level=m;next()});seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});seg(p+'-tempo',()=>st.tempo,m=>{st.tempo=m});
   drawScore(p);next();
-  window.hdDebug={st,E,grade,HDT,figOf,MAJ,MIN,rnText,hdKey};
+  window.hdDebug={st,E,grade,HDT,figOf,MAJ,MIN,rnText,hdKey,SEC_T,solveProg,pwChord,pwToken,pwGrade,hdVoice,next};
+}
+
+/* ---------- Secondary functions (CED Unit 7): spell or name secondary dominants and secondary leading-tone chords ----------
+   A secondary (applied) chord is V(7) or vii°(7)/viiø7 of a diatonic major or minor triad, spelled in the key of that target. */
+{
+  const p='sf',SYL=[['Do','Re','Mi','Fa','Sol','La','Ti'],['Di','Ri','Mi','Fi','Si','Li','Ti'],['Do','Ra','Me','Fa','Se','Le','Te']];
+  /* movable-do syllable of a note in the main key (do-based minor, as on the Minor Scales tab) */
+  const syl=(key,t)=>{const T=parse(key),dg=(t.l-T.l+7)%7,semi=((PC[t.l]+t.a-PC[T.l]-T.a)%12+12)%12,df=((semi-PC[dg])%12+18)%12-6;return SYL[df===1?1:df===-1?2:0][dg]};
+  const tgts=(key,minor)=>{const N=rnNames(key,minor);return[1,2,3,4,5].filter(t=>!/°/.test(N[t]))};
+  const nm=t=>nn(t.l,t.a),names=ts=>ts.map(nm).join(' ');
+  $('v-secondary').innerHTML=`<div class="row g-4 align-items-start"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center">
+      ${segHTML(p+'-ask','Exercise',[['spell','Spell it'],['name','Name it']])}
+      ${segHTML(p+'-kind','Chords',[['V',RL('Secondary dominants','V/x')],['vii',RL('Secondary leading tone','vii°/x')],['both','Both']])}
+      ${segHTML(p+'-keys','Keys to practice',KEYSEG)}
+      ${segHTML(p+'-inv','Inversions',[['root','Root position'],['all','Inversions']])}
+    </div><div class="score" id="${p}-score"></div></div>
+    <p class="text-body-secondary mb-0" id="${p}-key"></p>
+    <div class="big" id="${p}-prompt"></div>
+    <svg class="staff" id="${p}-staff" viewBox="0 0 400 190" aria-label="A secondary chord on a staff"></svg>
+    <div id="${p}-spell">
+      <div class="chips" id="${p}-chips" aria-live="polite"></div>
+      ${lettersHTML(p)}
+      <p class="text-body-secondary small mb-0">Tap letters to stack the chord from the bass up. Tap a note in the row above to cycle ♮ → ♯ → ♭ → 𝄪 → 𝄫. Spell it in the key of the target, then check which notes need accidentals in this key.</p>
+    </div>
+    <div id="${p}-name" class="d-none">
+      <div class="choices fh-choices sf-choices" id="${p}-choices"></div>
+      <p class="text-body-secondary small mb-0">Find the accidental that wants to rise a half step: it is the temporary leading tone. Stack the chord in thirds, then ask which chord it leads to.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-undo">Remove top note</button><button type="button" class="${BTN}" id="${p}-show">Show answer</button><button type="button" class="${BTN}" id="${p}-hear"><i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>Hear it resolve</button><button type="button" class="${BTN}" id="${p}-next">Next chord</button></div>
+    <div class="fb" id="${p}-fb" aria-live="polite"></div>
+  </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
+    ${stackHTML(p+'-stk','both')}
+    <h3 class="ks-h">Secondary functions</h3>
+    <p class="mb-0">The dominant pulls to the tonic more strongly than any other chord. Composers borrow that pull to point at other chords in the key: any major or minor triad can get its own dominant or leading-tone chord, and for a moment it sounds like a tonic. This is <b>tonicization</b>, a temporary home away from home, like a hotel on a road trip. It is brief, has no cadence of its own, and does not change the key.</p>
+    <p class="mt-2 mb-0">The chord that does the pointing is a <b>secondary</b> (or <b>applied</b>) chord. Its symbol names the chord, then the target after a slash: V7/V means "V7 of V".</p>
+    <h3 style="font-size:20px;margin-top:16px">Common Tonicizations</h3>
+    ${segHTML(p+'-tbl','Example key',[['C','C major'],['a','A minor']])}
+    <div class="scroll"><table class="table ref mt-2" id="${p}-table"></table></div>
+    <p class="text-body-secondary small mb-0" id="${p}-tnote"></p>
+    <div class="tip"><h3>Find the Dominant on the Circle of Fourths</h3>Around the circle of fourths each key is the dominant of the next one. The dominant of any target is the key just before it: F is V of B♭, E is V of A. The leading tone is a half step below the target.</div>
+    <div class="tip"><h3>Spot the Accidental</h3><ul><li><b>If</b> a note outside the key (usually raised) moves up a half step, <b>then</b> it is a temporary leading tone pointing at a new tonic.</li><li><b>If</b> that note is the third of a major triad or a dominant seventh chord, <b>then</b> the chord is a secondary dominant, V or V7 of the note it leads to.</li><li><b>If</b> it is the root of a diminished triad or seventh chord, <b>then</b> the chord is a secondary leading-tone chord.</li><li><b>V7/IV</b> in major needs no raised note: watch for the lowered seventh, Te, that falls to La.</li></ul></div>
+    <div class="tip"><h3>Spell It in the Key of the Target</h3><ol><li>Look to the right of the slash. That chord's root is your temporary tonic.</li><li>Spell the chord in the temporary key, with any inversion. Write your chord stack and circle the bass.</li><li>Find the leading tone (Ti of the new key) and the note it leads to (Do).</li><li>Resolve following the rules of the new key: Ti rises to Do, and the chordal seventh falls (Fa to Mi).</li><li>Copy every accidental from your stack onto the staff.</li></ol></div>
+    <div class="tip"><h3>Secondary Leading-Tone Chords</h3>vii°/x is the diminished triad a half step below the target. Its seventh chords come in two kinds:<ul><li><b>viiø7</b> (half-diminished): a diminished triad plus a major third on top. It occurs naturally before a major target.</li><li><b>vii°7</b> (fully diminished): a diminished triad plus a minor third on top. It occurs before a minor target, and composers also borrow it before major ones.</li><li><b>Why it works:</b> V7 and vii°7 share Ti, Re and Fa, so both hold the leading tone that must resolve.</li></ul></div>
+    <div class="tip"><h3>Part Writing Secondary Chords</h3><ul><li><b>Treat it like a real dominant:</b> the same doubling and voice-leading rules apply.</li><li><b>Tendency tones:</b> never double the temporary leading tone. It rises to the target's root, and the chordal seventh falls by step.</li><li><b>Root position into root position:</b> a complete V7/x into its target can force parallels; leave out the fifth of one chord, as in a PAC.</li><li><b>Chromatic lines:</b> keep a note and its altered form in the same voice (F to F♯ in the tenor), not split between two voices.</li><li><b>Before it:</b> IV, ii and ii6 make smooth approaches, as do I and vi.</li></ul></div>
+    <div class="tip"><h3>On the AP Exam</h3>Several multiple-choice questions involve secondary chords. They also appear in one of the harmonic dictation questions (3 or 4) and in free-response Questions 6 and 7. Practice them under <a href="#harmonic-dictation">Harmonic Dictation</a> and <a href="#part-writing">Part Writing</a>.</div>
+  </div></div></div></div>`;
+  stackInit(p+'-stk','both');
+  /* reference table: each target with its V7/x and vii7/x, and the temporary leading tone resolving to the target */
+  function table(){const key=st.tbl,minor=key==='a',N=rnNames(key,minor);
+    $(p+'-table').innerHTML='<thead><tr><th>Target</th><th>Secondary dominant</th><th>Leading-tone chord</th><th>Leading tone</th></tr></thead><tbody>'+
+      tgts(key,minor).map(t=>{const V=pwChord(key,minor,{app:t,kind:'V',sz:4,inv:0}),L=pwChord(key,minor,{app:t,kind:'vii',sz:4,inv:0}),T=pwChord(key,minor,{d:t,sz:3,inv:0});
+        return`<tr><td>${rnHTML(T.rn)}<br><small>${names(T.tones)}</small></td><td>${rnHTML(V.rn)}<br><small>${names(V.tones)}</small></td><td>${rnHTML(L.rn)}<br><small>${names(L.tones)}</small></td><td style="font-size:15px">${syl(key,V.lt)} → ${syl(key,T.tones[0])}<br><small>${nm(V.lt)} → ${nm(T.tones[0])}</small></td></tr>`}).join('')+'</tbody>';
+    $(p+'-tnote').textContent=minor?'In minor, V/III is the same chord as the subtonic VII, and V/VI is III: their leading tones are already in the key. V/iv needs a raised Mi; V/V needs Fi.':
+      'V/V is the most common tonicization. V/IV is just I until the lowered seventh (Te) is added; every other target needs a raised note.'}
+  const st={ask:'spell',kind:'V',keys:'major',inv:'root',tbl:'C',notes:[],done:true};
+  function next(){tStart(p);
+    const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';let key,app,kind,sz,inv,half,tries=0;
+    do{key=rnd(minor?MIN:MAJ);app=rnd(tgts(key,minor));kind=st.kind==='both'?rnd(['V','vii']):st.kind;sz=Math.random()<(kind==='V'?.5:.6)?4:3;
+      inv=st.inv==='root'?0:Math.floor(Math.random()*sz);half=undefined;
+      /* before a major target a vii seventh is usually half-diminished, sometimes the borrowed fully diminished form */
+      if(kind==='vii'&&sz===4&&Math.random()<.25)half=false}
+    while(++tries<30&&key===st.key&&app===st.app&&kind===st.kind0&&inv===st.inv0);
+    const s=(minor?MIN:MAJ).indexOf(key)-7,ch=pwChord(key,minor,{app,kind,sz,inv,half});
+    /* the resolution: after a 4/2 the seventh in the bass falls, so the target arrives in an inversion (6 after V4/2, 6/4 after vii4/2); otherwise root position when it voices well */
+    const t42=kind==='V'?1:2;let tg=null,vp=null;for(const ti of inv===3?[t42]:[0,1]){const t=pwChord(key,minor,{d:app,sz:3,inv:ti});for(let r=0;r<4&&!vp;r++)vp=voicePair(ch,t);if(vp){tg=t;break}}
+    if(!tg)tg=pwChord(key,minor,{d:app,sz:3,inv:inv===3?t42:0});
+    Object.assign(st,{key,minor,s,app,kind0:kind,inv0:inv,sz,ch,tg,vp,ans:[...ch.tones.slice(inv),...ch.tones.slice(0,inv)],clef:Math.random()<.5?'treble':'bass',notes:[],done:false});
+    const name=st.ask==='name';
+    $(p+'-spell').classList.toggle('d-none',name);$(p+'-name').classList.toggle('d-none',!name);
+    ['check','undo','show'].forEach(b=>$(p+'-'+b).classList.toggle('d-none',name));
+    $(p+'-key').textContent=`In ${keyName(s,minor)}, ${st.clef} clef${name?'':', write'}`;
+    $(p+'-hear').disabled=!vp;
+    $(p+'-prompt').style.fontSize=name?'clamp(26px,3.6vw,34px)':'';
+    if(name){$(p+'-prompt').textContent='Which secondary chord is this?';$(p+'-prompt').removeAttribute('aria-label');
+      const kinds=st.kind==='both'?['V','vii']:[st.kind],opts=[];
+      kinds.forEach(k=>tgts(key,minor).forEach(t=>{const c=k===kind&&t===app?ch:pwChord(key,minor,{app:t,kind:k,sz,inv});opts.push({v:k+'/'+t,rn:c.rn})}));
+      st.opts=opts;
+      $(p+'-choices').innerHTML=opts.map((o,k)=>`<button type="button" class="${BTN}" data-a="${o.v}" aria-label="${rnText(o.rn)}">${rnHTML(o.rn)}<small>${k<9?k+1:''}</small></button>`).join('')}
+    else{$(p+'-prompt').innerHTML=rnHTML(ch.rn);$(p+'-prompt').setAttribute('aria-label',rnText(ch.rn))}
+    fbSet($(p+'-fb'));draw()}
+  const same=(a,b)=>a.l===b.l&&a.a===b.a;
+  const mark=(n,k)=>k===0?same(n,st.ans[0]):st.ans.some(t=>same(t,n));
+  const show=(ns,cls)=>{const idx=stackIdx(ns,st.clef);return ns.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls:typeof cls==='function'?cls(n,k):cls}))};
+  function draw(){const sv=$(p+'-staff'),name=st.ask==='name';
+    const mine=name?st.ans:st.notes,cls=name?(st.done?'':''):st.done?(n,k)=>mark(n,k)?'okc':'badc':'you';
+    /* once answered, the chord is shown resolving to its target */
+    if(st.done&&st.ch)staff(sv,{clef:st.clef,sig:sigList(st.s),chords:[show(name?st.ans:st.notes.length?st.notes:st.ans,cls),show([...st.tg.tones.slice(st.tg.inv),...st.tg.tones.slice(0,st.tg.inv)],'')],chordLabels:[rnText(st.ch.rn),rnText(st.tg.rn)]});
+    else staff(sv,{clef:st.clef,sig:sigList(st.s),chord:show(mine,cls)});
+    if(name)return;
+    $(p+'-chips').innerHTML=st.notes.length?st.notes.map((n,k)=>`<button type="button" data-k="${k}" ${st.done?'disabled':''} class="${BTN}${st.done?(mark(n,k)?' ok':' bad'):''}" aria-label="${k?'Note '+(k+1):'Bass'}: ${nm(n)}">${nm(n)}<small>${k?'note '+(k+1):'bass'}</small></button>`).join(''):'<span class="empty">No notes yet. Start with the bass note.</span>';
+    $(p+'-letters').querySelectorAll('button').forEach(b=>b.disabled=st.done||st.notes.length>=st.sz)}
+  /* the reasoning, step by step as in class: target, spelling in the new key, bass, leading tone and seventh */
+  function explain(){const ch=st.ch,tg=st.tg,T=tg.tones[0],r=ch.tones[0],q=ch.q[0],K=keyName(st.s,st.minor),sym=rnHTML(ch.rn),tKey=`${nm(T)} ${tg.q[1]==='m'?'minor':'major'}`,tRN=rnHTML({...tg.rn,f:''});
+    const out=[];
+    if(st.ask==='name'){const acc=ch.tones.filter(t=>t.a!==kSig(st.s,t.l));
+      out.push(acc.length?`<b>Spot it:</b> ${names(acc)} ${acc.length>1?'are':'is'} not in ${K}.`:`<b>Spot it:</b> every note is already in ${K}, so look at the chord's quality and where it leads.`);
+      out.push(`<b>Stack it:</b> ${names(ch.tones)}, ${art(q)} ${q} ${st.sz===3?'triad':'chord'} on ${nm(r)}. ${ch.kind==='V'?`${nm(r)} is the dominant of ${nm(T)}`:`${nm(r)} is a half step below ${nm(T)}, its leading tone`}, and ${nm(T)} is ${tRN} in ${K}: ${sym}.`)}
+    else out.push(`<b>Target:</b> ${tRN} is ${nm(T)} (${names(tg.tones)}). <b>In ${tKey}</b>, ${ch.kind==='V'?(st.sz===4?'V7':'V'):(st.sz===3?'vii°':ch.half?'viiø7':'vii°7')} is ${names(ch.tones)}, ${art(q)} ${q} ${st.sz===3?'triad':'chord'}.`);
+    out.push(st.inv0?`${cap((st.sz===3?INV3:INV4)[st.inv0])} puts the ${MEM[st.inv0]}, ${nm(st.ans[0])}, in the bass: ${names(st.ans)}.`:`In root position the bass is ${nm(r)}.`);
+    const L=ch.lt,inK=L.a===kSig(st.s,L.l);
+    let res=`<b>Resolve it:</b> ${nm(L)} is the temporary leading tone (Ti in ${tKey}, ${syl(st.key,L)} in ${K}). It rises a half step to ${nm(T)}${inK?'':`, and needs an accidental in ${K}`}.`;
+    if(ch.sev){const sv=ch.tones[3],to=tg.tones.find(t=>t.l===(sv.l+6)%7);res+=` The seventh, ${nm(sv)}, falls by step to ${nm(to)}${st.inv0===3?`; it is in the bass, so the target arrives in ${INV3[tg.inv]}, ${rnHTML(tg.rn)}`:''}.`}
+    out.push(res);
+    return out.join(' ')}
+  function hear(){if(!st.vp)return;const ev=[];st.vp.forEach((c,k)=>c.v.forEach((n,j)=>ev.push({t:k*1.1,m:midi(n.i,n.a),d:k?1.8:1.05,v:j===0||j===3?.17:.13})));AU.play(ev)}
+  HALT.push(()=>{if(view==='secondary')AU.stop()});
+  $(p+'-hear').onclick=hear;
+  $(p+'-letters').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const l=+b.dataset.l;st.notes.push({l,a:kSig(st.s,l)});fbSet($(p+'-fb'));draw()};
+  $(p+'-chips').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;const n=st.notes[+b.dataset.k],cyc=[0,1,-1,2,-2];n.a=cyc[(cyc.indexOf(n.a)+1)%5];draw();$(p+'-chips').querySelector(`[data-k="${b.dataset.k}"]`)?.focus()};
+  $(p+'-undo').onclick=()=>{if(st.done)return;st.notes.pop();draw()};
+  $(p+'-check').onclick=()=>{if(st.done)return;
+    if(st.notes.length<st.sz){const m=st.sz-st.notes.length;fbSet($(p+'-fb'),'miss',`<b>Add ${m} more note${m>1?'s':''}.</b> ${rnHTML(st.ch.rn)} has ${st.sz} different notes.`);return}
+    st.done=true;const ok=same(st.notes[0],st.ans[0])&&st.notes.every((n,k)=>mark(n,k))&&new Set(st.notes.map(n=>n.l+'|'+n.a)).size===st.sz;
+    score(p,ok);draw();fbSet($(p+'-fb'),ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)};
+  $(p+'-show').onclick=()=>{if(st.done)return;st.notes=st.ans.map(t=>({...t}));st.done=true;tStop(p);draw();fbSet($(p+'-fb'),'miss',`<b>Answer shown</b> (not scored). ${explain()}`)};
+  function answer(v){if(st.done||st.ask!=='name')return;st.done=true;const right=st.kind0+'/'+st.app,ok=v===right;
+    $(p+'-choices').querySelectorAll('button').forEach(x=>{if(x.dataset.a===right)x.classList.add('ok');else if(x.dataset.a===v)x.classList.add('bad');x.disabled=true});
+    score(p,ok);draw();fbSet($(p+'-fb'),ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)}
+  $(p+'-choices').onclick=e=>{const b=e.target.closest('button');if(b)answer(b.dataset.a)};
+  $(p+'-next').onclick=next;
+  window.addEventListener('keydown',e=>{if(view!=='secondary'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;
+    if(st.done){if(e.key==='Enter'&&!e.target.closest('button')||e.key.toLowerCase()==='n'){e.preventDefault();next()}return}
+    if(st.ask==='name'&&/^[1-9]$/.test(e.key)&&st.opts[+e.key-1]){e.preventDefault();answer(st.opts[+e.key-1].v)}});
+  seg(p+'-ask',()=>st.ask,m=>{st.ask=m;next()});
+  seg(p+'-kind',()=>st.kind,m=>{st.kind=m;next()});
+  seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
+  seg(p+'-inv',()=>st.inv,m=>{st.inv=m;next()});
+  seg(p+'-tbl',()=>st.tbl,m=>{st.tbl=m;table()});
+  drawScore(p);table();next();
+  window.sfDebug={st,syl,explain,next,answer};
 }
 
 /* ---------- Rhythm (Takadimi) ----------
@@ -2543,7 +2703,7 @@ $('mn-ref-key').onchange=mnRef;mnRef();mnNew();
 window.mnDebug=mn;
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
+const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   if(was!==view)HALT.forEach(f=>f());
