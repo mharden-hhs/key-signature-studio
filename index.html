@@ -540,15 +540,15 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
       <h3 class="ks-h">Scale degrees and their jobs</h3>
       <p class="mb-0">Every chord takes its name from the scale degree of its root. The name stays the same in every key; only the notes change.</p>
       <div class="scroll"><table class="table ref" id="fh-table"></table></div>
-      <p class="text-body-secondary small mb-0">*Tonic substitute. vi (VI in minor) replaces I in the deceptive cadence V–vi and often leads on to a predominant.</p>
+      <p class="text-body-secondary small mb-0">*Tonic substitute or a weaker predominant. vi (VI in minor) replaces I in the deceptive cadence V–vi and often leads on to a predominant.<br>†The mediant is rarely used in 18th-century progressions. In minor, III mostly stands for the relative major key.</p>
       <h3 style="font-size:20px;margin-top:16px">How the Functions Flow</h3>
       <div class="flow" role="img" aria-label="Tonic, then predominant, then dominant, then back to tonic">
         <div class="fbx t"><b>Tonic</b><span>I · vi</span></div><span class="arr" aria-hidden="true">→</span>
-        <div class="fbx pd"><b>Predominant</b><span>IV · ii · iii</span></div><span class="arr" aria-hidden="true">→</span>
+        <div class="fbx pd"><b>Predominant</b><span>IV · ii</span></div><span class="arr" aria-hidden="true">→</span>
         <div class="fbx d"><b>Dominant</b><span>V · V7 · vii°</span></div><span class="arr" aria-hidden="true">→</span>
         <div class="fbx t"><b>Tonic</b><span>I</span></div>
       </div>
-      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii°, III+ · V, vii°. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style. Two cadences bend the plan: the plagal cadence goes from predominant straight to tonic (IV–I), and the deceptive cadence swaps the expected I for vi (V–vi).</p>
+      <p class="text-body-secondary small mb-0">Same plan in minor: i, VI · iv, ii° · V, vii°. vi (VI) can also act as a weaker predominant. A phrase may skip a box (I–V–I), but moving backward from dominant to predominant (V–IV) is a retrogression to avoid in common-practice style. Two cadences bend the plan: the plagal cadence goes from predominant straight to tonic (IV–I), and the deceptive cadence swaps the expected I for vi (V–vi).</p>
       <h3 style="font-size:20px;margin-top:16px">Cadences</h3>
       <div class="scroll"><table class="table ref"><thead><tr><th>Cadence</th><th>Major</th><th>Minor</th><th style="text-align:left">What you hear</th></tr></thead><tbody>
         <tr><td>Authentic</td><td>V(7)–I</td><td>V(7)–i</td><td style="text-align:left">Full stop on the tonic. Perfect (PAC) when both chords are in root position and the tonic is in the soprano; otherwise imperfect (IAC).</td></tr>
@@ -572,7 +572,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6.1 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1411,7 +1411,7 @@ function satb(svg,o){
   $('fh-segs').innerHTML=segHTML('fh-ask','Question',[['deg','Degree name'],['fn','Function'],['cad','Cadence'],['both','Mix']])+segHTML('fh-keys','Keys to practice',KEYSEG)+
     segHTML('fh-chords','Chords',[['3','Triads'],['4','Sevenths'],['both','Both']])+segHTML('fh-inv','Inversions',[['root','Root position'],['all','Inversions']]);
   $('fh-table').innerHTML=`<thead><tr><th>Degree</th><th style="text-align:left">Name</th><th>Major</th><th>Minor</th><th>Function</th></tr></thead><tbody>`+
-    DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td><span class="sd">${d+1}</span></td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${FUNN[FUN[d]]}${d===5?'*':''}</td></tr>`}).join('')+'</tbody>';
+    DEGN.map((n,d)=>{const R=m=>rnHTML(rnParts(d,quality(chordAt(m?'a':'C',m,d,3)),0,3));return`<tr><td><span class="sd">${d+1}</span></td><td style="text-align:left;font-weight:400">${n}</td><td>${R(false)}</td><td>${R(true)}</td><td style="font-size:14px">${d===2?'Rare†':FUNN[FUN[d]]+(d===5?'*':'')}</td></tr>`}).join('')+'</tbody>';
   const sv=$('fh-staff'),mark=(ns,cls)=>{const idx=stackIdx(ns,st.clef);return ns.map((n,k)=>({i:idx[k],show:n.a!==kSig(st.s,n.l)?n.a:null,cls}))};
   function draw(cls){
     if(st.q2==='cad'&&st.sv){sv.setAttribute('viewBox','0 0 520 296');satb(sv,{s:st.s,chords:st.sv.map(x=>x.v.map(n=>({...n,cls}))),labels:cls?st.pair.map(c=>rnText(c.rn)):null});return}
@@ -1428,9 +1428,10 @@ function satb(svg,o){
   function next(){tStart('fh');
     const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
-    do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==='root'?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
-    const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
     const q2=st.ask==='both'?rnd(['deg','fn','cad']):st.ask;
+    /* the mediant is rarely used in 18th-century progressions (CED PIT-2.J.3), so function questions leave it out */
+    do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==='root'?0:Math.floor(Math.random()*size)}while((key===st.key&&deg===st.deg&&inv===st.inv0)||(q2==='fn'&&deg===2));
+    const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
     Object.assign(st,{key,minor,s,deg,inv0:inv,size,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',q2,done:false});
     if(q2==='cad'){let c;do{c=makeCad(key,minor,size)}while(c.cad===st.cad&&st.ask==='cad'&&Math.random()<.6);Object.assign(st,c)}
     $('fh-key').textContent=q2==='cad'&&st.sv?`In ${keyName(s,minor)}, four voices`:`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
@@ -1654,13 +1655,13 @@ function pwToken(tok,minor){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)([°ø])?(
   return{d,sz,inv,c64:f==='64c'}}
 /* seven-chord progressions with secondary (applied) chords, shared by Part Writing and Harmonic Dictation; M: major only, m: minor only */
 const SEC_T={V:['M:I IV V65/V V I6 V7 I','M:I I6 V7/IV IV ii6 V7 I','M:I V42/IV IV6 V43 I6 V7 I','M:I V65/ii ii V65 I V7 I','M:I V7/vi vi ii6 I64c V7 I',
-    'M:I IV V6/V V vi ii6 V','M:I I6 V65/iii iii IV V7 I','m:i V42/iv iv6 ii6 i64c V7 i','m:i i6 V65/iv iv ii6 V7 i','m:i iv V65/V V i6 V7 i',
-    'm:i V6 i V65/iv iv V7 i','m:i iv V7/III III VI ii6 V','m:i i6 V7/VI VI iv V7 i'],
+    'M:I IV V6/V V vi ii6 V','m:i V42/iv iv6 ii6 i64c V7 i','m:i i6 V65/iv iv ii6 V7 i','m:i iv V65/V V i6 V7 i',
+    'm:i V6 i V65/iv iv V7 i','m:i i6 V7/VI VI iv V7 i'],
   vii:['M:I ii6 vii°7/V V I6 V7 I','M:I I6 IV viiø65/V I64c V7 I','M:I I6 IV ii6 vii°7/V V7 I','M:I I6 vii°6/ii ii I64c V7 I','M:I V6 vii°7/vi vi IV V7 I',
     'M:I V43 I6 vii°6/IV IV V7 I','M:I IV V65/V V vii°7/vi vi V','m:i iv vii°7/V V i6 V7 i','m:i i6 iv6 vii°65/V i64c V7 i','m:i i6 vii°7/iv iv ii6 V7 i',
     'm:i V6 i vii°43/iv iv6 V i','m:i VI iv viiø7/V V i6 V','m:i V65/iv iv vii°7/V i64c V7 i']};
 /* Roman numeral menu: the key's diatonic chords, then secondary dominants and/or secondary leading-tone chords of each major or minor triad */
-function rnMenu(key,minor,V,vii){const N=rnNames(key,minor),T=[1,2,3,4,5].filter(t=>!/°/.test(N[t])),nm=t=>N[t].replace('+','');
+function rnMenu(key,minor,V,vii){const N=rnNames(key,minor),T=[1,3,4,5].filter(t=>!/°/.test(N[t])),nm=t=>N[t].replace('+','');
   let h=N.map((r,d)=>`<option value="${d}">${r}</option>`).join('');
   if(V)h+=`<optgroup label="Secondary dominants">${T.map(t=>`<option value="V/${t}">V/${nm(t)}</option>`).join('')}</optgroup>`;
   if(vii)h+=`<optgroup label="Secondary leading-tone">${T.map(t=>`<option value="vii/${t}">vii°/${nm(t)}</option>`).join('')}</optgroup>`;
@@ -2215,7 +2216,7 @@ function mdGrade(mel,notes){
       <tr><td><span class="sd">5</span></td><td style="text-align:left">V, V7, or a cadential I6/4 just before V</td></tr>
       <tr><td><span class="sd">6</span></td><td style="text-align:left">vi, often after V (deceptive) or before IV or ii6</td></tr>
       <tr><td><span class="sd">7</span></td><td style="text-align:left">V6, V6/5 (then I)</td></tr>
-      <tr><td>Raised</td><td style="text-align:left">a chromatic bass note that rises a half step is a temporary leading tone: ♯<span class="sd">4</span> → V6/5/V or vii°7/V, ♯<span class="sd">5</span> → V6/5/vi or vii°7/vi, ♯<span class="sd">1</span> → V6/5/ii or vii°6/ii; in minor, ♮<span class="sd">3</span> → V6/5/iv or vii°7/iv</td></tr>
+      <tr><td>Raised</td><td style="text-align:left">a chromatic bass note that rises a half step is a temporary leading tone: ♯<span class="sd">4</span> → V6/5/V or vii°7/V, ♯<span class="sd">5</span> → V6/5/vi or vii°7/vi, ♯<span class="sd">1</span> → V6/5/ii or vii°7/ii; in minor, ♯<span class="sd">3</span> → V6/5/iv or vii°7/iv</td></tr>
       <tr><td>Lowered</td><td style="text-align:left">♭<span class="sd">7</span> falling to <span class="sd">6</span> → V4/2/IV (then IV6)</td></tr>
     </tbody></table></div></div>
     <div class="tip"><h3>How It's Scored</h3>Like AP Questions 3 and 4 (24 points for nine chords):<ul><li><b>Pitches:</b> 1 point per soprano note and 1 per bass note. The bass may be in any octave; the soprano must be in the right one.</li><li><b>Chord symbols:</b> 1 point when the Roman numeral and its figures are right; ½ when only the Roman numeral is right. Upper or lower case both count.</li><li><b>Cadential 6/4:</b> write I6/4 or V6/4; both are accepted here.</li><li><b>Secondary chords:</b> include the slash, as in V6/5/V or vii°7/V. They appear in the menu from the Secondary dominants level on; pick the figures separately. ° and ø are not graded.</li><li><b>Rounding:</b> a half point rounds up, except 23½ rounds down.</li></ul></div>
@@ -2293,7 +2294,8 @@ function mdGrade(mel,notes){
   const p='sf',SYL=[['Do','Re','Mi','Fa','Sol','La','Ti'],['Di','Ri','Mi','Fi','Si','Li','Ti'],['Do','Ra','Me','Fa','Se','Le','Te']];
   /* movable-do syllable of a note in the main key (do-based minor, as on the Minor Scales tab) */
   const syl=(key,t)=>{const T=parse(key),dg=(t.l-T.l+7)%7,semi=((PC[t.l]+t.a-PC[T.l]-T.a)%12+12)%12,df=((semi-PC[dg])%12+18)%12-6;return SYL[df===1?1:df===-1?2:0][dg]};
-  const tgts=(key,minor)=>{const N=rnNames(key,minor);return[1,2,3,4,5].filter(t=>!/°/.test(N[t]))};
+  /* targets: ii, IV, V, vi in major; iv, V, VI in minor. The mediant is left out: it is rarely used, let alone tonicized (CED PIT-2.J.3) */
+  const tgts=(key,minor)=>{const N=rnNames(key,minor);return[1,3,4,5].filter(t=>!/°/.test(N[t]))};
   const nm=t=>nn(t.l,t.a),names=ts=>ts.map(nm).join(' ');
   $('v-secondary').innerHTML=`<div class="row g-4 align-items-start"><div class="col-lg-6"><div class="card"><div class="card-body">
     <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center">
@@ -2320,7 +2322,7 @@ function mdGrade(mel,notes){
     ${stackHTML(p+'-stk','both')}
     <h3 class="ks-h">Secondary functions</h3>
     <p class="mb-0">The dominant pulls to the tonic more strongly than any other chord. Composers borrow that pull to point at other chords in the key: any major or minor triad can get its own dominant or leading-tone chord, and for a moment it sounds like a tonic. This is <b>tonicization</b>, a temporary home away from home, like a hotel on a road trip. It is brief, has no cadence of its own, and does not change the key.</p>
-    <p class="mt-2 mb-0">The chord that does the pointing is a <b>secondary</b> (or <b>applied</b>) chord. Its symbol names the chord, then the target after a slash: V7/V means "V7 of V".</p>
+    <p class="mt-2 mb-0">The chord that does the pointing is a <b>secondary</b> (or <b>applied</b>) chord. Its symbol names the chord, then the target after a slash: V7/V means "V7 of V". Secondary chords may be triads or seventh chords, and they nearly always need accidentals.</p>
     <h3 style="font-size:20px;margin-top:16px">Common Tonicizations</h3>
     ${segHTML(p+'-tbl','Example key',[['C','C major'],['a','A minor']])}
     <div class="scroll"><table class="table ref mt-2" id="${p}-table"></table></div>
@@ -2328,8 +2330,8 @@ function mdGrade(mel,notes){
     <div class="tip"><h3>Find the Dominant on the Circle of Fourths</h3>Around the circle of fourths each key is the dominant of the next one. The dominant of any target is the key just before it: F is V of B♭, E is V of A. The leading tone is a half step below the target.</div>
     <div class="tip"><h3>Spot the Accidental</h3><ul><li><b>If</b> a note outside the key (usually raised) moves up a half step, <b>then</b> it is a temporary leading tone pointing at a new tonic.</li><li><b>If</b> that note is the third of a major triad or a dominant seventh chord, <b>then</b> the chord is a secondary dominant, V or V7 of the note it leads to.</li><li><b>If</b> it is the root of a diminished triad or seventh chord, <b>then</b> the chord is a secondary leading-tone chord.</li><li><b>V7/IV</b> in major needs no raised note: watch for the lowered seventh, Te, that falls to La.</li></ul></div>
     <div class="tip"><h3>Spell It in the Key of the Target</h3><ol><li>Look to the right of the slash. That chord's root is your temporary tonic.</li><li>Spell the chord in the temporary key, with any inversion. Write your chord stack and circle the bass.</li><li>Find the leading tone (Ti of the new key) and the note it leads to (Do).</li><li>Resolve following the rules of the new key: Ti rises to Do, and the chordal seventh falls (Fa to Mi).</li><li>Copy every accidental from your stack onto the staff.</li></ol></div>
-    <div class="tip"><h3>Secondary Leading-Tone Chords</h3>vii°/x is the diminished triad a half step below the target. Its seventh chords come in two kinds:<ul><li><b>viiø7</b> (half-diminished): a diminished triad plus a major third on top. It occurs naturally before a major target.</li><li><b>vii°7</b> (fully diminished): a diminished triad plus a minor third on top. It occurs before a minor target, and composers also borrow it before major ones.</li><li><b>Why it works:</b> V7 and vii°7 share Ti, Re and Fa, so both hold the leading tone that must resolve.</li></ul></div>
-    <div class="tip"><h3>Part Writing Secondary Chords</h3><ul><li><b>Treat it like a real dominant:</b> the same doubling and voice-leading rules apply.</li><li><b>Tendency tones:</b> never double the temporary leading tone. It rises to the target's root, and the chordal seventh falls by step.</li><li><b>Root position into root position:</b> a complete V7/x into its target can force parallels; leave out the fifth of one chord, as in a PAC.</li><li><b>Chromatic lines:</b> keep a note and its altered form in the same voice (F to F♯ in the tenor), not split between two voices.</li><li><b>Before it:</b> IV, ii and ii6 make smooth approaches, as do I and vi.</li></ul></div>
+    <div class="tip"><h3>Secondary Leading-Tone Chords</h3>vii°/x is built on the leading tone of the target, a half step below it: vii°7/V is built on ♯<span class="sd">4</span>, vii°7/ii on ♯<span class="sd">1</span>.<ul><li><b>The triad</b> appears only in first inversion (vii°6/x). The seventh chords may appear in any inversion.</li><li><b>viiø7</b> (half-diminished): a diminished triad plus a major third on top. Because it only occurs naturally in major, it may only tonicize a major triad.</li><li><b>vii°7</b> (fully diminished): a diminished triad plus a minor third on top. It tonicizes minor triads, and major ones too, as in vii°7/V.</li><li><b>Why it works:</b> V7 and vii°7 share Ti, Re and Fa, so both hold the leading tone that must resolve.</li></ul></div>
+    <div class="tip"><h3>Part Writing Secondary Chords</h3><ul><li><b>Treat it like the real thing:</b> a secondary dominant follows the rules of a dominant chord, and a secondary leading-tone chord the rules of a leading-tone chord.</li><li><b>Tendency tones:</b> never double the temporary leading tone. It rises to the target's root, and the chordal seventh falls by step.</li><li><b>Root position into root position:</b> a complete V7/x into its target can force parallels; leave out the fifth of one chord, as in a PAC.</li><li><b>Chromatic lines:</b> keep a note and its altered form in the same voice (F to F♯ in the tenor), not split between two voices.</li><li><b>Before it:</b> IV, ii and ii6 make smooth approaches, as do I and vi.</li></ul></div>
     <div class="tip"><h3>On the AP Exam</h3>Several multiple-choice questions involve secondary chords. They also appear in one of the harmonic dictation questions (3 or 4) and in free-response Questions 6 and 7. Practice them under <a href="#harmonic-dictation">Harmonic Dictation</a> and <a href="#part-writing">Part Writing</a>.</div>
   </div></div></div></div>`;
   stackInit(p+'-stk','both');
@@ -2338,13 +2340,15 @@ function mdGrade(mel,notes){
     $(p+'-table').innerHTML='<thead><tr><th>Target</th><th>Secondary dominant</th><th>Leading-tone chord</th><th>Leading tone</th></tr></thead><tbody>'+
       tgts(key,minor).map(t=>{const V=pwChord(key,minor,{app:t,kind:'V',sz:4,inv:0}),L=pwChord(key,minor,{app:t,kind:'vii',sz:4,inv:0}),T=pwChord(key,minor,{d:t,sz:3,inv:0});
         return`<tr><td>${rnHTML(T.rn)}<br><small>${names(T.tones)}</small></td><td>${rnHTML(V.rn)}<br><small>${names(V.tones)}</small></td><td>${rnHTML(L.rn)}<br><small>${names(L.tones)}</small></td><td style="font-size:15px">${syl(key,V.lt)} → ${syl(key,T.tones[0])}<br><small>${nm(V.lt)} → ${nm(T.tones[0])}</small></td></tr>`}).join('')+'</tbody>';
-    $(p+'-tnote').textContent=minor?'In minor, V/III is the same chord as the subtonic VII, and V/VI is III: their leading tones are already in the key. V/iv needs a raised Mi; V/V needs Fi.':
+    $(p+'-tnote').textContent=minor?'In minor, V/iv needs a raised Mi and V/V needs Fi. V/VI is spelled like III, so its leading tone, Sol, is already in the key; only V7/VI needs an accidental, its lowered seventh (Ra).':
       'V/V is the most common tonicization. V/IV is just I until the lowered seventh (Te) is added; every other target needs a raised note.'}
   const st={ask:'spell',kind:'V',keys:'major',inv:'root',tbl:'C',notes:[],done:true};
   function next(){tStart(p);
     const minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';let key,app,kind,sz,inv,half,tries=0;
     do{key=rnd(minor?MIN:MAJ);app=rnd(tgts(key,minor));kind=st.kind==='both'?rnd(['V','vii']):st.kind;sz=Math.random()<(kind==='V'?.5:.6)?4:3;
-      inv=st.inv==='root'?0:Math.floor(Math.random()*sz);half=undefined;
+      /* a secondary vii° triad appears only in first inversion (CED PIT-2.Q.3), so root-position practice uses its seventh chords */
+      if(kind==='vii'&&st.inv==='root')sz=4;
+      inv=kind==='vii'&&sz===3?1:st.inv==='root'?0:Math.floor(Math.random()*sz);half=undefined;
       /* before a major target a vii seventh is usually half-diminished, sometimes the borrowed fully diminished form */
       if(kind==='vii'&&sz===4&&Math.random()<.25)half=false}
     while(++tries<30&&key===st.key&&app===st.app&&kind===st.kind0&&inv===st.inv0);
@@ -2361,7 +2365,7 @@ function mdGrade(mel,notes){
     $(p+'-prompt').style.fontSize=name?'clamp(26px,3.6vw,34px)':'';
     if(name){$(p+'-prompt').textContent='Which secondary chord is this?';$(p+'-prompt').removeAttribute('aria-label');
       const kinds=st.kind==='both'?['V','vii']:[st.kind],opts=[];
-      kinds.forEach(k=>tgts(key,minor).forEach(t=>{const c=k===kind&&t===app?ch:pwChord(key,minor,{app:t,kind:k,sz,inv});opts.push({v:k+'/'+t,rn:c.rn})}));
+      kinds.forEach(k=>tgts(key,minor).forEach(t=>{const c=k===kind&&t===app?ch:pwChord(key,minor,{app:t,kind:k,sz,inv:k==='vii'&&sz===3?1:inv});opts.push({v:k+'/'+t,rn:c.rn})}));
       st.opts=opts;
       $(p+'-choices').innerHTML=opts.map((o,k)=>`<button type="button" class="${BTN}" data-a="${o.v}" aria-label="${rnText(o.rn)}">${rnHTML(o.rn)}<small>${k<9?k+1:''}</small></button>`).join('')}
     else{$(p+'-prompt').innerHTML=rnHTML(ch.rn);$(p+'-prompt').setAttribute('aria-label',rnText(ch.rn))}
