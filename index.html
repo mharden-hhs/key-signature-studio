@@ -167,6 +167,9 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .pw-rn label{display:flex;flex-direction:column;align-items:center;font:700 12px var(--lato);color:var(--soft);gap:2px}
 .pw-rn select{min-height:40px;padding:4px 6px;font-size:15px;width:100%}
 .pw-acc .btn{font-size:20px;min-width:44px;line-height:1;padding:6px 8px}
+.pw-voice .btn{min-width:44px;min-height:44px;font-size:16px}
+.nudge .btn{min-width:46px;font-size:16px}
+@media (pointer:coarse){.seg .btn{min-height:44px}}
 .pw-res table td,.pw-res table th{min-width:34px}
 .pw-res .tot{font-weight:900}
 .pw-err{margin:10px 0 0;padding-left:20px}.pw-err li{margin-bottom:4px}
@@ -265,7 +268,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
       <h2 class="ks-title">Say it in Takadimi</h2>
       <div class="scroll"><svg class="staff rh" id="rh-svg" viewBox="0 0 600 200" role="img" aria-label="A rhythm to read"></svg></div>
       <label class="form-label small text-body-secondary mt-2 mb-1" for="rh-in">Your syllables, one per note (rests and tied notes are not voiced)</label>
-      <input class="form-control rh-in" id="rh-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ta di ta ka di mi">
+      <input class="form-control rh-in" id="rh-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ta di ta ka di mi">
       <div class="d-flex flex-wrap gap-1 my-2 rh-keys" id="rh-keys" role="group" aria-label="Syllable buttons"></div>
       <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="rh-check">Check</button><button type="button" class="btn btn-outline-secondary" id="rh-show">Show answer</button><button type="button" class="btn btn-outline-secondary" id="rh-next">Next rhythm</button></div>
       <div class="fb" id="rh-fb" aria-live="polite"></div>
@@ -374,7 +377,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <div class="ivq" id="iv-q"></div>
         <div class="ivn" id="iv-n"></div>
       </div>
-      <div id="iv-wr" class="d-flex flex-wrap gap-2 my-2" role="group" aria-label="Accidental for your note"></div>
+      <div id="iv-wr" class="d-flex flex-wrap gap-2 my-2" role="group" aria-label="Accidental and position for your note"></div>
       <p class="text-body-secondary small mb-0" id="iv-hint"></p>
       <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="iv-check">Check</button><button type="button" class="btn btn-outline-secondary" id="iv-show">Show answer</button><button type="button" class="btn btn-outline-secondary" id="iv-next">Next interval</button></div>
       <div class="fb" id="iv-fb" aria-live="polite"></div>
@@ -1021,7 +1024,8 @@ function ivName(lo,hi){const n=hi.i-lo.i+1,diff=pitch(hi.i,hi.a)-pitch(lo.i,lo.a
   $('iv-segs').innerHTML=segHTML('iv-mode','Question',[['id','Identify'],['up','Write above'],['down','Write below'],['mix','Mix']])+
     segHTML('iv-size','Interval size',[['simple','Simple'],['compound','Compound'],['both','Both']]);
   $('iv-q').innerHTML=IQS.map(q=>`<button type="button" class="${BTN}" data-q="${q}">${q}<small>${IQ[q].slice(0,3)}.</small></button>`).join('');
-  $('iv-wr').innerHTML=[[-2,'𝄫'],[-1,'♭'],[0,'♮'],[1,'♯'],[2,'𝄪']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['double flat','flat','natural','sharp','double sharp'][a+2]}">${t}</button>`).join('');
+  $('iv-wr').innerHTML=[[-2,'𝄫'],[-1,'♭'],[0,'♮'],[1,'♯'],[2,'𝄪']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['double flat','flat','natural','sharp','double sharp'][a+2]}">${t}</button>`).join('')+
+    `<div class="btn-group nudge" role="group" aria-label="Move your note"><button type="button" class="${BTN}" data-d="1" aria-label="Move your note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move your note down a step">▼</button></div>`;
   const sv=$('iv-staff');
   const nm=n=>nn(((n.i%7)+7)%7,n.a);
   function nums(){const max=st.size==='simple'?8:13,min=st.size==='compound'?9:1;
@@ -1050,12 +1054,12 @@ function ivName(lo,hi){const n=hi.i-lo.i+1,diff=pitch(hi.i,hi.a)-pitch(lo.i,lo.a
     $('iv-prompt').textContent=q2==='id'?'Name this interval':`Write ${art(name)} ${name} (${q}${n}) ${q2==='up'?'above':'below'} ${nm(st.given)}`;
     $('iv-id').hidden=q2!=='id';$('iv-wr').classList.toggle('d-none',q2==='id');
     sv.classList.toggle('tap',q2!=='id');
-    $('iv-hint').textContent=q2==='id'?'Pick a quality and a number, then Check. Keys: d m M P A, and 1–9.':'Tap the staff to place your note, then choose its accidental.';
+    $('iv-hint').textContent=q2==='id'?'Pick a quality and a number, then Check. Keys: d m M P A, and 1–9.':'Tap the staff to place your note (▲ ▼ move it a step), then choose its accidental.';
     if(q2==='id')nums();
     paint();fbSet($('iv-fb'));draw()}
   function paint(){$('iv-q').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.q===st.selQ));
     $('iv-n').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===st.selN));
-    $('iv-wr').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',!!st.pick&&+b.dataset.a===st.pick.a))}
+    $('iv-wr').querySelectorAll('button[data-a]').forEach(b=>b.classList.toggle('sel',!!st.pick&&+b.dataset.a===st.pick.a))}
   function explain(){const {lo,hi,q,n}=st,semi=pitch(hi.i,hi.a)-pitch(lo.i,lo.a),comp=n>8,sn=(n-1)%7+1;
     const letters=n<=8?` (${Array.from({length:n},(_,k)=>LET[(lo.i+k)%7]).join(' ')})`:'';
     const ref=ivPerf(n)?'perfect':'major',refS=ivBase(n);
@@ -1073,7 +1077,9 @@ function ivName(lo,hi){const n=hi.i-lo.i+1,diff=pitch(hi.i,hi.a)-pitch(lo.i,lo.a
     fbSet($('iv-fb'),st.ok?'good':'miss',`<b>${st.ok?'Correct.':'Not quite.'}</b> ${explain()}${extra}`)}
   $('iv-q').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;st.selQ=b.dataset.q;paint()};
   $('iv-n').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;st.selN=+b.dataset.n;paint()};
-  $('iv-wr').onclick=e=>{const b=e.target.closest('button');if(!b||st.done||!st.pick)return;st.pick.a=+b.dataset.a;paint();draw()};
+  $('iv-wr').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;
+    if(b.dataset.d){const base=st.clef==='treble'?30:18;st.pick=st.pick?{i:Math.max(base-6,Math.min(base+13,st.pick.i+(+b.dataset.d))),a:st.pick.a}:{i:base+4,a:0};fbSet($('iv-fb'));paint();draw();return}
+    if(!st.pick)return;st.pick.a=+b.dataset.a;paint();draw()};
   sv.addEventListener('click',e=>{if(st.q2==='id'||st.done)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const y=pt.matrixTransform(sv.getScreenCTM().inverse()).y;
     const base=st.clef==='treble'?30:18,i=Math.max(base-6,Math.min(base+13,Math.round(base+(118-y)/SP)));
     st.pick={i,a:st.pick&&st.pick.i===i?st.pick.a:0};fbSet($('iv-fb'));paint();draw()});
@@ -1373,6 +1379,7 @@ function pwEditor(p){
       if(E.labels)h+=`<text class="step" x="${X+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${E.labels[k]}</text>`});
     svg.innerHTML=h;
     $(p+'-voice').querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('active',v===E.sel.v);b.setAttribute('aria-pressed',v===E.sel.v);b.disabled=E.locked||E.given.every(g=>g[v])});
+    $(p+'-nudge').querySelectorAll('button').forEach(b=>{b.disabled=E.locked||E.given[E.sel.k]?.[E.sel.v]});
     $(p+'-acc').querySelectorAll('button').forEach(b=>{const n=E.notes[E.sel.k]?.[E.sel.v];b.disabled=E.locked||!n||E.given[E.sel.k][E.sel.v];b.classList.toggle('sel',!!n&&+b.dataset.a===n.a)});
   }
   const editable=(k,v)=>!E.locked&&!E.given[k][v];
@@ -1390,6 +1397,8 @@ function pwEditor(p){
     place(k,v,i)});
   $(p+'-voice').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;E.sel={k:E.sel.k,v:+b.dataset.v};draw()};
   $(p+'-acc').onclick=e=>{const b=e.target.closest('button');const n=E.notes[E.sel.k][E.sel.v];if(!b||!n||!editable(E.sel.k,E.sel.v))return;n.a=+b.dataset.a;E.marks=null;E.onEdit&&E.onEdit();draw()};
+  /* ▲ ▼ nudge the selected note a step, like the arrow keys (for touch screens without a keyboard) */
+  $(p+'-nudge').onclick=e=>{const b=e.target.closest('button');if(b)E.key({key:b.dataset.d==='1'?'ArrowUp':'ArrowDown'})};
   $(p+'-erase').onclick=()=>{if(editable(E.sel.k,E.sel.v)){E.notes[E.sel.k][E.sel.v]=null;E.marks=null;E.onEdit&&E.onEdit();draw()}};
   E.key=e=>{if(E.locked)return false;const {k,v}=E.sel,n=E.notes[k][v],K=e.key;
     if(K==='ArrowLeft'||K==='ArrowRight'){E.sel={k:Math.max(0,Math.min(E.chs.length-1,k+(K==='ArrowLeft'?-1:1))),v};draw();return true}
@@ -1406,11 +1415,12 @@ const pwPanel=(p,side)=>`<div class="row g-4 align-items-start"><div class="col-
   <div class="scroll"><svg class="staff pw tap" id="${p}-svg" viewBox="0 0 520 318" role="img" aria-label="Grand staff for your part writing"></svg></div>
   <div class="pw-rn" id="${p}-rnrow"></div>
   <div class="d-flex flex-wrap gap-2 align-items-center my-2">
-    <div class="btn-group seg" id="${p}-voice" role="group" aria-label="Voice to write">${['Soprano','Alto','Tenor','Bass'].map((t,v)=>`<button type="button" class="${SEGB}" data-v="${v}" aria-label="${t}">${t[0]}</button>`).join('')}</div>
+    <div class="btn-group seg pw-voice" id="${p}-voice" role="group" aria-label="Voice to write">${['Soprano','Alto','Tenor','Bass'].map((t,v)=>`<button type="button" class="${SEGB}" data-v="${v}" aria-label="${t}">${t[0]}</button>`).join('')}</div>
     <div class="d-flex gap-1 pw-acc" id="${p}-acc" role="group" aria-label="Accidental for the selected note">${[[-2,'𝄫'],[-1,'♭'],[0,'♮'],[1,'♯'],[2,'𝄪']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['double flat','flat','natural','sharp','double sharp'][a+2]}">${t}</button>`).join('')}</div>
+    <div class="btn-group nudge" id="${p}-nudge" role="group" aria-label="Move the selected note"><button type="button" class="${BTN}" data-d="1" aria-label="Move the selected note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move the selected note down a step">▼</button></div>
     <button type="button" class="${BTN}" id="${p}-erase">Erase note</button>
   </div>
-  <p class="text-body-secondary small mb-0">Pick a voice (S A T B), then tap the staff. Tap below the soprano for the alto, below the tenor for the bass. Arrow keys: ↑↓ move the selected note, ←→ change chord. Notes follow the key signature; use the accidental buttons to change one.</p>
+  <p class="text-body-secondary small mb-0">Pick a voice (S A T B), then tap the staff. Tap below the soprano for the alto, below the tenor for the bass. ▲ ▼ (or the arrow keys) move the selected note a step; ←→ change chord. Notes follow the key signature; use the accidental buttons to change one.</p>
   <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-model">Show a model answer</button><button type="button" class="${BTN}" id="${p}-clear">Clear my notes</button><button type="button" class="${BTN}" id="${p}-next">New exercise</button></div>
   <div id="${p}-res" class="pw-res" aria-live="polite"></div>
  </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">${side}</div></div></div></div>`;
