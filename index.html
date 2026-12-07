@@ -1410,11 +1410,11 @@ function pwGrade(chs,notes,o){
 /* ---------- Part writing: grand-staff editor ---------- */
 function pwEditor(p){
   stackInit(p+'-stk','both');
-  const svg=$(p+'-svg'),Yt=96,Yb=Yt+128,x0=30,colW=78,E={s:0,chs:[],notes:[],given:[],sel:{k:0,v:0},marks:null,figs:null,labels:null,locked:false,model:false};
+  const svg=$(p+'-svg'),Yt=96,Yb=Yt+152,x0=30,colW=78,E={s:0,chs:[],notes:[],given:[],sel:{k:0,v:0},marks:null,figs:null,labels:null,locked:false,model:false};
   let xs=0;
   const yT=i=>Yt-(i-30)*SP,yB=i=>Yb-(i-18)*SP,cx=k=>xs+colW*(k+.5);
   function draw(){
-    xs=x0+64+17*Math.abs(E.s)+24;const W=Math.max(520,xs+colW*E.chs.length+12),H=E.figs?352:318;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    xs=x0+64+17*Math.abs(E.s)+24;const W=Math.max(520,xs+colW*E.chs.length+12),H=E.figs?376:342;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     let h='';
     if(!E.locked)h+=`<rect x="${xs+colW*E.sel.k+5}" y="26" width="${colW-10}" height="${Yb+44-26}" rx="10" fill="var(--sel)" opacity=".08"/>`;
     for(let k=0;k<5;k++){h+=`<line class="ln" x1="${x0}" x2="${W-6}" y1="${Yt-k*16}" y2="${Yt-k*16}"/><line class="ln" x1="${x0}" x2="${W-6}" y1="${Yb-k*16}" y2="${Yb-k*16}"/>`}
@@ -1474,7 +1474,7 @@ const pwPanel=(p,side)=>`<div class="row g-4 align-items-start"><div class="col-
   <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
   <p class="text-body-secondary mb-0" id="${p}-key"></p>
   <div class="big" id="${p}-prompt" style="font-size:clamp(24px,3.2vw,32px)"></div>
-  <div class="scroll"><svg class="staff pw tap" id="${p}-svg" viewBox="0 0 520 318" role="img" aria-label="Grand staff for your part writing"></svg></div>
+  <div class="scroll"><svg class="staff pw tap" id="${p}-svg" viewBox="0 0 520 342" role="img" aria-label="Grand staff for your part writing"></svg></div>
   <div class="pw-rn" id="${p}-rnrow"></div>
   <div class="d-flex flex-wrap gap-2 align-items-center my-2">
     <div class="btn-group seg pw-voice" id="${p}-voice" role="group" aria-label="Voice to write">${['Soprano','Alto','Tenor','Bass'].map((t,v)=>`<button type="button" class="${SEGB}" data-v="${v}" aria-label="${t}">${t[0]}</button>`).join('')}</div>
