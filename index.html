@@ -569,7 +569,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.2 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1855,7 +1855,8 @@ function mdGen(level,meterSel,clefSel,keys){
     if(notes.some(n=>Math.abs(n.a)>1))continue;
     return{s,minor,clef,mk,M,notes,name}}}
 /* rests in time for each note */
-const mdTimes=ns=>{let t=0;return ns.map(n=>{const r=t;t+=n.dur;return r})};
+/* start time of each note: its own t when it has one (notes can be written in any measure), else right after the previous note */
+const mdTimes=ns=>{let t=0;return ns.map(n=>{const r=n.t??t;t=r+n.dur;return r})};
 /* which accidental each note shows: the key signature, then any accidental earlier in the same measure, carries */
 function mdShown(mel,notes){const ts=mdTimes(notes);let m=-1,carry={};
   return notes.map((n,k)=>{const mi=Math.floor(ts[k]/mel.M.mLen);if(mi!==m){m=mi;carry={}}
@@ -1886,7 +1887,7 @@ function mdDraw(svg,mel,notes,o={}){
   const ts=mdTimes(notes),shown=mdShown(mel,notes),xs=ts.map(t=>L.x(t)),sy=ts.map(t=>L.sys(t));
   const col=k=>{const c=o.cls&&o.cls[k];return c?`var(--${c})`:'var(--ink)'};
   /* the given first pitch, until the first note is written */
-  if(o.ghost&&!notes.length){const g=mel.notes[0],x=L.x(0),y=yy(0,g.i);h+=mdLedger(x,g.i,base,y0=>yy(0,y0));
+  if(o.ghost&&!ts.includes(0)){const g=mel.notes[0],x=L.x(0),y=yy(0,g.i);h+=mdLedger(x,g.i,base,y0=>yy(0,y0));
     h+=`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="5.4" transform="rotate(-22 ${x} ${y})" fill="var(--soft)"/>`;
     const sa=g.a!==kSig(mel.s,g.i%7)?g.a:null;if(sa!=null)h+=acc(sa,x-20,y);
     h+=`<text class="step" x="${x}" y="${G.B[0]+40}" text-anchor="middle">first pitch</text>`}
@@ -1921,19 +1922,20 @@ function mdDraw(svg,mel,notes,o={}){
       if(nx!=null&&fl(notes[nx].dur)>=2)h+=`<rect x="${sx(j)-.8}" y="${yl(2)}" width="${sx(nx)-sx(j)+1.6}" height="${bh}" fill="${c}"/>`;
       else if(!(pv!=null&&fl(notes[pv].dur)>=2)){const left=nx==null;h+=`<rect x="${left?sx(j)-10:sx(j)-.8}" y="${yl(2)}" width="10.8" height="${bh}" fill="${c}"/>`}})});
   /* where the next note goes */
-  const tot=ts.length?ts.at(-1)+notes.at(-1).dur:0;let caret=null;
-  if(o.caret&&tot<max){const x=L.x(tot)+(notes.length&&tot%M.mLen===0?0:0),k=L.sys(tot);caret={x,k};
+  let caret=null;
+  if(o.caretT!=null&&o.caretT<max){const x=L.x(o.caretT),k=L.sys(o.caretT);caret={x,k};
     h+=`<line x1="${x}" x2="${x}" y1="${G.B[k]-78}" y2="${G.B[k]+14}" stroke="var(--sel)" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>`}
   svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);svg.innerHTML=h;
-  return{xs,sy,caret,tot}}
+  return{xs,sy,caret}}
 function mdLedger(x,i,base,y){let h='';for(let L=base-2;L>=i;L-=2)h+=`<line class="ln" x1="${x-13}" x2="${x+13}" y1="${y(L)}" y2="${y(L)}"/>`;
   for(let L=base+10;L<=i;L+=2)h+=`<line class="ln" x1="${x-13}" x2="${x+13}" y1="${y(L)}" y2="${y(L)}"/>`;return h}
 
 /* AP scoring guidelines for melodic dictation (9 points) */
 function mdGrade(mel,notes){
-  const M=mel.M,L=M.seg,max=4*M.mLen,O=mel.notes,R=notes.map((n,k,a)=>({...n,t:mdTimes(a)[k]}));
-  const tot=R.length?R.at(-1).t+R.at(-1).dur:0;
-  const wins=ns=>{const end=ns.length?ns.at(-1).t+ns.at(-1).dur:0,B=new Set([...ns.map(n=>n.t),end]),out=[];
+  const M=mel.M,L=M.seg,max=4*M.mLen,O=mel.notes,TR=mdTimes(notes),R=notes.map((n,k)=>({...n,t:TR[k]}));
+  const fill=[0,0,0,0];R.forEach(n=>fill[Math.min(3,Math.floor(n.t/M.mLen))]+=n.dur);const tot=fill.reduce((a,b)=>a+b,0);
+  /* a segment may start and end only where notes start or end (notes are never split) */
+  const wins=ns=>{const B=new Set(ns.flatMap(n=>[n.t,n.t+n.dur])),out=[];
     ns.forEach(n=>{const s=n.t;if(B.has(s+L))out.push({s,key:ns.filter(q=>q.t>=s&&q.t<s+L).map(q=>`${q.t-s}:${q.dur}:${q.i}:${q.a}`).join('|')})});return out};
   const WO=wins(O),WR=wins(R),pairs=[];
   WO.forEach(a=>WR.forEach(b=>{if(a.key===b.key&&Math.abs(a.s-b.s)<=L)pairs.push({o:a.s,r:b.s})}));
@@ -1942,7 +1944,7 @@ function mdGrade(mel,notes){
   pairs.forEach((q,j)=>{for(let i=0;i<j;i++){const p=pairs[i];if(p.o+L<=q.o&&p.r+L<=q.r&&f[i].n+1>f[j].n)f[j]={n:f[i].n+1,prev:i}}});
   let bi=-1;f.forEach((x,j)=>{if(bi<0||x.n>f[bi].n)bi=j});
   const chosen=[];for(let j=bi;j>=0;j=f[j].prev)chosen.unshift(pairs[j]);
-  const segs=Math.min(8,chosen.length),full=tot===max,bonus=segs>=1&&full?1:0,reg=segs+bonus;
+  const segs=Math.min(8,chosen.length),full=fill.every(f=>f===M.mLen),bonus=segs>=1&&full?1:0,reg=segs+bonus;
   /* alternate guides: fixed half-measure segments, pitches only or rhythm only */
   let ap=0,ar=0;
   for(let k=0;k<8;k++){const a=O.filter(n=>n.t>=k*L&&n.t<(k+1)*L),b=R.filter(n=>n.t>=k*L&&n.t<(k+1)*L);if(!a.length||!b.length)continue;
@@ -1969,7 +1971,7 @@ function mdGrade(mel,notes){
       <div class="btn-group nudge" id="${p}-nudge" role="group" aria-label="Move the selected note"><button type="button" class="${BTN}" data-d="1" aria-label="Move the selected note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move the selected note down a step">▼</button></div>
       <button type="button" class="${BTN}" id="${p}-erase">Erase note</button>
     </div>
-    <p class="text-body-secondary small mb-0">Pick a note value, then tap the staff to add the next note where the dashed line is. Tap a note to select it: then tap higher or lower, or use ▲ ▼, to move it, and the note-value buttons change its rhythm. ♭ ♮ ♯ and ▲ ▼ work on the selected note, or on the last note you wrote. Notes follow the key signature. Keys: ← → select, ↑ ↓ move, Backspace erases.</p>
+    <p class="text-body-secondary small mb-0">Pick a note value, then tap any measure to add a note to it: each measure fills from its first beat, so you can start with the opening or the cadence. The dashed line shows where the next note goes. Tap a note to select it: then tap higher or lower, or use ▲ ▼, to move it, and the note-value buttons change its rhythm. ♭ ♮ ♯ and ▲ ▼ work on the selected note, or on the last note you wrote. Notes follow the key signature. Keys: ← → select, ↑ ↓ move, Backspace erases.</p>
     <div class="md-msg small" id="${p}-msg" aria-live="polite"></div>
     <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-show">Show the melody</button><button type="button" class="${BTN}" id="${p}-clear">Clear my notes</button><button type="button" class="${BTN}" id="${p}-next">New melody</button></div>
     <div id="${p}-res" class="pw-res" aria-live="polite"></div>
@@ -1982,7 +1984,7 @@ function mdGrade(mel,notes){
     <div class="tip"><h3>How It's Scored</h3>The AP guidelines (9 points):<ul><li><b>Segments:</b> half a measure (in 6/8, three eighth notes). 1 point for each segment right in both pitch and rhythm, up to 8. A right segment still counts if it is shifted by up to one segment.</li><li><b>Extra point:</b> +1 when at least one segment is right and every measure has the right number of beats, so a perfect answer earns 9.</li><li><b>Alternate guides:</b> below 4 points, you get the better of ½ point per segment with the right pitches (up to 4) or ¼ point per segment with the right rhythm (up to 2).</li></ul></div>
     <div class="tip"><h3>Practice or Exam</h3><ul><li><b>Practice:</b> replay the melody, or one measure, as often as you like. The tonic chord helps you find the key.</li><li><b>Exam:</b> four playings with the exam's pauses, and no replays.</li></ul></div>
   </div></div></div></div>`;
-  const st={level:'1',meter:'simple',clef:'treble',keys:'major',tempo:'mod',mel:null,notes:[],sel:null,dur:4,dot:false,checked:false,scored:false,shown:false,marks:null};
+  const st={level:'1',meter:'simple',clef:'treble',keys:'major',tempo:'mod',mel:null,notes:[],sel:null,cur:0,dur:4,dot:false,checked:false,scored:false,shown:false,marks:null};
   $(p+'-segs').innerHTML=segHTML(p+'-level','Level',[['1','Steps'],['2','Skips'],['3','AP style']])+segHTML(p+'-meter','Meter',[['simple','4/4'],['compound','6/8'],['both','Both']])+
     segHTML(p+'-clef','Clef',[['treble','Treble'],['bass','Bass'],['both','Both']])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-tempo','Tempo',[['slow','Slow'],['mod','Moderato']]);
   const svg=$(p+'-svg'),msg=$(p+'-msg');let lay=null;
@@ -1996,42 +1998,50 @@ function mdGrade(mel,notes){
     extra(x){const m=+x.slice(1),M=st.mel.M;return evs(st.mel.notes.filter(n=>n.t>=m*M.mLen&&n.t<(m+1)*M.mLen),m*M.mLen)}});
   const pickGeo=()=>{const w=svg.parentElement.clientWidth;return mdGeo(w&&w<560?1:2)};let geo=mdGeo(2);
   function draw(){const cls=st.marks?st.notes.map((_,k)=>st.marks[k]?'ok':'bad'):null;geo=pickGeo();
-    lay=mdDraw(svg,st.mel,st.notes,{G:geo,sel:st.checked?null:st.sel,ghost:true,caret:!st.checked&&st.sel==null,cls});
+    const M=st.mel.M,u=used(st.cur);
+    lay=mdDraw(svg,st.mel,st.notes,{G:geo,sel:st.checked?null:st.sel,ghost:true,caretT:!st.checked&&st.sel==null&&u<M.mLen?st.cur*M.mLen+u:null,cls});
     svg.setAttribute('aria-label',`Your melody: ${st.notes.length?st.notes.map(n=>nameOct(n.i,n.a)+' '+DUR_NAME[n.dur]).join(', '):'no notes yet'}`);
     $(p+'-dur').querySelectorAll('button').forEach(b=>{const d=+b.dataset.d,on=d===st.dur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
       b.disabled=st.mel.M.comp&&d===16});
     $(p+'-dot').classList.toggle('active',st.dot);$(p+'-dot').setAttribute('aria-pressed',st.dot);
     const n=cur();$(p+'-acc').querySelectorAll('button').forEach(b=>{b.disabled=!n;b.classList.toggle('sel',!!n&&+b.dataset.a===n.a)});
-    $(p+'-nudge').querySelectorAll('button').forEach(b=>b.disabled=!n);$(p+'-erase').disabled=!st.notes.length}
-  /* the selected note, or else the note just written */
-  const ci=()=>st.sel!=null?st.sel:st.notes.length?st.notes.length-1:null,cur=()=>ci()!=null?st.notes[ci()]:null;
-  const fits=ns=>{const M=st.mel.M,ts=mdTimes(ns);return ns.every((n,k)=>ts[k]%M.mLen+n.dur<=M.mLen)&&(!ns.length||ts.at(-1)+ns.at(-1).dur<=4*M.mLen)};
+    $(p+'-nudge').querySelectorAll('button').forEach(b=>b.disabled=!n);$(p+'-erase').disabled=ci()==null}
+  /* notes carry their measure (m); each measure fills from its first beat, so any measure can be written first */
+  const used=(m,ns=st.notes)=>ns.reduce((a,n)=>a+(n.m===m?n.dur:0),0);
+  const pack=ns=>{const M=st.mel.M,off=[0,0,0,0];return [...ns].sort((a,b)=>a.m-b.m).map(n=>{const t=n.m*M.mLen+off[n.m];off[n.m]+=n.dur;return{...n,t}})};
+  /* the selected note, or else the last note in the measure being written */
+  const ci=()=>{if(st.sel!=null)return st.sel;let k=null;st.notes.forEach((n,j)=>{if(n.m===st.cur)k=j});return k},cur=()=>ci()!=null?st.notes[ci()]:null;
+  const fits=ns=>[0,1,2,3].every(m=>used(m,ns)<=st.mel.M.mLen);
   const dval=()=>st.dot?(st.dur===16?null:st.dur*1.5):st.dur;
   function edited(){st.marks=null;if(st.checked){st.checked=false;$(p+'-res').innerHTML=''}}
   function setPitch(k,i){const n=st.notes[k];n.i=i;n.a=mdDefaultAcc(st.mel,st.notes,k,i);edited()}
   const range=()=>st.mel.clef==='treble'?[24,43]:[10,31];
-  function append(i){const d=dval();if(!d){say('A whole note cannot be dotted in 4/4.');return}
-    const ns=[...st.notes,{i,a:0,dur:d}];if(!fits(ns)){const M=st.mel.M,t=mdTimes(st.notes),tot=st.notes.length?t.at(-1)+st.notes.at(-1).dur:0,left=tot>=4*M.mLen?0:M.mLen-tot%M.mLen;
-      say(left?`${cap(art(DUR_NAME[d]))} ${DUR_NAME[d]} does not fit: only ${DUR_NAME[left]?art(DUR_NAME[left])+' '+DUR_NAME[left]:left+' sixteenths'} of space is left in this measure.`:'All four measures are full. Select a note to change it, or erase one.');return}
-    ns.at(-1).a=mdDefaultAcc(st.mel,ns,ns.length-1,i);st.notes=ns;say('');edited();draw()}
+  function append(i){const d=dval(),M=st.mel.M,m=st.cur;if(!d){say('A whole note cannot be dotted in 4/4.');return}
+    const left=M.mLen-used(m);
+    if(d>left){say(left?`${cap(art(DUR_NAME[d]))} ${DUR_NAME[d]} does not fit: measure ${m+1} has only ${DUR_NAME[left]?art(DUR_NAME[left])+' '+DUR_NAME[left]:left+' sixteenths'} of space left.`:`Measure ${m+1} is full. Tap another measure, or select a note to change it.`);draw();return}
+    const ns=pack([...st.notes,{i,a:0,dur:d,m}]),k=ns.reduce((x,n,j)=>n.m===m?j:x,-1);ns[k].a=mdDefaultAcc(st.mel,ns,k,i);st.notes=ns;
+    /* when a measure is full, move on to the next one that still has room */
+    if(used(m)===M.mLen){const nx=[1,2,3].map(j=>m+j).find(j=>j<4&&used(j)<M.mLen);if(nx!=null)st.cur=nx}
+    say('');edited();draw()}
   svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
     const B=geo.B,k=B.reduce((m,y,j)=>Math.abs(q.y-(y-32))<Math.abs(q.y-(B[m]-32))?j:m,0),base=st.mel.clef==='treble'?30:18,[lo,hi]=range(),i=Math.max(lo,Math.min(hi,Math.round(base+(B[k]-q.y)/SP)));
     if(st.checked){st.checked=false;st.marks=null;$(p+'-res').innerHTML=''}
-    let best=-1;lay.xs.forEach((x,j)=>{if(lay.sy[j]===k&&Math.abs(x-q.x)<=15&&(best<0||Math.abs(x-q.x)<Math.abs(lay.xs[best]-q.x)))best=j});
-    if(best>=0){if(st.sel===best||st.notes[best].i!==i){setPitch(best,i)}st.sel=best;say('');draw();return}
-    if(lay.caret&&lay.caret.k===k&&q.x>=lay.caret.x-18){st.sel=null;append(i);return}
-    if(st.sel!=null){st.sel=null;draw()}});
+    let best=-1;lay.xs.forEach((x,j)=>{if(lay.sy[j]===k&&Math.abs(x-q.x)<=13&&(best<0||Math.abs(x-q.x)<Math.abs(lay.xs[best]-q.x)))best=j});
+    if(best>=0){if(st.sel===best||st.notes[best].i!==i){setPitch(best,i)}st.sel=best;st.cur=st.notes[best].m;say('');draw();return}
+    /* a tap anywhere else in a measure adds the next note to that measure */
+    const Lm=mdLayout(st.mel,geo),w=Lm.mw(k),x0=Lm.hdr(k);if(q.x<x0-8)return;
+    const m=Math.min(3,k*geo.per+Math.max(0,Math.min(geo.per-1,Math.floor((q.x-x0)/w))));
+    st.sel=null;st.cur=m;append(i)});
   $(p+'-dur').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.dur=+b.dataset.d;if(st.dur===16)st.dot=false;applyDur()};
   $(p+'-dot').onclick=()=>{if(st.dur===16)return;st.dot=!st.dot;applyDur()};
   function applyDur(){if(st.sel!=null){const d=dval(),ns=st.notes.map((n,k)=>k===st.sel?{...n,dur:d}:n);
-      if(d&&fits(ns)){st.notes=ns;say('');edited()}else say(d?`Changing it to ${art(DUR_NAME[d])} ${DUR_NAME[d]} would move a later note across a bar line. Erase the notes after it first, then rewrite them.`:'A whole note cannot be dotted in 4/4.')}
+      if(d&&fits(ns)){st.notes=pack(ns);say('');edited()}else say(d?`Changing it to ${art(DUR_NAME[d])} ${DUR_NAME[d]} would overfill measure ${st.notes[st.sel].m+1}. Shorten or erase another note in that measure first.`:'A whole note cannot be dotted in 4/4.')}
     draw()}
   $(p+'-acc').onclick=e=>{const b=e.target.closest('button'),n=cur();if(!b||!n)return;n.a=+b.dataset.a;edited();draw()};
   const nudge=d=>{const n=cur();if(!n)return;const [lo,hi]=range();setPitch(ci(),Math.max(lo,Math.min(hi,n.i+d)));draw()};
   $(p+'-nudge').onclick=e=>{const b=e.target.closest('button');if(b)nudge(+b.dataset.d)};
-  function erase(){if(!st.notes.length)return;const k=st.sel??st.notes.length-1,ns=st.notes.filter((_,j)=>j!==k);
-    if(!fits(ns)){say('Erasing that note would push a later note across a bar line. Erase from the end, or change note values first.');return}
-    st.notes=ns;st.sel=st.sel==null?null:ns.length?Math.min(k,ns.length-1):null;if(st.sel!=null&&k>=ns.length)st.sel=null;say('');edited();draw()}
+  function erase(){const k=ci();if(k==null)return;const m=st.notes[k].m;st.notes=pack(st.notes.filter((_,j)=>j!==k));st.cur=m;
+    st.sel=st.sel==null?null:st.notes[k]&&st.notes[k].m===m?k:null;say('');edited();draw()}
   $(p+'-erase').onclick=erase;
   window.addEventListener('keydown',e=>{if(view!=='melodic-dictation'||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;const K=e.key;
     if(K==='ArrowUp'||K==='ArrowDown'){if(cur()){nudge(K==='ArrowUp'?1:-1);e.preventDefault()}}
@@ -2050,9 +2060,9 @@ function mdGrade(mel,notes){
     if(st.shown)showAns();
     if(!st.scored&&g.full){st.scored=true;score(p,perfect)}};
   $(p+'-show').onclick=()=>{showAns();if(!st.scored){st.scored=true;tStop(p)}};
-  $(p+'-clear').onclick=()=>{st.notes=[];st.sel=null;say('');edited();draw()};
+  $(p+'-clear').onclick=()=>{st.notes=[];st.sel=null;st.cur=0;say('');edited();draw()};
   function next(){ctl.reset();tStart(p);
-    st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,checked:false,scored:false,shown:false,marks:null});
+    st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,cur:0,checked:false,scored:false,shown:false,marks:null});
     if(st.mel.M.comp&&st.dur===16)st.dur=4;
     $(p+'-key').textContent=`${keyName(st.mel.s,st.mel.minor)} · ${st.mel.M.n}/${st.mel.M.d} · ${st.mel.clef} clef · first pitch ${nameOct(st.mel.notes[0].i,st.mel.notes[0].a)}`;
     $(p+'-res').innerHTML='';$(p+'-ans').classList.add('d-none');say('');draw()}
@@ -2062,7 +2072,7 @@ function mdGrade(mel,notes){
   seg(p+'-level',()=>st.level,m=>{st.level=m;next()});seg(p+'-meter',()=>st.meter,m=>{st.meter=m;next()});
   seg(p+'-clef',()=>st.clef,m=>{st.clef=m;next()});seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});seg(p+'-tempo',()=>st.tempo,m=>{st.tempo=m});
   drawScore(p);next();
-  window.mdDebug={st,gen:mdGen,grade:mdGrade,AU};
+  window.mdDebug={st,gen:mdGen,grade:mdGrade,AU,mdGeo,mdLayout};
 }
 
 /* ---------- Harmonic Dictation ----------
