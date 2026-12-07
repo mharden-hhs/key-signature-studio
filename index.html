@@ -862,6 +862,8 @@ $('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
 
 /* ---------- Diatonic chords ---------- */
 const ROM=['I','II','III','IV','V','VI','VII'],FIG3=['','6','64'],FIG4=['7','65','43','42'];
+/* Roman numerals for the triad on each scale degree, in the key's case and quality (I ii iii IV V vi vii° / i ii° III+ iv V VI vii°) */
+const rnNames=(key,minor)=>[0,1,2,3,4,5,6].map(d=>pwChord(key,minor,{d,sz:3,inv:0}).rn.r);
 const INV3=['root position','first inversion','second inversion'],INV4=['root position','first inversion','second inversion','third inversion'];
 const MEM=['root','third','fifth','seventh'];
 const QUAL={'4,7':['major','M'],'3,7':['minor','m'],'3,6':['diminished','d'],'4,8':['augmented','A'],'4,7,11':['MM7 (major seventh)','M7'],'4,7,10':['Mm7 (dominant seventh)','D7'],'3,7,10':['mm7 (minor seventh)','m7'],'3,6,10':['ø7 (half-diminished seventh)','h7'],'3,6,9':['°7 (fully diminished seventh)','d7'],'3,7,11':['mM7 (minor-major seventh)','mM7'],'4,8,11':['+M7 (augmented major seventh)','AM7']};
@@ -1636,7 +1638,7 @@ function pwSetup(p,E,st,build){
     $(p+'-key').textContent=`In ${keyName(st.s,st.minor)} · ${N} chords`;
     $(p+'-prompt').textContent=fb?'Realize the figured bass in four voices':'Write this progression in four voices';
     rnrow.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
-    rnrow.innerHTML=fb?st.chs.map((_,k)=>`<label>${k+1}<select class="form-select" data-k="${k}" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${['I','II','III','IV','V','VI','VII'].map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select></label>`).join(''):'';
+    rnrow.innerHTML=fb?st.chs.map((_,k)=>`<label>${k+1}<select class="form-select" data-k="${k}" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${rnNames(st.key,st.minor).map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select></label>`).join(''):'';
     $(p+'-res').innerHTML='';E.draw()}
   rnrow.addEventListener('change',()=>E.onEdit&&E.onEdit());
   pwSetup(p,E,st,{next,
@@ -2067,7 +2069,7 @@ function mdGrade(mel,notes){
       given:st.chs.map((_,k)=>k===0?[1,1,1,1]:[0,1,1,0])});
     $(p+'-key').textContent=`${keyName(st.s,st.minor)} · ${N} chords · first chord given`;
     rnrow.innerHTML=st.chs.map((c,k)=>k===0?`<div class="hd-c given"><span>1</span><b>${rnHTML(c.rn)}</b><small>given</small></div>`:
-      `<div class="hd-c"><span>${k+1}</span><select class="form-select" data-f="d" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${['I','II','III','IV','V','VI','VII'].map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select>
+      `<div class="hd-c"><span>${k+1}</span><select class="form-select" data-f="d" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${rnNames(st.key,st.minor).map((r,d)=>`<option value="${d}">${r}</option>`).join('')}</select>
        <select class="form-select" data-f="f" aria-label="Figures for chord ${k+1}">${FIGS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
     $(p+'-res').innerHTML='';E.draw();layoutRN()}
   /* line the numeral boxes up under the chord columns */
