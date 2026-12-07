@@ -11,6 +11,7 @@ const set=()=>{const t=r.dataset.theme;r.setAttribute('data-bs-theme',t==='light
 set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{attributes:true,attributeFilter:['data-theme']})})();
 </script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+<script src="https://kit.fontawesome.com/824e8933b1.js" crossorigin="anonymous" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +41,17 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .ks-nav .nav-link:hover{background:rgba(255,255,255,.1)}
 .ks-nav .nav-link.active,.ks-nav .nav-link.active:hover{background:var(--bg);color:var(--ink)}
 .ks-nav .nav-link:focus-visible{outline:3px solid var(--sel);outline-offset:2px;box-shadow:none}
-@media(min-width:992px){.ks-nav{padding-bottom:0}.ks-nav .navbar-nav{flex-wrap:wrap}.ks-nav .nav-link{border-radius:10px 10px 0 0}}
+.ks-nav .dropdown-menu{--bs-dropdown-bg:var(--bg);--bs-dropdown-border-color:var(--line);--bs-dropdown-link-color:var(--ink);--bs-dropdown-link-hover-color:var(--ink);--bs-dropdown-link-hover-bg:var(--panel);--bs-dropdown-link-active-color:#fff;--bs-dropdown-link-active-bg:var(--wine);--bs-dropdown-border-radius:12px;--bs-dropdown-item-padding-y:10px;--bs-dropdown-font-size:15px;font-weight:700;padding:6px}
+.ks-nav .dropdown-item{border-radius:8px;font-variant-caps:small-caps;letter-spacing:.02em}
+.ks-nav .dropdown-item:focus-visible{outline:3px solid var(--sel);outline-offset:-2px}
+.ks-nav .nav-link.dropdown-toggle.active{background:var(--bg);color:var(--ink)}
+.ks-nav .nav-link.dropdown-toggle.show:not(.active){color:#fff;background:rgba(255,255,255,.14)}
+.fa-on .ico{margin-right:.4em}
+.ks-nav .ico{--fa-primary-color:currentColor;--fa-secondary-color:var(--gold);--fa-secondary-opacity:.9}
+.ks-nav .nav-link.active .ico,.ks-nav .dropdown-item .ico{--fa-secondary-color:var(--goldd)}
+.ks-nav .dropdown-item.active .ico{--fa-secondary-color:var(--gold)}
+.btn .ico{--fa-secondary-opacity:.45}
+@media(min-width:992px){.ks-nav{padding-bottom:0}.ks-nav .navbar-nav{flex-wrap:wrap}.ks-nav .nav-link{border-radius:10px 10px 0 0}.ks-nav .navbar-nav{--bs-navbar-nav-link-padding-x:13px}.ks-nav .dropdown-menu{margin-top:0}}
 @media(max-width:991.98px){.ks-nav .navbar-nav{padding:8px 0 4px}}
 
 /* cards and Bootstrap component theming */
@@ -186,18 +197,23 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-links" aria-controls="nav-links" aria-expanded="false" aria-label="Show sections"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse align-self-end" id="nav-links">
       <ul class="navbar-nav">
-        <li class="nav-item"><a class="nav-link" href="#notes">Note Reading</a></li>
-        <li class="nav-item"><a class="nav-link" href="#learn">Circle of Fourths</a></li>
-        <li class="nav-item"><a class="nav-link" href="#name-key">Name the Key</a></li>
-        <li class="nav-item"><a class="nav-link" href="#write-sig">Write the Signature</a></li>
-        <li class="nav-item"><a class="nav-link" href="#build-scale">Build the Scale</a></li>
-        <li class="nav-item"><a class="nav-link" href="#intervals">Intervals</a></li>
-        <li class="nav-item"><a class="nav-link" href="#triads">Triads</a></li>
-        <li class="nav-item"><a class="nav-link" href="#sevenths">Seventh Chords</a></li>
-        <li class="nav-item"><a class="nav-link" href="#functions">Functional Harmony</a></li>
-        <li class="nav-item"><a class="nav-link" href="#figured-bass">Figured Bass</a></li>
-        <li class="nav-item"><a class="nav-link" href="#cadence-writing">Cadence Writing</a></li>
-        <li class="nav-item"><a class="nav-link" href="#part-writing">Part Writing</a></li>
+        <li class="nav-item"><a class="nav-link" href="#notes"><i class="fa-duotone fa-light fa-music fa-fw ico" aria-hidden="true"></i>Note Reading</a></li>
+        <li class="nav-item"><a class="nav-link" href="#learn"><i class="fa-duotone fa-light fa-arrows-spin fa-fw ico" aria-hidden="true"></i>Circle of Fourths</a></li>
+        <li class="nav-item"><a class="nav-link" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
+        <li class="nav-item"><a class="nav-link" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
+        <li class="nav-item"><a class="nav-link" href="#build-scale"><i class="fa-duotone fa-light fa-stairs fa-fw ico" aria-hidden="true"></i>Build the Scale</a></li>
+        <li class="nav-item"><a class="nav-link" href="#intervals"><i class="fa-duotone fa-light fa-arrows-up-down fa-fw ico" aria-hidden="true"></i>Intervals</a></li>
+        <li class="nav-item"><a class="nav-link" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#advanced" role="button" id="nav-adv" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-graduation-cap fa-fw ico" aria-hidden="true"></i>Advanced</a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-adv">
+            <li><a class="dropdown-item" href="#functions"><i class="fa-duotone fa-light fa-diagram-project fa-fw ico" aria-hidden="true"></i>Functional Harmony</a></li>
+            <li><a class="dropdown-item" href="#figured-bass"><i class="fa-duotone fa-light fa-list-ol fa-fw ico" aria-hidden="true"></i>Figured Bass</a></li>
+            <li><a class="dropdown-item" href="#cadence-writing"><i class="fa-duotone fa-light fa-flag-checkered fa-fw ico" aria-hidden="true"></i>Cadence Writing</a></li>
+            <li><a class="dropdown-item" href="#part-writing"><i class="fa-duotone fa-light fa-feather-pointed fa-fw ico" aria-hidden="true"></i>Part Writing</a></li>
+          </ul>
+        </li>
       </ul>
     </div>
   </div>
@@ -405,7 +421,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
   <div style="max-width:80ch">Note: Scores are saved in this browser only.</div>
-  <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal">Reset all scores</button></div>
+  <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
 <div class="modal fade" id="reset-modal" tabindex="-1" aria-labelledby="reset-title" aria-hidden="true">
@@ -645,7 +661,7 @@ function drawDetail(){
     <svg class="staff" id="d-s2" viewBox="0 0 520 185" aria-label="The scale in bass clef, with whole and half steps"></svg>
     <div class="tip"><h3>How to recognize it</h3>
       <div id="d-anim"><svg class="staff" id="d-a" viewBox="0 0 520 210" aria-hidden="true"></svg>
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="d-replay">▶ Replay</button><span class="small text-body-secondary" id="d-cap"></span></div></div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2"><button type="button" class="btn btn-outline-secondary btn-sm" id="d-replay"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i>Replay</button><span class="small text-body-secondary" id="d-cap"></span></div></div>
       ${trick(s,minor)}</div>`;
   const sig=sigList(s);
   staff($('d-t'),{clef:'treble',sig});staff($('d-b'),{clef:'bass',sig});
@@ -1543,17 +1559,22 @@ function pwSetup(p,E,st,build){
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
 const VIEWS=['notes','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing'];
-const links=[...document.querySelectorAll('#nav-links .nav-link')];
+const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
   if(view==='learn')setTimeout(()=>keyAnim(true));
   $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
   links.forEach(a=>{const on=a.getAttribute('href')==='#'+view;a.classList.toggle('active',on);
-    if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});}
+    if(on){a.setAttribute('aria-current','page');$('nav-cur').textContent=a.textContent}else a.removeAttribute('aria-current')});
+  const inAdv=!!document.querySelector('.dropdown-menu .dropdown-item.active');$('nav-adv').classList.toggle('active',inAdv);}
 window.addEventListener('hashchange',route);
 /* on phones, close the collapsed menu after picking a section */
 links.forEach(a=>a.addEventListener('click',()=>{const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide()}));
 ['nk','ws','bs'].forEach(drawScore);
+{const ICON=[[/-check$/,'check'],[/^nr-next$/,'forward'],[/-next$/,'arrow-right'],[/-show$/,'eye'],[/-model$/,'lightbulb'],[/-clear$/,'eraser'],[/-erase$/,'delete-left'],[/^reset-go$/,'rotate-left']];
+  document.querySelectorAll('button[id]').forEach(b=>{const m=ICON.find(([r])=>r.test(b.id));if(m&&!b.querySelector('.ico'))b.insertAdjacentHTML('afterbegin',`<i class="fa-duotone fa-light fa-${m[1]} fa-fw ico" aria-hidden="true"></i>`)});
+  const faOn=()=>{if(document.querySelector('svg.svg-inline--fa')||[...document.querySelectorAll('i.ico')].some(i=>i.getBoundingClientRect().width>0))document.documentElement.classList.add('fa-on')};
+  window.addEventListener('load',()=>{faOn();setTimeout(faOn,1500);setTimeout(faOn,4000)})}
 /* reset all scores: clears saved scores for every tab, then redraws each score row */
 $('reset-go').onclick=()=>{S={};try{localStorage.removeItem('kss')}catch(e){}
   Object.keys(TV).forEach(k=>{if($(k+'-score'))drawScore(k)});
