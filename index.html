@@ -262,11 +262,22 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-links" aria-controls="nav-links" aria-expanded="false" aria-label="Show sections"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse align-self-end" id="nav-links">
       <ul class="navbar-nav">
-        <li class="nav-item"><a class="nav-link" href="#notes"><i class="fa-duotone fa-light fa-music fa-fw ico" aria-hidden="true"></i>Note Reading</a></li>
-        <li class="nav-item"><a class="nav-link" href="#rhythm"><i class="fa-duotone fa-light fa-drum fa-fw ico" aria-hidden="true"></i>Rhythm</a></li>
-        <li class="nav-item"><a class="nav-link" href="#learn"><i class="fa-duotone fa-light fa-arrows-spin fa-fw ico" aria-hidden="true"></i>Circle of Fourths</a></li>
-        <li class="nav-item"><a class="nav-link" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
-        <li class="nav-item"><a class="nav-link" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#fundamentals" role="button" id="nav-fund" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-book-open fa-fw ico" aria-hidden="true"></i>Fundamentals</a>
+          <ul class="dropdown-menu" aria-labelledby="nav-fund">
+            <li><a class="dropdown-item" href="#notes"><i class="fa-duotone fa-light fa-music fa-fw ico" aria-hidden="true"></i>Note Reading</a></li>
+            <li><a class="dropdown-item" href="#rhythm"><i class="fa-duotone fa-light fa-drum fa-fw ico" aria-hidden="true"></i>Rhythm</a></li>
+            <li><a class="dropdown-item" href="#intervals"><i class="fa-duotone fa-light fa-arrows-up-down fa-fw ico" aria-hidden="true"></i>Intervals</a></li>
+          </ul>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#keys" role="button" id="nav-keys" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-key-skeleton fa-fw ico" aria-hidden="true"></i>Keys</a>
+          <ul class="dropdown-menu" aria-labelledby="nav-keys">
+            <li><a class="dropdown-item" href="#learn"><i class="fa-duotone fa-light fa-arrows-spin fa-fw ico" aria-hidden="true"></i>Circle of Fourths</a></li>
+            <li><a class="dropdown-item" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
+            <li><a class="dropdown-item" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
+          </ul>
+        </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#scales" role="button" id="nav-scales" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-stairs fa-fw ico" aria-hidden="true"></i>Build the Scale</a>
           <ul class="dropdown-menu" aria-labelledby="nav-scales">
@@ -274,9 +285,13 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
             <li><a class="dropdown-item" href="#minor-scales"><i class="fa-duotone fa-light fa-moon fa-fw ico" aria-hidden="true"></i>Minor Scales</a></li>
           </ul>
         </li>
-        <li class="nav-item"><a class="nav-link" href="#intervals"><i class="fa-duotone fa-light fa-arrows-up-down fa-fw ico" aria-hidden="true"></i>Intervals</a></li>
-        <li class="nav-item"><a class="nav-link" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
-        <li class="nav-item"><a class="nav-link" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#harmony" role="button" id="nav-harm" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-piano-keyboard fa-fw ico" aria-hidden="true"></i>Harmony</a>
+          <ul class="dropdown-menu" aria-labelledby="nav-harm">
+            <li><a class="dropdown-item" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
+            <li><a class="dropdown-item" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
+          </ul>
+        </li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#advanced" role="button" id="nav-adv" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-graduation-cap fa-fw ico" aria-hidden="true"></i>Advanced</a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-adv">
@@ -550,7 +565,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.0 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.1 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
