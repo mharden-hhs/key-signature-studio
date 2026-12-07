@@ -126,6 +126,16 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .tip ul{margin:4px 0 0;padding-left:1.15em}.tip li{margin:3px 0}.tip li::marker{color:var(--goldd)}
 .degs,.tetra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));gap:6px}
 .degs{margin:4px 0 12px}
+/* minor scales: an 8-note row under a pentachord bracket (1-5) and a top-three bracket (6-8) */
+.mn-degs,.mn-br{grid-template-columns:repeat(8,minmax(0,1fr))}
+.mn-br{display:grid;gap:6px;margin-top:12px;align-items:end}
+.mn-br div{grid-column:1/6;border:2px solid var(--goldd);border-bottom:0;border-radius:8px 8px 0 0;padding:3px 4px 5px;text-align:center;font:700 13px/1.25 var(--lato)}
+.mn-br div+div{grid-column:6/9;border-color:var(--sel)}
+.mn-degs .btn small{white-space:nowrap}
+.mn-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mn-choices .btn{font-size:clamp(15px,4.2vw,20px);--bs-btn-padding-x:6px}
+.mn-ref{margin:6px 0 14px}.mn-ref-h{font:700 15px var(--lato);margin:0 0 -4px}
+.mn-sol{text-align:center;font-size:15px;margin:2px 0 0;letter-spacing:.02em}.mn-sol b{color:var(--sel)}
 .tetra{margin-top:12px;align-items:end}
 .tetra div{grid-column:1/5;border:2px solid var(--goldd);border-bottom:0;border-radius:8px 8px 0 0;padding:3px 4px 5px;text-align:center;font:700 13px/1.25 var(--lato)}
 .tetra div+span+div{grid-column:6/10}
@@ -258,6 +268,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <li class="nav-item"><a class="nav-link" href="#name-key"><i class="fa-duotone fa-light fa-key fa-fw ico" aria-hidden="true"></i>Name the Key</a></li>
         <li class="nav-item"><a class="nav-link" href="#write-sig"><i class="fa-duotone fa-light fa-pen-nib fa-fw ico" aria-hidden="true"></i>Write the Signature</a></li>
         <li class="nav-item"><a class="nav-link" href="#build-scale"><i class="fa-duotone fa-light fa-stairs fa-fw ico" aria-hidden="true"></i>Build the Scale</a></li>
+        <li class="nav-item"><a class="nav-link" href="#minor-scales"><i class="fa-duotone fa-light fa-moon fa-fw ico" aria-hidden="true"></i>Minor Scales</a></li>
         <li class="nav-item"><a class="nav-link" href="#intervals"><i class="fa-duotone fa-light fa-arrows-up-down fa-fw ico" aria-hidden="true"></i>Intervals</a></li>
         <li class="nav-item"><a class="nav-link" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
         <li class="nav-item"><a class="nav-link" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
@@ -415,6 +426,38 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
       <div class="tip"><h3>One Letter per Degree</h3>A major scale uses every letter A–G exactly once, in order, then repeats the tonic. Never skip or repeat a letter: write E♯, not F, in F♯ major.</div>
       <div class="tip"><h3>Two Tetrachords Joined by a Whole Step</h3>A tetrachord is four notes in a row. The major scale is two matching tetrachords, each built W W H, joined by a whole step: 1 2 3 4 + W + 5 6 7 8. In C major that is C D E F, then G A B C. So the half steps always fall between 3–4 and 7–8. The blue labels under the staff show the steps your notes make right now.</div>
       <div class="tip"><h3>Never Mix Sharps and Flats</h3>A major scale uses only sharps or only flats, the same ones as its key signature.</div>
+    </div></div></div>
+  </div>
+</section>
+
+<section id="v-minor-scales" class="view">
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="mn-segs"></div><div class="score" id="mn-score"></div></div>
+      <p class="text-body-secondary mb-0" id="mn-task"></p>
+      <div class="big" id="mn-prompt"></div><p class="text-body-secondary mt-1 mb-0" id="mn-clef"></p>
+      <svg class="staff" id="mn-staff" viewBox="0 0 520 185" aria-label="Minor scale on a staff"></svg>
+      <div class="mn-br" aria-hidden="true"><div>Minor pentachord · W H W W</div><div id="mn-top"></div></div>
+      <div class="degs mn-degs" id="mn-degs"></div>
+      <div class="choices mn-choices d-none" id="mn-choices" role="group" aria-label="Form of minor"></div>
+      <p class="text-body-secondary small mb-0" id="mn-help"></p>
+      <div class="d-flex flex-wrap gap-2 mt-3" id="mn-btns"><button type="button" class="btn btn-primary" id="mn-check">Check</button><button type="button" class="btn btn-outline-secondary" id="mn-show">Show answer</button><button type="button" class="btn btn-outline-secondary" id="mn-next">Next scale</button></div>
+      <div class="fb" id="mn-fb" aria-live="polite"></div>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+      <h3 class="ks-h">Three forms of minor</h3>
+      <p class="mb-0">Every minor scale starts with the same five notes, the <b>minor pentachord</b>. Only the top three notes change.</p>
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-2"><label class="text-body-secondary small" for="mn-ref-key">Tonic</label><select class="form-select" id="mn-ref-key" style="max-width:14rem"></select></div>
+      <div class="tip"><h3>Minor Pentachord</h3>Do Re Me Fa Sol, stepping W H W W. The half step is between 2 and 3 (Re–Me).</div>
+      <div class="tip"><h3>Natural Minor</h3><ul><li><b>Top:</b> Sol Le Te Do, stepping H W W.</li><li><b>Compared with major:</b> lowered 3rd, 6th and 7th. It uses exactly the notes of its key signature.</li><li><b>The 7th</b> is the subtonic (Te), a whole step below the tonic.</li></ul></div>
+      <div class="mn-ref"><div class="mn-ref-h">Natural minor</div><svg class="staff" id="mn-ref-n" viewBox="0 0 520 172" aria-label="Natural minor scale"></svg><p class="mn-sol" id="mn-sol-n"></p></div>
+      <div class="tip"><h3>Harmonic Minor</h3><ul><li><b>Top:</b> Sol Le Ti Do, stepping H, augmented 2nd, H.</li><li><b>Raised 7th:</b> Ti is a leading tone, a half step below the tonic. It gives minor keys a major V and a diminished vii°.</li><li><b>Augmented 2nd:</b> Le to Ti is three half steps, wider than a whole step.</li></ul></div>
+      <div class="mn-ref"><div class="mn-ref-h">Harmonic minor</div><svg class="staff" id="mn-ref-h" viewBox="0 0 520 172" aria-label="Harmonic minor scale"></svg><p class="mn-sol" id="mn-sol-h"></p></div>
+      <div class="tip"><h3>Melodic Minor</h3><ul><li><b>Ascending top:</b> Sol La Ti Do, stepping W W H. These are the top notes of the major scale on the same tonic.</li><li><b>Descending:</b> it returns to natural minor, Do Te Le Sol.</li><li><b>Why:</b> raising the 6th smooths out the augmented 2nd while keeping the leading tone on the way up.</li></ul></div>
+      <div class="mn-ref"><div class="mn-ref-h">Melodic minor, ascending</div><svg class="staff" id="mn-ref-m" viewBox="0 0 520 172" aria-label="Melodic minor scale, ascending"></svg><p class="mn-sol" id="mn-sol-m"></p></div>
+      <div class="mn-ref"><div class="mn-ref-h">Melodic minor, descending (natural minor)</div><svg class="staff" id="mn-ref-md" viewBox="0 0 520 172" aria-label="Melodic minor scale, descending"></svg><p class="mn-sol" id="mn-sol-md"></p></div>
+      <div class="tip"><h3>Lowered, Not Flatted</h3>Lower or raise a note from the key, not with a particular symbol. A minor from A major lowers C♯, F♯ and G♯ with naturals. C harmonic minor raises B♭ with a natural: B♮.</div>
+      <div class="tip"><h3>From the Parallel Major</h3><ul><li><b>Natural minor:</b> lower 3, 6 and 7.</li><li><b>Harmonic minor:</b> lower 3 and 6.</li><li><b>Melodic minor, ascending:</b> lower only 3.</li></ul></div>
     </div></div></div>
   </div>
 </section>
@@ -657,7 +700,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -2334,8 +2377,72 @@ function rhDraw(svg,o){
   drawScore('nr');next();
 }
 
+/* ---------- Minor scales: natural, harmonic, melodic ----------
+   Taught as a minor pentachord (Do Re Me Fa Sol: W H W W) plus three top notes that change with the form. */
+const MN_FORM={natural:{name:'natural minor',top:'Sol Le Te Do · H W W',syl:['Do','Re','Me','Fa','Sol','Le','Te','Do']},
+  harmonic:{name:'harmonic minor',top:'Sol Le Ti Do · H A2 H',syl:['Do','Re','Me','Fa','Sol','Le','Ti','Do']},
+  melodic:{name:'melodic minor (ascending)',top:'Sol La Ti Do · W W H',syl:['Do','Re','Me','Fa','Sol','La','Ti','Do']}};
+/* spell() gives harmonic minor; the other forms change degree 7 (natural) or degree 6 (melodic) */
+function mnSpell(key,form,clef){return spell(key,true,clef).map((n,k)=>{const d=form==='natural'&&k===6?-1:form==='melodic'&&k===5?1:0;return{...n,a:n.a+d,p:n.p+d}})}
+const mnSteps=ns=>ns.slice(1).map((n,k)=>{const d=Math.abs(n.p-ns[k].p);return d===3?'A2':stepName(d)});
+let mn={mode:'build',form:'mix'};
+const MN_KEYS=MIN.slice(3,12);   /* f c g d a e b f# c#: up to four sharps or flats */
+$('mn-segs').innerHTML=segHTML('mn-mode','Exercise',[['build','Build'],['id','Identify']])+segHTML('mn-form','Form',[['natural','Natural'],['harmonic','Harmonic'],['melodic','Melodic'],['mix','Mix']]);
+$('mn-choices').innerHTML=['natural','harmonic','melodic'].map(f=>`<button type="button" class="${BTN}" data-f="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('');
+function mnNew(){tStart('mn');
+  let key,form;do{key=rnd(MN_KEYS);form=mn.form==='mix'||mn.mode==='id'?rnd(['natural','harmonic','melodic']):mn.form}while(key===mn.key&&form===mn.f);
+  const clef=Math.random()<.5?'treble':'bass',ans=mnSpell(key,form,clef),s=MIN.indexOf(key)-7;
+  Object.assign(mn,{key,f:form,clef,ans,s,acc:ans.map((n,k)=>k===0||k===7?n.a:0),done:false});
+  const id=mn.mode==='id';
+  $('mn-task').textContent=id?'Which form of minor is this?':'Add accidentals to spell the minor scale';
+  $('mn-prompt').textContent=id?keyName(s,true).replace(' minor','')+' minor: which form?':keyName(s,true).replace(' minor',' '+MN_FORM[form].name);
+  $('mn-clef').textContent='in the '+clef+' clef'+(id?'':' · ascending');
+  $('mn-help').textContent=id?'Look at the top three notes: degrees 6 and 7 tell the forms apart.':'Tap a note to cycle ♮ → ♯ → ♭. Degrees 1 and 8 are given. Build the minor pentachord first, then the top three notes.';
+  $('mn-degs').classList.toggle('d-none',id);$('mn-choices').classList.toggle('d-none',!id);
+  $('mn-check').classList.toggle('d-none',id);$('mn-show').classList.toggle('d-none',id);
+  $('mn-choices').querySelectorAll('button').forEach(b=>{b.className=BTN;b.disabled=false});
+  fbSet($('mn-fb'));mnDraw()}
+function mnDraw(){const id=mn.mode==='id';
+  const notes=mn.ans.map((n,k)=>{const a=id?n.a:mn.acc[k];return{i:n.i,a,cls:id?(mn.done&&k>4&&k<7?'you':''):mn.done?(a===n.a?'okc':'badc'):(k===0||k===7?'':'you')}});
+  const ps=notes.map(n=>pitch(n.i,n.a)),want=mnSteps(mn.ans);
+  const steps=ps.slice(1).map((p,k)=>{const d=p-ps[k],t=d===3?'A2':stepName(d);return{t:id&&!mn.done&&k>=4?'?':t,cls:id?(k>=4&&mn.done?'you':''):mn.done?(t===want[k]?'okc':'badc'):'you'}});
+  staff($('mn-staff'),{clef:mn.clef,notes,steps,bot:126});
+  $('mn-top').textContent=id&&!mn.done?'Top three · ?':MN_FORM[mn.f].top;
+  const syl=MN_FORM[mn.f].syl;
+  $('mn-degs').innerHTML=notes.map((n,k)=>`<button type="button" data-k="${k}" ${k===0||k===7||mn.done?'disabled':''} class="${BTN}${mn.done&&k%7?(mn.acc[k]===mn.ans[k].a?' ok':' bad'):''}" aria-label="Degree ${k+1}: ${nn(n.i%7,n.a)}">${nn(n.i%7,n.a)}<small>${k+1}${mn.done?' · '+syl[k]:''}</small></button>`).join('')}
+$('mn-degs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.k;
+  mn.acc[k]=mn.acc[k]===0?1:mn.acc[k]===1?-1:0;mnDraw();$('mn-degs').querySelector(`[data-k="${k}"]`).focus()};
+const mnWhy=()=>{const a=mn.ans,f=MN_FORM[mn.f];return `${keyName(mn.s,true).replace(' minor',' '+f.name)} is ${a.map(n=>nn(n.l,n.a)).join(' ')}: the minor pentachord ${a.slice(0,5).map(n=>nn(n.l,n.a)).join(' ')}, then ${f.top.replace(' · ',' (')}).${mn.f==='melodic'?' Coming down, melodic minor uses the natural form.':''}`};
+$('mn-check').onclick=()=>{if(mn.done)return;mn.done=true;const wrong=mn.ans.filter((n,k)=>mn.acc[k]!==n.a).length;score('mn',!wrong);mnDraw();
+  fbSet($('mn-fb'),wrong?'miss':'good',`<b>${wrong?wrong+' note'+(wrong>1?'s':'')+' off.':'Correct.'}</b> ${mnWhy()}`)};
+$('mn-show').onclick=()=>{tStop('mn');mn.acc=mn.ans.map(n=>n.a);mn.done=true;mnDraw();fbSet($('mn-fb'),'miss',`<b>Answer shown</b> (not scored). ${mnWhy()}`)};
+$('mn-choices').onclick=e=>{const b=e.target.closest('button');if(!b||mn.done)return;mn.done=true;const ok=b.dataset.f===mn.f;
+  b.classList.add(ok?'ok':'bad');if(!ok)$('mn-choices').querySelector(`[data-f="${mn.f}"]`).classList.add('ok');
+  $('mn-choices').querySelectorAll('button').forEach(x=>x.disabled=true);score('mn',ok);mnDraw();
+  const a=mn.ans,d6=nn(a[5].l,a[5].a),d7=nn(a[6].l,a[6].a);
+  fbSet($('mn-fb'),ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> Degrees 6 and 7 are ${d6} and ${d7}: ${mn.f==='natural'?'both lowered, as in the key signature (Le, Te)':mn.f==='harmonic'?'a lowered 6th and a raised 7th (Le, Ti), with an augmented 2nd between them':'both raised (La, Ti), as in the major scale'}. That is <b>${MN_FORM[mn.f].name.replace(' (ascending)','')}</b>.`)};
+$('mn-next').onclick=mnNew;
+seg('mn-mode',()=>mn.mode,m=>{mn.mode=m;$('mn-form').classList.toggle('d-none',m==='id');mnNew()});
+seg('mn-form',()=>mn.form,m=>{mn.form=m;mnNew()});
+window.addEventListener('keydown',e=>{if(view!=='minor-scales'||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Enter'&&mn.mode==='build'&&!mn.done){$('mn-check').click();e.preventDefault()}
+  else if(e.key==='Enter'&&mn.done){mnNew();e.preventDefault()}
+  else if(mn.mode==='id'&&!mn.done&&'nhm'.includes(e.key.toLowerCase())&&e.key.length===1){$('mn-choices').querySelector(`[data-f="${{n:'natural',h:'harmonic',m:'melodic'}[e.key.toLowerCase()]}"]`).click()}});
+/* reference: all three forms for any minor tonic, changed notes highlighted */
+$('mn-ref-key').innerHTML=MIN.map((k,i)=>`<option value="${k}"${k==='a'?' selected':''}>${keyName(i-7,true)}</option>`).join('');
+function mnRef(){const key=$('mn-ref-key').value;
+  [['n','natural'],['h','harmonic']].forEach(([id,f])=>{const ns=mnSpell(key,f,'treble'),st=mnSteps(ns);
+    staff($('mn-ref-'+id),{clef:'treble',bot:120,notes:ns.map((n,k)=>({i:n.i,a:n.a,cls:f==='harmonic'&&k===6?'you':''})),steps:st.map((t,k)=>({t,cls:k>=4?'you':''}))});
+    $('mn-sol-'+id).innerHTML=MN_FORM[f].syl.map((x,k)=>k>4?`<b>${x}</b>`:x).join(' ')});
+  const up=mnSpell(key,'melodic','treble'),dn=mnSpell(key,'natural','treble').reverse();
+  staff($('mn-ref-m'),{clef:'treble',bot:120,notes:up.map((n,k)=>({i:n.i,a:n.a,cls:k===5||k===6?'you':''})),steps:mnSteps(up).map((t,k)=>({t,cls:k>=4?'you':''}))});
+  staff($('mn-ref-md'),{clef:'treble',bot:120,notes:dn.map((n,k)=>({i:n.i,a:n.a,cls:k===1||k===2?'you':''})),steps:mnSteps(dn).map((t,k)=>({t,cls:k<3?'you':''}))});
+  $('mn-sol-m').innerHTML='Do Re Me Fa Sol <b>La Ti Do</b>';$('mn-sol-md').innerHTML='<b>Do Te Le</b> Sol Fa Me Re Do'}
+$('mn-ref-key').onchange=mnRef;mnRef();mnNew();
+window.mnDebug=mn;
+
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
+const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
   if(was!==view)HALT.forEach(f=>f());
@@ -2348,7 +2455,7 @@ function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?loca
 window.addEventListener('hashchange',route);
 /* on phones, close the collapsed menu after picking a section */
 links.forEach(a=>a.addEventListener('click',()=>{const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide()}));
-['nk','ws','bs'].forEach(drawScore);
+['nk','ws','bs','mn'].forEach(drawScore);
 {const ICON=[[/-check$/,'check'],[/^nr-next$/,'forward'],[/-next$/,'arrow-right'],[/-show$/,'eye'],[/-model$/,'lightbulb'],[/-clear$/,'eraser'],[/-erase$/,'delete-left'],[/^reset-go$/,'rotate-left']];
   document.querySelectorAll('button[id]').forEach(b=>{const m=ICON.find(([r])=>r.test(b.id));if(m&&!b.querySelector('.ico'))b.insertAdjacentHTML('afterbegin',`<i class="fa-duotone fa-light fa-${m[1]} fa-fw ico" aria-hidden="true"></i>`)});
   const faOn=()=>{if(document.querySelector('svg.svg-inline--fa')||[...document.querySelectorAll('i.ico')].some(i=>i.getBoundingClientRect().width>0))document.documentElement.classList.add('fa-on')};
