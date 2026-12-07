@@ -569,7 +569,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.2 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.3 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -2070,7 +2070,8 @@ function mdGrade(mel,notes){
   svg._f=draw;$(p+'-ans-svg')._f=()=>{if(st.shown)showAns()};
   let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='melodic-dictation'){const g=pickGeo();if(g.per!==geo.per){draw();if(st.shown)showAns()}}},150)});
   $(p+'-next').onclick=next;
-  seg(p+'-level',()=>st.level,m=>{st.level=m;next()});seg(p+'-meter',()=>st.meter,m=>{st.meter=m;next()});
+  /* about half of AP exam melodies are minor, so AP style starts with both major and minor keys (students can still pick one) */
+  seg(p+'-level',()=>st.level,m=>{st.level=m;if(m==='3'){st.keys='both';segPaint(p+'-keys')}next()});seg(p+'-meter',()=>st.meter,m=>{st.meter=m;next()});
   seg(p+'-clef',()=>st.clef,m=>{st.clef=m;next()});seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});seg(p+'-tempo',()=>st.tempo,m=>{st.tempo=m});
   drawScore(p);next();
   window.mdDebug={st,gen:mdGen,grade:mdGrade,AU,mdGeo,mdLayout};
