@@ -569,7 +569,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.3 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.4 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1799,18 +1799,24 @@ function dictCtl(p,o){
    Time is counted in sixteenth notes. 4/4: 16 per measure, segments of 8 (half a measure).
    6/8: 12 per measure, segments of 6 (three eighth notes), as in the AP scoring guidelines. */
 const MD_M={s:{n:4,d:4,comp:false,mLen:16,beat:4,seg:8},c:{n:6,d:8,comp:true,mLen:12,beat:6,seg:6}};
-const MD_CELL={  /* half-measure rhythm cells by level */
+/* half-measure rhythm cells by level, modelled on AP melodies 2003-2017: in 4/4 mostly quarters, eighth pairs and
+   dotted quarter-eighth, with an occasional sixteenth figure; in 6/8 three eighths, quarter-eighth and dotted eighth-
+   sixteenth-eighth, with sixteenth runs in the harder melodies. Level 3 adds the sixteenth cells sparingly. */
+const MD_CELL={
   s:{1:[[4,4],[4,4],[2,2,4],[4,2,2],[2,2,2,2],[8]],2:[[6,2],[6,2],[2,2,4],[4,2,2],[4,4],[8],[2,2,2,2]],
-     3:[[1,1,2,4],[4,1,1,2],[3,1,4],[4,3,1],[2,1,1,4],[1,1,1,1,4],[3,1,2,2],[6,1,1],[2,2,1,1,2]]},
-  c:{1:[[6],[4,2],[2,2,2],[4,2],[2,2,2]],2:[[4,2],[2,2,2],[6],[2,4],[3,1,2]],3:[[3,1,2],[2,1,1,2],[1,1,2,2],[2,2,1,1],[1,1,1,1,2]]}};
+     3:[[2,1,1,4],[3,1,4],[4,3,1],[4,2,1,1],[3,1,2,2],[1,1,2,4],[2,2,3,1]]},
+  c:{1:[[6],[4,2],[2,2,2],[4,2],[2,2,2]],2:[[4,2],[4,2],[2,2,2],[2,2,2],[6],[3,1,2],[3,1,2]],
+     3:[[3,1,2],[2,1,1,2],[1,1,2,2],[2,1,1,1,1],[1,1,1,1,2],[1,1,1,1,1,1]]}};
 const DUR={16:{b:1,d:0},12:{b:.5,d:1},8:{b:.5,d:0},6:{b:.25,d:1},4:{b:.25,d:0},3:{b:.125,d:1},2:{b:.125,d:0},1:{b:.0625,d:0}};
 const DUR_NAME={16:'whole note',12:'dotted half note',8:'half note',6:'dotted quarter note',4:'quarter note',3:'dotted eighth note',2:'eighth note',1:'sixteenth note'};
 function mdSem(deg,minor){const iv=minor?MINI:MAJI,m=((deg%7)+7)%7;return iv[m]+12*Math.floor(deg/7)}
 /* can a melody move from degree a to degree b (0 = tonic) at this level? */
 function mdMove(a,b,level,minor){
   const d=b-a,ad=Math.abs(d),ma=((a%7)+7)%7,mb=((b%7)+7)%7,sem=Math.abs(mdSem(b,minor)-mdSem(a,minor));
-  if(ad>0&&ad<7&&![[0],[1,2],[3,4],[5],[7],[8,9],[10,11]][ad].includes(sem))return false;   /* no augmented or diminished intervals */
-  if(ma===6&&!(d===1||(level>=2&&d===-2)))return false;   /* the leading tone rises to the tonic (or drops to 5) */
+  /* in minor, 6 and 7 follow melodic minor (raised going up, natural coming down): mdAlter spells them later */
+  const mm=minor&&ad===1&&((ma===5&&mb===6)||(ma===6&&mb===5));
+  if(!mm&&ad>0&&ad<7&&![[0],[1,2],[3,4],[5],[7],[8,9],[10,11]][ad].includes(sem))return false;   /* no augmented or diminished intervals */
+  if(ma===6&&!(d===1||d===-1||(level>=2&&d===-2)))return false;   /* 7 rises to the tonic, steps down to 6, or drops to 5 */
   if(ad===0)return true;if(ad===1)return true;
   const T=[[0,2,4],[4,6,1],[3,5,0],[1,3,5]].slice(0,level===1?1:level===2?2:4),inC=T.some(c=>c.includes(ma)&&c.includes(mb));
   if(ad===2)return inC;
@@ -1818,7 +1824,7 @@ function mdMove(a,b,level,minor){
   if(ad===5)return level>=3&&inC;
   if(ad===7)return level>=3&&ma===mb&&(ma===0||ma===4);
   return false}
-function mdDegrees(n,level,minor){
+function mdDegrees(n,level,minor,durs=[]){
   for(let tries=0;tries<600;tries++){
     const d=[0];   /* AP melodies begin (and end) on the tonic */let ok=true;
     for(let k=1;k<n-2&&ok;k++){const a=d[k-1],pp=k>1?d[k-2]:null,leap=pp!=null&&Math.abs(a-pp)>=3;
@@ -1826,33 +1832,54 @@ function mdDegrees(n,level,minor){
       for(let iv=-7;iv<=7;iv++){const b=a+iv;if(b<-5||b>10||!mdMove(a,b,level,minor))continue;
         if(leap&&!(Math.abs(iv)===1&&Math.sign(iv)!==Math.sign(a-pp)))continue;
         if(iv===0&&k>1&&d[k-2]===a)continue;
+        if((durs[k-1]===1||durs[k]===1)&&Math.abs(iv)>2)continue;   /* sixteenths move by step or third */
         const w=iv===0?.05:Math.abs(iv)===1?.62:Math.abs(iv)===2?.24:.1;opts.push([b,w])}
       if(!opts.length){ok=false;break}
       let r=Math.random()*opts.reduce((s,x)=>s+x[1],0);d.push(opts.find(x=>(r-=x[1])<=0)[0])}
     if(!ok)continue;
-    const a=d[n-3],F=[0,7,-7].reduce((m,f)=>Math.abs(f-a)<Math.abs(m-a)?f:m),pens=shuffle([F+1,F-1]).filter(pn=>mdMove(a,pn,level,minor)&&mdMove(pn,F,level,minor)&&!(n>=4&&Math.abs(a-d[n-4])>=3&&!(Math.abs(pn-a)===1&&Math.sign(pn-a)!==Math.sign(a-d[n-4])))&&!(pn===a&&n>=4&&d[n-4]===a));
+    const a=d[n-3],F=[0,7,-7].reduce((m,f)=>Math.abs(f-a)<Math.abs(m-a)?f:m),pens=shuffle([F+1,F-1]).filter(pn=>mdMove(a,pn,level,minor)&&mdMove(pn,F,level,minor)&&!(n>=4&&Math.abs(a-d[n-4])>=3&&!(Math.abs(pn-a)===1&&Math.sign(pn-a)!==Math.sign(a-d[n-4])))&&!(pn===a&&n>=4&&d[n-4]===a)&&!((durs[n-3]===1||durs[n-2]===1)&&Math.abs(pn-a)>2));
     if(!pens.length)continue;d.push(pens[0],F);
     const lo=Math.min(...d),hi=Math.max(...d);if(hi-lo>(level===1?7:9)||hi-lo<3)continue;
     return d}
   return null}
+/* accidentals beyond the key: melodic minor (raised 6 going up to 7, natural 7 coming down to 6), and at level 3
+   sometimes one chromatic raised 4 leading up to 5 (as a lower neighbour or passing tone), as in many AP melodies */
+function mdAlter(deg,level,minor){const n=deg.length,alt=deg.map(()=>0),m7=x=>((x%7)+7)%7;
+  /* raise 6 only on the way up through 7 to the tonic; lower 7 on the way down to 6 */
+  if(minor)deg.forEach((x,k)=>{const nx=deg[k+1];if(nx==null)return;
+    if(m7(x)===6&&nx-x===-1)alt[k]=-1;
+    if(m7(x)===5&&nx-x===1&&deg[k+2]-x===2)alt[k]=1});
+  if(minor&&deg.some((x,k)=>k&&m7(x)===5&&alt[k]===1&&m7(deg[k-1])===6&&alt[k-1]===-1))return null;
+  if(level>=3&&Math.random()<.85){const c=[];
+    for(let k=1;k<n-2;k++){const x=deg[k],pv=deg[k-1],nx=deg[k+1];
+      if(m7(x)===3&&nx-x===1&&!alt[k]&&(pv-x===1||pv===x||(!minor&&pv-x===-1)))c.push(k)}
+    if(c.length)alt[rnd(c)]=1}
+  const sem=k=>mdSem(deg[k],minor)+alt[k];
+  for(let k=1;k<n;k++){const ad=Math.abs(deg[k]-deg[k-1]),sm=Math.abs(sem(k)-sem(k-1));
+    if(ad===0){if(sm>1||(sm===1&&!(alt[k]===1&&deg[k+1]-deg[k]===1)))return null;continue}
+    if(ad<7&&![[0],[1,2],[3,4],[5],[7],[8,9],[10,11]][ad].includes(sm))return null;
+    if(ad===7&&sm!==12)return null}
+  return alt}
 function mdGen(level,meterSel,clefSel,keys){
   for(;;){
     const mk=meterSel==='both'?(Math.random()<.5?'s':'c'):meterSel==='compound'?'c':'s',M=MD_M[mk];
     const minor=keys==='both'?Math.random()<.5:keys==='minor',lim=level===1?3:4,s=Math.floor(Math.random()*(2*lim+1))-lim;
     const clef=clefSel==='both'?(Math.random()<.5?'treble':'bass'):clefSel;
-    const pool=[...MD_CELL[mk][level],...MD_CELL[mk][level],...(level>1?MD_CELL[mk][level-1]:[]),...(level>2?MD_CELL[mk][1]:[])];
-    const durs=[];let longs=0;
+    const plain=level===1?MD_CELL[mk][1]:[...MD_CELL[mk][2],...MD_CELL[mk][2],...MD_CELL[mk][1]],fancy=level===3?MD_CELL[mk][3]:[];
+    const durs=[];let longs=0,sx=0,cap=mk==='c'?3:1,pf=mk==='c'?.32:.04;   /* 6/8 AP melodies nearly always use sixteenths; 4/4 ones only now and then */
     for(let m=0;m<4;m++){for(let h=0;h<2;h++){
       if(m===3&&h===1){durs.push(M.seg);break}
-      let c;do{c=rnd(pool)}while((c.length===1&&(longs>=1||m===0&&h===0))||(m===3&&c.some(x=>x<2)));
-      if(c.length===1)longs++;durs.push(...c)}}
+      let c,tries=0;do{c=fancy.length&&sx<cap&&Math.random()<pf?rnd(fancy):rnd(plain)}
+        while(++tries<50&&((c.length===1&&(longs>=1||m===0&&h===0))||(c.includes(1)&&sx>=cap)||(m===3&&c.filter(x=>x<2).length>1)));
+      if(c.length===1)longs++;if(c.includes(1))sx++;durs.push(...c)}}
     if(durs.length<9||durs.length>[0,16,18,22][level])continue;
-    const deg=mdDegrees(durs.length,level,minor);if(!deg)continue;
+    const deg=mdDegrees(durs.length,level,minor,durs);if(!deg)continue;
+    const alt=mdAlter(deg,level,minor);if(!alt)continue;
     const name=(minor?MIN:MAJ)[s+7],t=parse(name),tp=PC[t.l]+t.a,base=clef==='treble'?[27,41,34]:[14,29,22];
     let best=null;for(let o=1;o<=5;o++){const i0=o*7+t.l,is=deg.map(x=>i0+x),over=is.reduce((v,i)=>v+Math.max(0,base[0]-i,i-base[1]),0),c=Math.abs(is.reduce((a,b)=>a+b,0)/is.length-base[2]);
       if(!best||over<best.over||(over===best.over&&c<best.c))best={i0,over,c}}
     if(best.over)continue;
-    let tt=0;const notes=deg.map((x,k)=>{const i=best.i0+x,l=i%7,a=((tp+mdSem(x,minor)-PC[l])%12+18)%12-6,n={i,a,dur:durs[k],t:tt};tt+=durs[k];return n});
+    let tt=0;const notes=deg.map((x,k)=>{const i=best.i0+x,l=i%7,a=((tp+mdSem(x,minor)+alt[k]-PC[l])%12+18)%12-6,n={i,a,dur:durs[k],t:tt};tt+=durs[k];return n});
     if(notes.some(n=>Math.abs(n.a)>1))continue;
     return{s,minor,clef,mk,M,notes,name}}}
 /* rests in time for each note */
@@ -1886,6 +1913,13 @@ function mdDraw(svg,mel,notes,o={}){
       h+=last&&j===G.per?`<line class="ln" x1="${bx-7}" x2="${bx-7}" y1="${B-64}" y2="${B}"/><rect x="${bx-4}" y="${B-64}" width="4.5" height="64" fill="var(--ink)"/>`:`<line class="ln" x1="${bx}" x2="${bx}" y1="${B-64}" y2="${B}"/>`;
       h+=`<text class="step" x="${x0+(j-1)*w+6}" y="${B-76}">${k*G.per+j}</text>`}}
   const ts=mdTimes(notes),shown=mdShown(mel,notes),xs=ts.map(t=>L.x(t)),sy=ts.map(t=>L.sys(t));
+  /* notes sit where their beat falls, but never closer than a notehead (plus room for an accidental); a crowded
+     measure is squeezed back to fit before its bar line */
+  const gap=k=>(DUR[notes[k].dur]?.d?27:23)+(shown[k+1]!=null?13:0);
+  for(let m=0;m<4;m++){const ks=ts.map((t,k)=>k).filter(k=>Math.floor(ts[k]/M.mLen)===m);if(!ks.length)continue;
+    const sys=Math.floor(m/G.per),w=L.mw(sys),x0=L.hdr(sys)+(m%G.per)*w,lo=x0+(shown[ks[0]]!=null?30:20),hi=x0+w-16;
+    ks.forEach((k,j)=>{if(j===0)xs[k]=Math.max(xs[k],lo);else xs[k]=Math.max(xs[k],xs[ks[j-1]]+gap(ks[j-1]))});
+    const last=xs[ks.at(-1)];if(last>hi){const a=xs[ks[0]],f=(hi-a)/Math.max(1,last-a);ks.forEach(k=>{xs[k]=a+(xs[k]-a)*f})}}
   const col=k=>{const c=o.cls&&o.cls[k];return c?`var(--${c})`:'var(--ink)'};
   /* the given first pitch, until the first note is written */
   if(o.ghost&&!ts.includes(0)){const g=mel.notes[0],x=L.x(0),y=yy(0,g.i);h+=mdLedger(x,g.i,base,y0=>yy(0,y0));
@@ -1924,7 +1958,7 @@ function mdDraw(svg,mel,notes,o={}){
       else if(!(pv!=null&&fl(notes[pv].dur)>=2)){const left=nx==null;h+=`<rect x="${left?sx(j)-10:sx(j)-.8}" y="${yl(2)}" width="10.8" height="${bh}" fill="${c}"/>`}})});
   /* where the next note goes */
   let caret=null;
-  if(o.caretT!=null&&o.caretT<max){const x=L.x(o.caretT),k=L.sys(o.caretT);caret={x,k};
+  if(o.caretT!=null&&o.caretT<max){const pk=ts.reduce((b,t,j)=>t<o.caretT&&Math.floor(t/M.mLen)===Math.floor(o.caretT/M.mLen)?j:b,-1),x=Math.max(L.x(o.caretT),pk>=0?xs[pk]+20:0),k=L.sys(o.caretT);caret={x,k};
     h+=`<line x1="${x}" x2="${x}" y1="${G.B[k]-78}" y2="${G.B[k]+14}" stroke="var(--sel)" stroke-width="2" stroke-dasharray="4 4" opacity=".8"/>`}
   svg.setAttribute('viewBox',`0 0 ${G.W} ${G.H}`);svg.innerHTML=h;
   return{xs,sy,caret}}
@@ -1980,7 +2014,7 @@ function mdGrade(mel,notes){
   </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
     <h3 class="ks-h">Melodic dictation</h3>
     <p class="mb-0">Hear a short melody, remember it, and write its pitches and rhythm. The key signature, meter and first pitch are given.</p>
-    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> four measures with no rests, in treble or bass clef.</li><li><b>Given:</b> the key signature, meter and first pitch. You still write the first note's rhythm.</li><li><b>Tonic:</b> the melodies begin and end on the tonic, so the given first pitch tells you where home is.</li><li><b>Playings:</b> three or four, with a 30-second pause after the first and 1-minute pauses after the rest. The pulse is set before the melody starts.</li><li><b>Accidentals:</b> use ones that fit the key, such as the raised leading tone in minor.</li></ul></div>
+    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> four measures with no rests, in treble or bass clef.</li><li><b>Given:</b> the key signature, meter and first pitch. You still write the first note's rhythm.</li><li><b>Tonic:</b> the melodies begin and end on the tonic, so the given first pitch tells you where home is.</li><li><b>Playings:</b> three or four, with a 30-second pause after the first and 1-minute pauses after the rest. The pulse is set before the melody starts.</li><li><b>Accidentals:</b> use ones that fit the key. Minor melodies raise 6 and 7 on the way up to the tonic (melodic minor) and lower them coming down; the harder melodies often add a raised 4 that leads up to 5.</li><li><b>Rhythm:</b> in 4/4, mostly quarters, eighths and dotted quarter–eighth; in 6/8, look for dotted eighth–sixteenth–eighth and short sixteenth runs.</li></ul></div>
     <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> just listen. Sing it back, find the tonic and notice how it ends.</li><li><b>Playing 2:</b> rhythm. Say it in Takadimi and write the note values.</li><li><b>Playing 3:</b> pitches. Hear each note as a scale degree. Skips usually outline the tonic or dominant chord.</li><li><b>Playing 4:</b> check and fill gaps. The last note is the tonic, usually reached <span class="sd">2</span>–<span class="sd">1</span> or <span class="sd">7</span>–<span class="sd">1</span>.</li></ul></div>
     <div class="tip"><h3>How It's Scored</h3>The AP guidelines (9 points):<ul><li><b>Segments:</b> half a measure (in 6/8, three eighth notes). 1 point for each segment right in both pitch and rhythm, up to 8. A right segment still counts if it is shifted by up to one segment.</li><li><b>Extra point:</b> +1 when at least one segment is right and every measure has the right number of beats, so a perfect answer earns 9.</li><li><b>Alternate guides:</b> below 4 points, you get the better of ½ point per segment with the right pitches (up to 4) or ¼ point per segment with the right rhythm (up to 2).</li></ul></div>
     <div class="tip"><h3>Practice or Exam</h3><ul><li><b>Practice:</b> replay the melody, or one measure, as often as you like. The tonic chord helps you find the key.</li><li><b>Exam:</b> four playings with the exam's pauses, and no replays.</li></ul></div>
@@ -2011,7 +2045,9 @@ function mdGrade(mel,notes){
   const used=(m,ns=st.notes)=>ns.reduce((a,n)=>a+(n.m===m?n.dur:0),0);
   const pack=ns=>{const M=st.mel.M,off=[0,0,0,0];return [...ns].sort((a,b)=>a.m-b.m).map(n=>{const t=n.m*M.mLen+off[n.m];off[n.m]+=n.dur;return{...n,t}})};
   /* the selected note, or else the last note in the measure being written */
-  const ci=()=>{if(st.sel!=null)return st.sel;let k=null;st.notes.forEach((n,j)=>{if(n.m===st.cur)k=j});return k},cur=()=>ci()!=null?st.notes[ci()]:null;
+  const ci=()=>{if(st.sel!=null)return st.sel;let k=null;st.notes.forEach((n,j)=>{if(n.m===st.cur)k=j});
+    /* a measure just filled: the dashed line moved on, but ♭ ♮ ♯ and ▲ ▼ still reach the note just written */
+    if(k==null&&st.lastM!=null)st.notes.forEach((n,j)=>{if(n.m===st.lastM)k=j});return k},cur=()=>ci()!=null?st.notes[ci()]:null;
   const fits=ns=>[0,1,2,3].every(m=>used(m,ns)<=st.mel.M.mLen);
   const dval=()=>st.dot?(st.dur===16?null:st.dur*1.5):st.dur;
   function edited(){st.marks=null;if(st.checked){st.checked=false;$(p+'-res').innerHTML=''}}
@@ -2020,7 +2056,7 @@ function mdGrade(mel,notes){
   function append(i){const d=dval(),M=st.mel.M,m=st.cur;if(!d){say('A whole note cannot be dotted in 4/4.');return}
     const left=M.mLen-used(m);
     if(d>left){say(left?`${cap(art(DUR_NAME[d]))} ${DUR_NAME[d]} does not fit: measure ${m+1} has only ${DUR_NAME[left]?art(DUR_NAME[left])+' '+DUR_NAME[left]:left+' sixteenths'} of space left.`:`Measure ${m+1} is full. Tap another measure, or select a note to change it.`);draw();return}
-    const ns=pack([...st.notes,{i,a:0,dur:d,m}]),k=ns.reduce((x,n,j)=>n.m===m?j:x,-1);ns[k].a=mdDefaultAcc(st.mel,ns,k,i);st.notes=ns;
+    st.lastM=m;const ns=pack([...st.notes,{i,a:0,dur:d,m}]),k=ns.reduce((x,n,j)=>n.m===m?j:x,-1);ns[k].a=mdDefaultAcc(st.mel,ns,k,i);st.notes=ns;
     /* when a measure is full, move on to the next one that still has room */
     if(used(m)===M.mLen){const nx=[1,2,3].map(j=>m+j).find(j=>j<4&&used(j)<M.mLen);if(nx!=null)st.cur=nx}
     say('');edited();draw()}
@@ -2061,9 +2097,9 @@ function mdGrade(mel,notes){
     if(st.shown)showAns();
     if(!st.scored&&g.full){st.scored=true;score(p,perfect)}};
   $(p+'-show').onclick=()=>{showAns();if(!st.scored){st.scored=true;tStop(p)}};
-  $(p+'-clear').onclick=()=>{st.notes=[];st.sel=null;st.cur=0;say('');edited();draw()};
+  $(p+'-clear').onclick=()=>{st.notes=[];st.sel=null;st.cur=0;st.lastM=null;say('');edited();draw()};
   function next(){ctl.reset();tStart(p);
-    st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,cur:0,checked:false,scored:false,shown:false,marks:null});
+    st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,cur:0,lastM:null,checked:false,scored:false,shown:false,marks:null});
     if(st.mel.M.comp&&st.dur===16)st.dur=4;
     $(p+'-key').textContent=`${keyName(st.mel.s,st.mel.minor)} · ${st.mel.M.n}/${st.mel.M.d} · ${st.mel.clef} clef · first pitch ${nameOct(st.mel.notes[0].i,st.mel.notes[0].a)}`;
     $(p+'-res').innerHTML='';$(p+'-ans').classList.add('d-none');say('');draw()}
