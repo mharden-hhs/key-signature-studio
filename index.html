@@ -123,6 +123,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .notes span{font:18px var(--lato);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:14px 0}
 .tip h3{font-size:19px;margin-bottom:4px}
+.tip ul{margin:4px 0 0;padding-left:1.15em}.tip li{margin:3px 0}.tip li::marker{color:var(--goldd)}
 .degs,.tetra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));gap:6px}
 .degs{margin:4px 0 12px}
 .tetra{margin-top:12px;align-items:end}
@@ -179,9 +180,9 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-inv .rn{font-size:1.3em;vertical-align:-.15em}
 .stk-staff{width:100%;max-width:260px;height:auto;margin:0 auto;display:block}
 .stk-cap{text-align:center;font-size:13.5px;color:var(--bs-secondary-color);margin:2px 0 0}
-.stk-skip{font-size:19px;letter-spacing:.04em;margin:10px 0 0;text-align:center}
-.stk-skip i{font-style:normal;color:var(--bs-secondary-color);opacity:.55;font-size:.8em}
-@media(max-width:420px){.stk-body{grid-template-columns:1fr}}
+.card-body .stk-skip{font-size:19px;font-weight:700;letter-spacing:.04em;margin:10px 0 0;text-align:center}
+.stk-skip i{font-style:normal;font-weight:300;color:var(--bs-secondary-color);opacity:.55;font-size:.8em}
+.stk{container-type:inline-size}@container (max-width:400px){.stk-body{grid-template-columns:1fr}}
 .card-body>.stk:last-child{margin:18px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:50px;margin:8px 0 4px;align-items:center}
 .chips .btn{font-size:18px;min-width:56px;display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 10px}
@@ -464,7 +465,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
         <tr><td>Plagal</td><td>IV–I</td><td>iv–i</td><td style="text-align:left">Subdominant to tonic, the "Amen" cadence. It often extends a phrase that already closed with V–I.</td></tr>
         <tr><td>Deceptive</td><td>V(7)–vi</td><td>V(7)–VI</td><td style="text-align:left">The dominant promises the tonic, but the submediant arrives instead.</td></tr>
       </tbody></table></div>
-      <div class="tip"><h3>How the Cadence Examples Are Voiced</h3>Each example is written fresh in four parts, following the CED's 18th-century conventions: root doubled when possible; leading tone and chordal seventh never doubled; leading tone up by step to the tonic and chordal seventh down by step; no parallel fifths or octaves (including by contrary motion); no hidden fifths or octaves in the outer voices unless the soprano moves by step; no overlapping; adjacent upper voices within an octave.</div>
+      <div class="tip"><h3>How the Cadence Examples Are Voiced</h3>Each example is written fresh in four parts, following the CED's 18th-century conventions:<ul><li><b>Doubling:</b> root doubled when possible; leading tone and chordal seventh never doubled.</li><li><b>Tendency tones:</b> leading tone up by step to the tonic; chordal seventh down by step.</li><li><b>Parallels:</b> no parallel fifths or octaves, including by contrary motion.</li><li><b>Hidden fifths and octaves:</b> none in the outer voices unless the soprano moves by step.</li><li><b>Spacing:</b> no overlapping; adjacent upper voices within an octave.</li></ul></div>
       <div class="tip"><h3>Name from the Root, Not the Bass</h3>In an inversion the lowest note is not the root. Stack the notes in thirds first, then name the degree of the root: E G C in C major is still the tonic.</div>
       <div class="tip"><h3>Where the Names Come From</h3>Super- means above and sub- means below. The supertonic is one step above the tonic; the subdominant is a fifth below it, as the dominant is a fifth above. The mediant sits halfway up to the dominant, the submediant halfway down to the subdominant.</div>
       <div class="tip"><h3>Leading Tone or Subtonic?</h3>The 7th degree a half step below the tonic is the leading tone. Natural minor's lowered 7th, a whole step below, is the subtonic (VII). This tab uses harmonic minor, so the 7th is always the leading tone.</div>
@@ -1509,7 +1510,7 @@ function pwResults(p,g,chs,extra){
   $(p+'-res').innerHTML=`<div class="fb alert mt-3 mb-0 ${perfect?'alert-success':'alert-danger'}"><b>${perfect?'Full credit':'Score'}: ${g.total}/${g.max}.</b>${perfect?' Every chord and connection follows the CED conventions.':''}
     <div class="scroll"><table class="table ref mt-2 mb-1"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>${msgs.length?`<ol class="pw-err">${msgs.join('')}</ol>`:''}</div>`;
   return perfect}
-const PW_SIDE_RULES=`<div class="tip"><h3>Voice-Leading Checklist (CED)</h3>Root doubled when possible; never double the leading tone or a chordal seventh; in 6/4 chords double the bass. Leading tone in an outer voice rises to the tonic; chordal sevenths fall by step; in a cadential 6/4 the 6th and 4th fall by step. No parallel fifths or octaves (even by contrary motion). Outer voices may move into a perfect interval by similar motion only if the soprano moves by step. No overlapping or crossed voices; adjacent upper voices within an octave. Upper voices: no augmented or diminished leaps, nothing larger than a fifth.</div>`;
+const PW_SIDE_RULES=`<div class="tip"><h3>Voice-Leading Checklist (CED)</h3><ul><li><b>Doubling:</b> double the root when possible. Never double the leading tone or a chordal seventh. In 6/4 chords, double the bass.</li><li><b>Tendency tones:</b> the leading tone in an outer voice rises to the tonic. Chordal sevenths fall by step. In a cadential 6/4, the 6th and 4th fall by step.</li><li><b>Parallels:</b> no parallel fifths or octaves, even by contrary motion.</li><li><b>Hidden fifths and octaves:</b> the outer voices may move into a perfect interval by similar motion only if the soprano moves by step.</li><li><b>Spacing:</b> no overlapping or crossed voices. Adjacent upper voices stay within an octave.</li><li><b>Leaps:</b> in the upper voices, no augmented or diminished leaps and nothing larger than a fifth.</li></ul></div>`;
 function pwToken(tok,minor){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)(64c|64|65|43|42|7|6)?$/i),f=m[2]||'';
   let d={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[1].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3,inv={'':0,'6':1,'64':2,'64c':2,'7':0,'65':1,'43':2,'42':3}[f];
   if(minor&&d===1&&inv===0)inv=1;   /* ii° is used in first inversion in minor */
@@ -1545,7 +1546,7 @@ function pwSetup(p,E,st,build){
       <tr><td>Plagal</td><td style="text-align:left">IV–I: hold the common tone (the tonic) in one voice.</td></tr>
       <tr><td>Deceptive</td><td style="text-align:left">V(7)–vi: the leading tone rises to the tonic, so vi doubles its third.</td></tr>
     </tbody></table></div>${PW_SIDE_RULES}
-    <div class="tip"><h3>How It's Scored</h3>Like AP Question 5: 1 point per chord for spelling and doubling, 2 points per connection for voice leading. Errors are marked in red and explained.</div>`);
+    <div class="tip"><h3>How It's Scored</h3>Like AP Question 5:<ul><li><b>Spelling and doubling:</b> 1 point per chord.</li><li><b>Voice leading:</b> 2 points per connection.</li><li><b>Feedback:</b> errors are marked in red and explained.</li></ul></div>`);
   const st={type:'mix',keys:'major',chs:[],sol:null};
   $(p+'-segs').innerHTML=segHTML(p+'-type','Cadence',[['pac','PAC'],['iac','IAC'],['half','Half'],['phryg','Phrygian'],['plag','Plagal'],['dec','Deceptive'],['mix','Mix']])+segHTML(p+'-keys','Keys to practice',KEYSEG);
   const E=pwEditor(p);
@@ -1579,7 +1580,7 @@ function pwSetup(p,E,st,build){
     'I vi ii6 I64c V7 I','I V42 I6 IV V7 I','I ii6 V I vi IV V','I V I6 IV V7 I','I vi IV ii6 V7 vi','I IV V vi ii6 V7 I','I ii7 V7 I IV V I'];
   $('v-part-writing').innerHTML=pwPanel(p,`<h3 class="ks-h">Part writing</h3>
     <p class="mb-0"><b>Roman numerals</b> (like AP Question 6): write all four voices. <b>Figured bass</b> (like AP Question 5): the first chord and the bass are given; add the soprano, alto and tenor, continue logically from the spacing of the first chord, and choose a Roman numeral for every chord.</p>
-    <div class="tip"><h3>How It's Scored</h3>The AP Question 5 guidelines: 1 point per Roman numeral, 1 point per chord for spelling, spacing and doubling (½ with one doubling, spacing or crossing error), and 2 points per connection for voice leading (1 with one minor error such as hidden fifths or overlapping, 0 for parallels, unresolved tendency tones or uncharacteristic leaps). A full seven-chord figured bass is worth 25 points.</div>
+    <div class="tip"><h3>How It's Scored</h3>The AP Question 5 guidelines:<ul><li><b>Roman numerals:</b> 1 point each.</li><li><b>Spelling, spacing and doubling:</b> 1 point per chord; ½ with one doubling, spacing or crossing error.</li><li><b>Voice leading:</b> 2 points per connection; 1 with one minor error (such as hidden fifths or overlapping); 0 for parallels, unresolved tendency tones or uncharacteristic leaps.</li><li><b>Total:</b> a full seven-chord figured bass is worth 25 points.</li></ul></div>
     ${PW_SIDE_RULES}
     <div class="tip"><h3>A Good Working Order</h3>Spell every chord first. Write the bass (if it is not given), then a smooth soprano that moves against it, then fill in the alto and tenor, keeping common tones and moving by step.</div>`);
   const st={mode:'rn',keys:'major',chs:[],sol:null};
