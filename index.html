@@ -13,7 +13,7 @@ set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{a
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <script src="https://kit.fontawesome.com/824e8933b1.js" crossorigin="anonymous" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Music&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning tool for AP Music Theory students, clear and encouraging
    IDEA a theory workbook page: engraved staves, the circle of fourths, a keyboard strip
@@ -28,6 +28,10 @@ set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{a
 :root,[data-bs-theme]{--bs-body-bg:var(--bg);--bs-body-color:var(--ink);--bs-body-font-family:var(--lato);--bs-body-line-height:1.55;--bs-border-color:var(--line);--bs-secondary-color:var(--soft);--bs-secondary-bg:var(--panel);--bs-tertiary-bg:var(--panel);--bs-emphasis-color:var(--ink);--bs-heading-color:var(--ink);--bs-link-color:var(--sel);--bs-link-hover-color:var(--sel)}
 *{min-width:0}
 body{overflow-x:clip}
+/* card paragraph text in Lato Light; bold inside it stays bold */
+.card-body p,.card-body .tip,.card-body li,.modal-body p{font-weight:300}
+.card-body p.small{font-weight:400}
+.card-body p :is(b,strong),.card-body .tip :is(b,strong),.card-body li :is(b,strong){font-weight:700}
 h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0}
 @media(min-width:1400px){.container-xl{max-width:1240px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
