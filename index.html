@@ -123,6 +123,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .notes span{font:18px var(--lato);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 .tip{border-left:4px solid var(--goldd);padding:4px 0 4px 14px;margin:14px 0}
 .tip h3{font-size:19px;margin-bottom:4px}
+.kname{font-weight:700;color:var(--bs-emphasis-color)}
 .tip ul,.tip ol{margin:4px 0 0;padding-left:1.15em}.tip li{margin:3px 0}
 .sf-choices{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.sf-choices .btn .rn{font-size:20px}.tip li::marker{color:var(--goldd)}
 .degs,.tetra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 18px repeat(4,minmax(0,1fr));gap:6px}
@@ -572,7 +573,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6.1 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6.2 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -599,6 +600,8 @@ const BTN='btn btn-outline-secondary',SEGB='btn btn-outline-primary';
 const fbSet=(el,k,html)=>{el.className=k?'fb alert mt-3 mb-0 '+(k==='good'?'alert-success':'alert-danger'):'fb';if(html!=null)el.innerHTML=html};
 const parse=n=>({l:LET.indexOf(n[0].toUpperCase()),a:n[1]==='#'?1:n[1]==='b'?-1:0});
 const nn=(l,a)=>LET[l]+SYM[a];
+/* the key in an exercise's heading line, in bold so it stands out */
+const KB=(s,m)=>`<b class="kname">${keyName(s,m)}</b>`;
 const keyName=(s,minor)=>{const p=parse(minor?MIN[s+7]:MAJ[s+7]);return nn(p.l,p.a)+(minor?' minor':' major')};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1028,7 +1031,7 @@ function chordView(p,size,title){
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==="root"?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
     Object.assign(st,{key,minor,s,deg,inv0:inv,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',notes:[],done:false});
-    $(p+'-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef, write`;
+    $(p+'-key').innerHTML=`In ${KB(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef, write`;
     $(p+'-prompt').innerHTML=rnHTML(st.rn);$(p+'-prompt').setAttribute('aria-label',rnText(st.rn));
     fbSet($(p+'-fb'));draw();
   }
@@ -1136,7 +1139,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones),ans=[...tones.slice(inv),...tones.slice(0,inv)];
     Object.assign(st,{key,minor,s,deg,inv,size,tones,q,ans,rn:rnParts(deg,q,inv,size),figs:figRender(figRows(ans,size,inv,s),st.sym==='mix'?(Math.random()<.5?'acc':'alt'):st.sym),notes:[],done:false,picked:null});
-    $(p+'-key').textContent=`In ${keyName(s,minor)}${minor?' (harmonic)':''}, bass clef`;
+    $(p+'-key').innerHTML=`In ${KB(s,minor)}${minor?' (harmonic)':''}, bass clef`;
     $(p+'-prompt').textContent=st.mode==='notes'?'Write the notes above the bass':'Which Roman numeral is this?';
     $(p+'-blank').textContent=st.figs.length?'':'No figure under the bass means 5 3 (root position triad).';
     $(p+'-notesui').style.display=st.mode==='notes'?'':'none';$(p+'-undo').style.display=st.mode==='notes'?'':'none';
@@ -1434,7 +1437,7 @@ function satb(svg,o){
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
     Object.assign(st,{key,minor,s,deg,inv0:inv,size,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:rnParts(deg,q,inv,size),clef:Math.random()<.5?'treble':'bass',q2,done:false});
     if(q2==='cad'){let c;do{c=makeCad(key,minor,size)}while(c.cad===st.cad&&st.ask==='cad'&&Math.random()<.6);Object.assign(st,c)}
-    $('fh-key').textContent=q2==='cad'&&st.sv?`In ${keyName(s,minor)}, four voices`:`In ${keyName(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
+    $('fh-key').innerHTML=q2==='cad'&&st.sv?`In ${KB(s,minor)}, four voices`:`In ${KB(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef`;
     $('fh-prompt').textContent=q2==='deg'?'What is this chord’s scale-degree name?':q2==='fn'?'Which function does this chord have?':'Which cadence is this?';
     const ch=$('fh-choices');ch.className='choices fh-choices '+q2;
     ch.innerHTML=q2==='deg'?DEGN.map((n,k)=>`<button type="button" class="${BTN}" data-a="${k}">${n}<small><span class="sd">${k+1}</span></small></button>`).join(''):
@@ -1709,7 +1712,7 @@ function pwSetup(p,E,st,build){
       const sol=solveProg(chs,want);if(sol||++tries>40){Object.assign(st,{type2:type,minor,key,s,chs,sol,checked:false,scored:false,model:false});break}}
     const N=st.chs.length;
     Object.assign(E,{s:st.s,chs:st.chs,notes:st.sol.map(x=>[null,null,null,{i:x.v[3].i,a:x.v[3].a}]),given:st.chs.map(()=>[0,0,0,1]),sel:{k:0,v:0},marks:null,figs:null,labels:st.chs.map(c=>rnText(c.rn)),locked:false});
-    $(p+'-key').textContent=`In ${keyName(st.s,st.minor)} · bass and Roman numerals given`;
+    $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · bass and Roman numerals given`;
     $(p+'-prompt').textContent=`Write ${art(CWN[st.type2])} ${CWN[st.type2]}`;
     $(p+'-res').innerHTML='';$(p+'-rnrow').innerHTML='';E.draw()}
   pwSetup(p,E,st,{next,
@@ -1748,7 +1751,7 @@ function pwSetup(p,E,st,build){
     Object.assign(E,{s:st.s,chs:st.chs,figs,labels:fb?null:st.chs.map(c=>rnText(c.rn)),sel:{k:fb?1:0,v:0},marks:null,locked:false,
       notes:st.sol.map((x,k)=>fb?(k===0?x.v.map(n=>({i:n.i,a:n.a})):[null,null,null,{i:x.v[3].i,a:x.v[3].a}]):[null,null,null,null]),
       given:st.chs.map((_,k)=>fb?(k===0?[1,1,1,1]:[0,0,0,1]):[0,0,0,0])});
-    $(p+'-key').textContent=`In ${keyName(st.s,st.minor)} · ${N} chords`;
+    $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · ${N} chords`;
     $(p+'-prompt').textContent=fb?'Realize the figured bass in four voices':'Write this progression in four voices';
     rnrow.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
     rnrow.innerHTML=fb?st.chs.map((_,k)=>`<label>${k+1}<select class="form-select" data-k="${k}" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${rnMenu(st.key,st.minor,st.chords!=='dia',st.chords==='vii')}</select></label>`).join(''):'';
@@ -2147,7 +2150,7 @@ function mdGrade(mel,notes){
   function next(){ctl.reset();tStart(p);
     st.mel=mdGen(+st.level,st.meter,st.clef,st.keys);Object.assign(st,{notes:[],sel:null,cur:0,lastM:null,checked:false,scored:false,shown:false,marks:null});
     if(st.mel.M.comp&&st.dur===16)st.dur=4;
-    $(p+'-key').textContent=`${keyName(st.mel.s,st.mel.minor)} · ${st.mel.M.n}/${st.mel.M.d} · ${st.mel.clef} clef · first pitch ${nameOct(st.mel.notes[0].i,st.mel.notes[0].a)}`;
+    $(p+'-key').innerHTML=`${KB(st.mel.s,st.mel.minor)} · ${st.mel.M.n}/${st.mel.M.d} · ${st.mel.clef} clef · first pitch ${nameOct(st.mel.notes[0].i,st.mel.notes[0].a)}`;
     $(p+'-res').innerHTML='';$(p+'-ans').classList.add('d-none');say('');draw()}
   svg._f=draw;$(p+'-ans-svg')._f=()=>{if(st.shown)showAns()};
   let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='melodic-dictation'){const g=pickGeo();if(g.per!==geo.per){draw();if(st.shown)showAns()}}},150)});
@@ -2241,7 +2244,7 @@ function mdGrade(mel,notes){
     Object.assign(E,{H:300,s:st.s,chs:st.chs,figs:null,labels:null,sel:{k:1,v:0},marks:null,locked:false,
       notes:st.sol.map((x,k)=>k===0?[{i:x.v[0].i,a:x.v[0].a},null,null,{i:x.v[3].i,a:x.v[3].a}]:[null,null,null,null]),
       given:st.chs.map((_,k)=>k===0?[1,1,1,1]:[0,1,1,0])});
-    $(p+'-key').textContent=`${keyName(st.s,st.minor)} · ${N} chords · first chord given`;
+    $(p+'-key').innerHTML=`${KB(st.s,st.minor)} · ${N} chords · first chord given`;
     rnrow.innerHTML=st.chs.map((c,k)=>k===0?`<div class="hd-c given"><span>1</span><b>${rnHTML(c.rn)}</b><small>given</small></div>`:
       `<div class="hd-c"><span>${k+1}</span><select class="form-select" data-f="d" aria-label="Roman numeral for chord ${k+1}"><option value="">—</option>${hdOpts()}</select>
        <select class="form-select" data-f="f" aria-label="Figures for chord ${k+1}">${FIGS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
@@ -2360,7 +2363,7 @@ function mdGrade(mel,notes){
     const name=st.ask==='name';
     $(p+'-spell').classList.toggle('d-none',name);$(p+'-name').classList.toggle('d-none',!name);
     ['check','undo','show'].forEach(b=>$(p+'-'+b).classList.toggle('d-none',name));
-    $(p+'-key').textContent=`In ${keyName(s,minor)}, ${st.clef} clef${name?'':', write'}`;
+    $(p+'-key').innerHTML=`In ${KB(s,minor)}, ${st.clef} clef${name?'':', write'}`;
     $(p+'-hear').disabled=!vp;
     $(p+'-prompt').style.fontSize=name?'clamp(26px,3.6vw,34px)':'';
     if(name){$(p+'-prompt').textContent='Which secondary chord is this?';$(p+'-prompt').removeAttribute('aria-label');
