@@ -163,9 +163,16 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-ladder{display:flex;flex-direction:column;gap:6px}
 .stk-row{display:flex;align-items:center;gap:10px}
 .stk-row span{width:42px;text-align:right;font-size:14px;color:var(--bs-secondary-color)}
-.stk-row b{flex:1;max-width:84px;text-align:center;font-size:22px;line-height:1;padding:7px 0;border:2px solid var(--bs-border-color);border-radius:10px;background:var(--bs-body-bg)}
-.stk-row.on b{border-color:var(--goldd)}
-.stk-row.root b{background:var(--goldd);border-color:var(--goldd);color:#1b2a38}
+.stk-mem{flex:1;max-width:84px;min-height:42px;text-align:center;font-family:inherit;font-size:22px;font-weight:700;line-height:1;padding:7px 0;border:2px solid var(--bs-border-color);border-radius:10px;background:var(--bs-body-bg);color:var(--bs-body-color);transition:border-radius .15s,box-shadow .15s}
+.stk-row.on .stk-mem{border-color:var(--goldd);cursor:pointer}
+.stk-mem:disabled{color:var(--bs-secondary-color)}
+.stk-row.root .stk-mem{background:var(--goldd);border-color:var(--goldd);color:#1b2a38}
+.stk-row.bass .stk-mem{border-radius:999px;box-shadow:0 0 0 3px var(--bs-body-bg),0 0 0 6px var(--sel)}
+.stk-mem:focus-visible{outline:3px solid var(--sel);outline-offset:3px}
+.stk-row em{width:34px;font-style:normal;font-size:13px;font-weight:700;color:var(--sel)}
+.staff .stk-ring{fill:none;stroke:var(--sel);stroke-width:2.6}
+.stk-inv{text-align:center;font-size:15px;margin-top:8px;min-height:2.6em}
+.stk-inv .rn{font-size:1.3em;vertical-align:-.15em}
 .stk-staff{width:100%;max-width:260px;height:auto;margin:0 auto;display:block}
 .stk-cap{text-align:center;font-size:13.5px;color:var(--bs-secondary-color);margin:2px 0 0}
 .stk-skip{font-size:19px;letter-spacing:.04em;margin:10px 0 0;text-align:center}
@@ -841,25 +848,32 @@ const KEYSEG=[['major','Major'],['minor','Minor'],['both','Both']];
 /* chord stack: the student taps a root and the stack fills in every other letter.
    Letters only, no accidentals: students add those from the key. */
 const stackHTML=(id,size)=>`<div class="stk" id="${id}"><div class="stk-head"><h3>Chord stack</h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
- <p class="small text-body-secondary mb-0">Tap the root. Each chord member skips a letter. Then add any sharps or flats from the key.</p>
+ <p class="small text-body-secondary mb-0">Tap the root. Each chord member skips a letter. For an inversion, tap the member in the bass to circle it. Then add any sharps or flats from the key.</p>
  <div class="stk-roots" role="group" aria-label="Choose a root">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-pressed="false">${L}</button>`).join('')}</div>
- <div class="stk-body"><div class="stk-ladder" aria-live="polite"></div><div><svg class="staff stk-staff" viewBox="0 0 200 142" aria-label="The chord stacked on a staff"></svg><p class="stk-cap"></p></div></div>
- <p class="stk-skip" aria-hidden="true"></p></div>`;
+ <div class="stk-body"><div class="stk-ladder" role="group" aria-label="Chord members. Tap one to circle it as the bass note"></div><div><svg class="staff stk-staff" viewBox="0 0 200 142" aria-label="The chord stacked on a staff"></svg><p class="stk-cap"></p></div></div>
+ <p class="stk-skip" aria-hidden="true"></p><div class="stk-inv" aria-live="polite"></div></div>`;
 function stackInit(id,size){
-  const el=$(id);if(!el)return;const S={l:null,n:size==='both'?3:size};
+  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size};
   const names=['Root','3rd','5th','7th'];
   function draw(){
     const n=S.n,ls=S.l==null?null:[0,2,4,6].slice(0,n).map(o=>(S.l+o)%7);
-    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}"><span>${nm}</span><b>${ls?LET[ls[k]]:'?'}</b></div>`).reverse().join('');
+    if(S.b!=null&&S.b>=n)S.b=null;
+    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?LET[ls[k]]:'?',bs=S.b===k;
+      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}"><span>${nm}</span><button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button><em>${bs?'bass':''}</em></div>`}).reverse().join('');
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
-    const sv=el.querySelector('svg');
+    const sv=el.querySelector('svg'),inv=el.querySelector('.stk-inv');
     if(ls){const i0=29+(S.l+6)%7;staff(sv,{clef:'treble',bot:104,chord:ls.map((_,k)=>({i:i0+2*k,show:null}))});
+      if(S.b!=null){const cy=104-(i0+2*S.b-30)*SP;sv.insertAdjacentHTML('beforeend',`<circle class="stk-ring" cx="148" cy="${cy}" r="14.5"/>`)}
       el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+ls.map(l=>LET[l]).join(' ');
       el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>{const L=LET[(S.l+k)%7];return k%2?`<i>${L}</i>`:L}).join(' ');
-      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(l=>LET[l]).join(' '))}
-    else{staff(sv,{clef:'treble',bot:104});el.querySelector('.stk-cap').textContent='Pick a root to build the stack';el.querySelector('.stk-skip').innerHTML='&nbsp;'}
+      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(l=>LET[l]).join(' ')+(S.b!=null?`, with ${LET[ls[S.b]]} circled as the bass`:''));
+      if(S.b==null)inv.innerHTML='<span class="text-body-secondary">Which note is in the bass? Tap it in the stack to circle it.</span>';
+      else{const k=S.b,f=(n===3?FIG3:FIG4)[k],up=[...ls.slice(k),...ls.slice(0,k)].map(l=>LET[l]).join(' ');
+        inv.innerHTML=`<div><b>${LET[ls[k]]}</b> (the ${MEM[k]}) is in the bass: <b>${(n===3?INV3:INV4)[k]}</b>, figure ${f?rnHTML({r:'',f}):'none (5 3)'}</div><div class="text-body-secondary">From the bass up: ${up}</div>`}}
+    else{staff(sv,{clef:'treble',bot:104});el.querySelector('.stk-cap').textContent='Pick a root to build the stack';el.querySelector('.stk-skip').innerHTML='&nbsp;';inv.innerHTML=''}
   }
-  el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b){S.l=+b.dataset.l;draw()}};
+  el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b){const l=+b.dataset.l;if(l!==S.l)S.b=null;S.l=l;draw()}};
+  el.querySelector('.stk-ladder').onclick=e=>{const b=e.target.closest('.stk-mem');if(b&&!b.disabled){const k=+b.dataset.k;S.b=S.b===k?null:k;draw()}};
   if(size==='both')seg(id+'-sz',()=>String(S.n),v=>{S.n=+v;draw()});
   draw()}
 function chordView(p,size,title){
