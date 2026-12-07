@@ -1341,7 +1341,7 @@ function pwEditor(p){
           const giv=E.given[k][v],c=giv?'':E.marks?(E.marks[k][v]?'badc':'okc'):'you',col=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)';
           const selN=!E.locked&&E.sel.k===k&&E.sel.v===v;
           h+=`<ellipse cx="${nx}" cy="${ny}" rx="9.5" ry="7" style="fill:${selN?'var(--sel)':'none'};fill-opacity:.3;stroke:${col};stroke-width:3"/>`;
-          h+=`<line x1="${dir<0?nx+8.6:nx-8.6}" x2="${dir<0?nx+8.6:nx-8.6}" y1="${ny}" y2="${ny+dir*52}" stroke="${col}" stroke-width="1.6"/>`;
+          h+=`<line x1="${dir<0?nx+8.6:nx-8.6}" x2="${dir<0?nx+8.6:nx-8.6}" y1="${ny}" y2="${ny+dir*40}" stroke="${col}" stroke-width="1.6"/>`;
           const show=n.a!==kSig(E.s,n.i%7);
           if(show)h+=acc(n.a,X-26-(dx?0:(hi&&lo&&Math.abs(hi.i-lo.i)<6&&v===vl2&&hi.a!==kSig(E.s,hi.i%7)?15:0)),ny,c||undefined)})});
       if(E.figs&&E.figs[k]){const fy=Yb+42;E.figs[k].forEach((r,j)=>{const t=r.t??r,yy=fy+j*21;h+=`<text class="figt" x="${X+4}" y="${yy}" text-anchor="middle">${t}</text>`;
