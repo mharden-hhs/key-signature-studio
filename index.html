@@ -569,7 +569,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.3.1 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1579,7 +1579,8 @@ function pwEditor(p){
     if((K==='Backspace'||K==='Delete')&&editable(k,v)&&n){E.notes[k][v]=null;E.marks=null;E.onEdit&&E.onEdit();draw();return true}
     const vi='satb'.indexOf(K.toLowerCase());if(vi>=0&&K.length===1&&!E.given.every(g=>g[vi])){E.sel={k,v:vi};draw();return true}
     return false};
-  E.draw=draw;return E}
+  E.draw=draw;svg._f=()=>{if(E.chs.length)draw()};   /* redrawn once the music font has loaded, so the clefs are measured from the real glyph */
+  return E}
 /* markup shared by the two writing tabs */
 const pwPanel=(p,side)=>`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
   <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
