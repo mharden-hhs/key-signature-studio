@@ -189,7 +189,8 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .pattern{font:700 15px var(--lato);letter-spacing:.04em}
 .legend{font-size:14px;color:var(--soft);margin:12px 0 0}
 .rn{font-weight:700;white-space:nowrap}
-#v-sevenths .rn .qs{font-size:.62em;vertical-align:.62em;line-height:0;margin-right:.04em}
+/* ° and ø as small superscripts beside the numeral, wherever a Roman numeral appears */
+.rn .qs{font-size:.62em;vertical-align:.62em;line-height:0;margin-right:.04em}
 .fg{display:inline-flex;flex-direction:column;font-size:.5em;line-height:1;vertical-align:.38em;margin-left:.08em;text-align:center}
 .ref .fg{font-size:.7em;vertical-align:.25em}.ref .fg1{font-size:.7em;vertical-align:.6em}
 .fg1{position:static;font-size:.5em;vertical-align:.95em;line-height:0;margin-left:.06em}
@@ -617,7 +618,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.6 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.7 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -734,7 +735,7 @@ function staff(svg,o){
     for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
     const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
-    if(lab)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${lab}</text>`;
+    if(lab)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(lab)}</text>`;
     if(figs){const fy=Math.max(bot+36,y(ch[0].i)+32);figs.forEach((r,k)=>{const fx=cx+4,yy=fy+k*21,t=r.t??r;h+=`<text class="figt" x="${fx}" y="${yy}" text-anchor="middle">${t}</text>`;
       if(r.sl){const dx=t.length>1?-4:0;h+=r.sl==='back'?`<line x1="${fx+dx-6}" y1="${yy-15}" x2="${fx+dx+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`:`<line x1="${fx+dx-6}" y1="${yy+1}" x2="${fx+dx+6}" y2="${yy-15}" stroke="var(--ink)" stroke-width="2"/>`}})}
   };
@@ -1014,6 +1015,9 @@ function rnParts(deg,q,inv,size){
 }
 const figHTML=f=>!f?'':f.length===1?`<sup class="fg1">${f}</sup>`:`<span class="fg"><span>${f[0]}</span><span>${f[1]}</span></span>`;
 const rnHTML=p=>`<span class="rn">${p.r.replace(/[°ø]/g,'<span class="qs">$&</span>')}${figHTML(p.f)}${p.of?'/'+p.of:''}</span>`;
+/* the same superscript in staff labels (SVG text, 17px): raise the symbol, then drop back for the figures */
+function svgQ(t){t=String(t??'');const i=t.search(/[°ø]/);if(i<0)return t;const rest=t.slice(i+1);
+  return`${t.slice(0,i)}<tspan dy="-6" style="font-size:11px">${t[i]}</tspan>${rest?`<tspan dy="6">${rest}</tspan>`:''}`}
 const rnText=p=>p.r+(p.f.length===2?p.f[0]+'/'+p.f[1]:p.f)+(p.of?'/'+p.of:'');
 /* stack notes upward from the bass; returns staff indices */
 function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
@@ -1456,7 +1460,7 @@ function satb(svg,o){
       const sh=n=>n.a!==kSig(o.s,n.l)?n.a:null,s1=sh(hi),s2=sh(lo);
       if(s1!=null)h+=acc(s1,cx-26,y(hi.i),hi.cls);
       if(s2!=null)h+=acc(s2,cx-26-(s1!=null&&hi.i-lo.i<6?15:0),y(lo.i),lo.cls)});
-    if(o.labels)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${o.labels[k]}</text>`});
+    if(o.labels)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(o.labels[k])}</text>`});
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
 }
@@ -1647,7 +1651,7 @@ function pwEditor(p){
           if(show)h+=acc(n.a,X-26-(dx?0:(hi&&lo&&Math.abs(hi.i-lo.i)<6&&v===vl2&&hi.a!==kSig(E.s,hi.i%7)?15:0)),ny,c||undefined)})});
       if(E.figs&&E.figs[k]){const fy=Yb+42;E.figs[k].forEach((r,j)=>{const t=r.t??r,yy=fy+j*21;h+=`<text class="figt" x="${X+4}" y="${yy}" text-anchor="middle">${t}</text>`;
         if(r.sl){const d=t.length>1?-4:0;h+=`<line x1="${X+4+d-6}" y1="${yy-15}" x2="${X+4+d+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`}})}
-      if(E.labels)h+=`<text class="step" x="${X+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${E.labels[k]}</text>`});
+      if(E.labels)h+=`<text class="step" x="${X+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(E.labels[k])}</text>`});
     svg.innerHTML=h;
     $(p+'-voice').querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('active',v===E.sel.v);b.setAttribute('aria-pressed',v===E.sel.v);b.disabled=E.locked||E.given.every(g=>g[v])});
     $(p+'-nudge').querySelectorAll('button').forEach(b=>{b.disabled=E.locked||E.given[E.sel.k]?.[E.sel.v]});
