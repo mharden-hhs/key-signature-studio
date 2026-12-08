@@ -631,7 +631,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4.1 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1029,8 +1029,20 @@ function rnParts(deg,q,inv,size){
 const figHTML=f=>!f?'':f.length===1?`<sup class="fg1">${f}</sup>`:`<span class="fg"><span>${f[0]}</span><span>${f[1]}</span></span>`;
 const rnHTML=p=>`<span class="rn">${p.r.replace(/[°ø+]/g,'<span class="qs">$&</span>')}${figHTML(p.f)}${p.of?'/'+p.of:''}</span>`;
 /* the same superscript in staff labels (SVG text, 17px): raise the symbol, then drop back for the figures */
-function svgQ(t){t=String(t??'');const i=t.search(/[°ø+]/);if(i<0)return t;const rest=t.slice(i+1);
-  return`${t.slice(0,i)}<tspan dy="-6" style="font-size:11px">${t[i]}</tspan>${rest?`<tspan dy="6">${rest}</tspan>`:''}`}
+/* a Roman numeral label on a staff (17px SVG text), typeset like the HTML version:
+   °, ø and + raised and small; one figure raised (V7, I6); two figures stacked, never as a fraction (V6/5/ii -> V, 6 over 5, /ii) */
+let _rnCtx=null;
+function svgQ(t){t=String(t??'');
+  const m=t.match(/^([^\d\/]*)(\d)?(?:\/(\d))?(\/.*)?$/);if(!m)return t;
+  const[,r0,f1,f2,of]=m,q=r0.search(/[°ø+]/),r=q<0?r0:r0.slice(0,q),sym=q<0?'':r0.slice(q);
+  let out='',cur=0;const seg=(txt,off,size,dx)=>{out+=`<tspan dy="${off-cur}"${dx?` dx="${dx}"`:''}${size?` style="font-size:${size}px"`:''}>${txt}</tspan>`;cur=off};
+  seg(r,0);if(sym)seg(sym,-6,11);
+  if(f1&&f2){/* step back by the top figure's width so the bottom one sits under it */
+    _rnCtx=_rnCtx||document.createElement('canvas').getContext('2d');_rnCtx.font="700 13px 'Source Serif 4',Georgia,serif";
+    seg(f1,-8,13);seg(f2,5,13,-_rnCtx.measureText(f1).width.toFixed(2))}
+  else if(f1)seg(f1,-7,13);
+  if(of)seg(of,0);else if(cur)seg('\u200B',0);
+  return out}
 /* a Roman numeral inside a sentence: same text, serif face */
 const rnT=p=>`<span class="rnt">${rnText(p)}</span>`;
 const rnText=p=>p.r+(p.f.length===2?p.f[0]+'/'+p.f[1]:p.f)+(p.of?'/'+p.of:'');
