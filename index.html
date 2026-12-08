@@ -40,6 +40,22 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .ks-banner{background:var(--gold);color:#24435c}
 .ks-banner h1{font-size:clamp(32px,4.8vw,50px);font-variant-caps:small-caps;letter-spacing:.01em;color:#24435c}
 .ks-banner p{max-width:70ch;color:#24435c}
+.ks-home{color:inherit;text-decoration:none}.ks-home:hover{color:inherit;text-decoration:none}.ks-home:focus-visible{outline:3px solid #24435c;outline-offset:4px;border-radius:6px}
+/* landing page */
+.hm-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.hm-lead{font-weight:300;font-size:18px;max-width:62ch}
+.hm-card .card-body{padding:18px 16px 12px}
+.hm-card .ks-h{display:flex;align-items:center;gap:2px;margin-bottom:8px}
+.hm-card .ks-h .ico{--fa-primary-color:var(--wine2);--fa-secondary-color:var(--goldd);--fa-secondary-opacity:.9}
+.hm-link{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.hm-link:hover{background:var(--panel);color:var(--ink)}
+.hm-link:focus-visible{outline:3px solid var(--sel);outline-offset:0}
+.hm-link .ico{margin-top:3px;--fa-primary-color:var(--wine2);--fa-secondary-color:var(--goldd);--fa-secondary-opacity:.9}
+.hm-link b{display:block;font-size:16px}
+.hm-link span.d{display:block;font-weight:300;font-size:14px;color:var(--soft);line-height:1.35}
+.hm-link .sc{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;color:var(--soft);padding-top:3px}
+.hm-how h4{font-size:16px;font-weight:700;margin-bottom:2px}
+.hm-how>div{font-weight:300}
 .ks-nav{background:#24435c;--bs-navbar-padding-y:10px;--bs-navbar-color:#fff;--bs-navbar-hover-color:#fff;--bs-navbar-active-color:var(--ink);--bs-navbar-brand-color:#fff;--bs-navbar-brand-hover-color:#fff;--bs-navbar-nav-link-padding-x:16px;--bs-navbar-toggler-border-color:rgba(255,255,255,.35)}
 .ks-nav .navbar-brand{font-weight:700;font-size:18px}
 .ks-nav .navbar-nav{--bs-nav-link-padding-y:12px;--bs-nav-link-font-weight:700;gap:4px}
@@ -261,15 +277,16 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 <body>
 <header class="ks-banner pt-4 pb-3">
   <div class="container-xl">
-    <h1>Music Theory Basic Training</h1>
+    <h1><a href="#home" class="ks-home">Music Theory Basic Training</a></h1>
   </div>
 </header>
 <nav class="navbar navbar-expand-lg navbar-dark ks-nav" aria-label="Sections">
   <div class="container-xl">
-    <span class="navbar-brand d-lg-none" id="nav-cur">Note Reading</span>
+    <span class="navbar-brand d-lg-none" id="nav-cur">Home</span>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-links" aria-controls="nav-links" aria-expanded="false" aria-label="Show sections"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse align-self-end" id="nav-links">
       <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="#home"><i class="fa-duotone fa-light fa-house fa-fw ico" aria-hidden="true"></i>Home</a></li>
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#fundamentals" role="button" id="nav-fund" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-duotone fa-light fa-book-open fa-fw ico" aria-hidden="true"></i>Fundamentals</a>
           <ul class="dropdown-menu" aria-labelledby="nav-fund">
@@ -323,6 +340,24 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 </nav>
 
 <main class="container-xl pt-4 pb-5">
+
+<section id="v-home" class="view">
+  <div class="hm-top">
+    <div><h2 class="ks-title mb-1">Choose a skill to practice</h2>
+    <p class="hm-lead mb-0">Short, focused drills for AP Music Theory, from reading notes to writing in four parts and taking dictation. Every exercise checks your answer and explains it.</p></div>
+    <div id="hm-continue"></div>
+  </div>
+  <div class="row g-4 row-cols-1 row-cols-md-2 row-cols-xl-3 mt-1" id="hm-grid"></div>
+  <div class="card mt-4"><div class="card-body">
+    <h3 class="ks-h">How it works</h3>
+    <div class="row g-3 hm-how">
+      <div class="col-md-6 col-xl-3"><h4>Pick Your Settings</h4>The buttons above each exercise choose the clef, the keys and the level. Start easy, then turn up the difficulty.</div>
+      <div class="col-md-6 col-xl-3"><h4>Check and Learn</h4>Every answer gets feedback that explains the reasoning. Show answer is never scored, so use it to learn.</div>
+      <div class="col-md-6 col-xl-3"><h4>Track Your Progress</h4>Scores, streaks and times are saved in this browser on this device. You can reset them at the bottom of the page.</div>
+      <div class="col-md-6 col-xl-3"><h4>Practice or Exam</h4>Dictation has a practice mode with replays and an exam mode that follows the AP Exam's playings and timing.</div>
+    </div>
+  </div></div>
+</section>
 
 <section id="v-notes" class="view">
   <div class="row g-4 align-items-start">
@@ -579,7 +614,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.9 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -2753,10 +2788,12 @@ $('mn-ref-key').onchange=mnRef;mnRef();mnNew();
 window.mnDebug=mn;
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
+const VIEWS=['home','notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
-function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'notes';
-  if(was!==view)HALT.forEach(f=>f());
+function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  if(was!==view){HALT.forEach(f=>f());window.scrollTo({top:0,behavior:'instant'})}
+  /* remember the last exercise for the landing page's Continue button */
+  if(view==='home')homeDraw();else try{localStorage.setItem('kss-last',view)}catch(e){}
   VIEWS.forEach(v=>$('v-'+v).classList.toggle('on',v===view));tSync();
   if(view==='learn')setTimeout(()=>keyAnim(true));
   $('v-'+view).querySelectorAll('svg.staff').forEach(redraw);
@@ -2765,6 +2802,34 @@ function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?loca
   /* a dropdown's toggle is highlighted when one of its items is the current tab */
   document.querySelectorAll('#nav-links .dropdown').forEach(d=>d.querySelector('.dropdown-toggle').classList.toggle('active',!!d.querySelector('.dropdown-item.active')));}
 window.addEventListener('hashchange',route);
+/* ---------- landing page: the nav menus as cards, one per area, each exercise with a line about it ---------- */
+const HM_DESC={notes:'Name notes in treble, bass, alto and tenor clefs, on the staff and on ledger lines.',
+  rhythm:'Read rhythms in simple and compound meter with Takadimi syllables.',
+  intervals:'Identify intervals by quality and size, and write them above or below a note.',
+  learn:'Explore every key: its signature, scale, relative key and closely related keys.',
+  'name-key':'Name the major or minor key from its key signature.',
+  'write-sig':'Write key signatures in the right order and position.',
+  'build-scale':'Spell major scales with whole and half steps.',
+  'minor-scales':'Build and identify natural, harmonic and melodic minor.',
+  triads:'Spell and identify triads by quality, root and inversion.',
+  sevenths:'Spell and identify seventh chords by quality and inversion.',
+  functions:'Roman numerals, scale-degree names, chord functions and cadences.',
+  secondary:'Spell and name secondary dominants and secondary leading-tone chords.',
+  'figured-bass':'Realize figured bass and find the Roman numeral it stands for.',
+  'cadence-writing':'Write authentic, half, Phrygian, plagal and deceptive cadences in four parts.',
+  'part-writing':'Write four-part progressions from Roman numerals or figured bass.',
+  'melodic-dictation':'Hear a melody and write it down, as in Questions 1 and 2.',
+  'harmonic-dictation':'Hear a progression and write the bass, soprano and Roman numerals.'};
+const VT=Object.fromEntries(Object.entries(TV).map(([k,v])=>[v,k]));
+function homeDraw(){
+  $('hm-grid').innerHTML=[...document.querySelectorAll('#nav-links .dropdown')].map(d=>{const t=d.querySelector('.dropdown-toggle');
+    return`<div class="col"><div class="card hm-card h-100"><div class="card-body"><h3 class="ks-h">${t.querySelector('.ico')?.outerHTML||''}${t.textContent.trim()}</h3>`+
+      [...d.querySelectorAll('.dropdown-item')].map(a=>{const v=a.getAttribute('href').slice(1),k=VT[v],sc=k&&S[k]&&S[k].t?`${S[k].r}/${S[k].t}`:'';
+        return`<a class="hm-link" href="#${v}">${a.querySelector('.ico')?.outerHTML||''}<span><b>${a.textContent.trim()}</b><span class="d">${HM_DESC[v]||''}</span></span>${sc?`<span class="sc" title="Correct answers so far">${sc}</span>`:''}</a>`}).join('')+
+      `</div></div></div>`}).join('');
+  let last=null;try{last=localStorage.getItem('kss-last')}catch(e){}
+  const a=last&&VIEWS.includes(last)&&last!=='home'&&document.querySelector(`#nav-links .dropdown-item[href="#${last}"]`);
+  $('hm-continue').innerHTML=a?`<a class="btn btn-primary btn-lg" href="#${last}"><i class="fa-duotone fa-light fa-circle-play fa-fw ico" aria-hidden="true"></i>Continue: ${a.textContent.trim()}</a>`:''}
 /* on phones, close the collapsed menu after picking a section */
 links.forEach(a=>a.addEventListener('click',()=>{const c=$('nav-links');if(c.classList.contains('show')&&window.bootstrap)bootstrap.Collapse.getOrCreateInstance(c,{toggle:false}).hide()}));
 ['nk','ws','bs','mn'].forEach(drawScore);
