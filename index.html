@@ -198,7 +198,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .letters .btn{padding:0;font-size:18px}
 .stk{border:1px solid var(--bs-border-color);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:var(--bs-tertiary-bg)}
 .stk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.stk-head h3{font-size:20px;margin:0}
+.stk-head h3{font-size:20px;margin:0}.stk-key{font-weight:400;color:var(--bs-secondary-color)}
 .stk-roots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
 .stk-roots .btn{padding:0;font-size:18px;min-height:40px}
 .stk-body{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.3fr);gap:14px;align-items:center;max-width:500px;margin:0 auto}
@@ -618,7 +618,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.8 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.1 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1027,31 +1027,37 @@ const lettersHTML=p=>`<div class="letters" id="${p}-letters">${[...LET].map((L,i
 const KEYSEG=[['major','Major'],['minor','Minor'],['both','Both']];
 /* a segment label with a shorter form for phones */
 const RL=(full,short)=>`<span class="d-none d-md-inline">${full}</span><span class="d-md-none">${short}</span>`;
-/* chord stack: the student taps a root and the stack fills in every other letter.
-   Letters only, no accidentals: students add those from the key. */
-const stackHTML=(id,size)=>`<div class="stk" id="${id}"><div class="stk-head"><h3>Chord Stack</h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
- <p class="small text-body-secondary mb-0">Tap the root. Each chord member skips a letter. For an inversion, tap the member in the bass to circle it. Then add any sharps or flats from the key.</p>
+/* chord stack: the student taps a root and the stack fills in every other letter, with the sharps or flats
+   of the current exercise's key signature (set by stackKey). Other accidentals the student adds. */
+const stackHTML=(id,size)=>`<div class="stk" id="${id}"><div class="stk-head"><h3>Chord Stack <span class="stk-key"></span></h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
+ <p class="small text-body-secondary mb-0">Tap the root. Each chord member skips a letter and takes its sharp or flat from the key signature. For an inversion, tap the member in the bass to circle it. <span class="stk-minor"></span></p>
  <div class="stk-roots" role="group" aria-label="Choose a root">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-pressed="false">${L}</button>`).join('')}</div>
  <div class="stk-body"><div class="stk-ladder" role="group" aria-label="Chord members. Tap one to circle it as the bass note"></div><div><svg class="staff stk-staff" viewBox="0 0 200 142" aria-label="The chord stacked on a staff"></svg><p class="stk-cap"></p></div></div>
  <p class="stk-skip" aria-hidden="true"></p><div class="stk-inv" aria-live="polite"></div></div>`;
+/* give a chord stack the key of the current example */
+function stackKey(id,s,minor){const el=$(id);if(el&&el._key)el._key(s,!!minor)}
 function stackInit(id,size){
-  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size};
-  const names=['Root','3rd','5th','7th'];
+  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false};
+  const names=['Root','3rd','5th','7th'],LN=l=>nn(l,kSig(S.s,l));
+  el._key=(s,minor)=>{if(s===S.s&&minor===S.minor&&el.dataset.keyed)return;el.dataset.keyed=1;S.s=s;S.minor=minor;
+    el.querySelector('.stk-key').textContent='· '+keyName(s,minor);
+    el.querySelector('.stk-minor').textContent=minor?'In minor, raise the leading tone yourself: it is not in the key signature.':'';
+    el.querySelectorAll('.stk-roots .btn').forEach(b=>{b.textContent=LN(+b.dataset.l)});draw()};
   function draw(){
     const n=S.n,ls=S.l==null?null:[0,2,4,6].slice(0,n).map(o=>(S.l+o)%7);
     if(S.b!=null&&S.b>=n)S.b=null;
-    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?LET[ls[k]]:'?',bs=S.b===k;
+    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?LN(ls[k]):'?',bs=S.b===k;
       return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}"><span>${nm}</span><button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button><em>${bs?'bass':''}</em></div>`}).reverse().join('');
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
     const sv=el.querySelector('svg'),inv=el.querySelector('.stk-inv');
-    if(ls){const i0=29+(S.l+6)%7;staff(sv,{clef:'treble',bot:104,chord:ls.map((_,k)=>({i:i0+2*k,show:null}))});
+    if(ls){const i0=29+(S.l+6)%7;staff(sv,{clef:'treble',bot:104,chord:ls.map((l,k)=>({i:i0+2*k,show:kSig(S.s,l)||null}))});
       if(S.b!=null){const cy=104-(i0+2*S.b-30)*SP;sv.insertAdjacentHTML('beforeend',`<circle class="stk-ring" cx="148" cy="${cy}" r="14.5"/>`)}
-      el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+ls.map(l=>LET[l]).join(' ');
-      el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>{const L=LET[(S.l+k)%7];return k%2?`<i>${L}</i>`:L}).join(' ');
-      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(l=>LET[l]).join(' ')+(S.b!=null?`, with ${LET[ls[S.b]]} circled as the bass`:''));
+      el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+ls.map(LN).join(' ');
+      el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>{const L=LN((S.l+k)%7);return k%2?`<i>${L}</i>`:L}).join(' ');
+      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(LN).join(' ')+(S.b!=null?`, with ${LN(ls[S.b])} circled as the bass`:''));
       if(S.b==null)inv.innerHTML='<span class="text-body-secondary">Which note is in the bass? Tap it in the stack to circle it.</span>';
-      else{const k=S.b,f=(n===3?FIG3:FIG4)[k],up=[...ls.slice(k),...ls.slice(0,k)].map(l=>LET[l]).join(' ');
-        inv.innerHTML=`<div><b>${LET[ls[k]]}</b> (the ${MEM[k]}) is in the bass: <b>${(n===3?INV3:INV4)[k]}</b>, figure ${f?rnHTML({r:'',f}):'none (5 3)'}</div><div class="text-body-secondary">From the bass up: ${up}</div>`}}
+      else{const k=S.b,f=(n===3?FIG3:FIG4)[k],up=[...ls.slice(k),...ls.slice(0,k)].map(LN).join(' ');
+        inv.innerHTML=`<div><b>${LN(ls[k])}</b> (the ${MEM[k]}) is in the bass: <b>${(n===3?INV3:INV4)[k]}</b>, figure ${f?rnHTML({r:'',f}):'none (5 3)'}</div><div class="text-body-secondary">From the bass up: ${up}</div>`}}
     else{staff(sv,{clef:'treble',bot:104});el.querySelector('.stk-cap').textContent='Pick a root to build the stack';el.querySelector('.stk-skip').innerHTML='&nbsp;';inv.innerHTML=''}
   }
   el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b){const l=+b.dataset.l;if(l!==S.l)S.b=null;S.l=l;draw()}};
@@ -1096,6 +1102,7 @@ function chordView(p,size,title){
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=st.inv==="root"?0:Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv0);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones);
     Object.assign(st,{key,minor,s,deg,inv0:inv,tones,q,ans:[...tones.slice(inv),...tones.slice(0,inv)],rn:RN(deg,q,inv),clef:Math.random()<.5?'treble':'bass',notes:[],done:false});
+    stackKey(p+'-stk',s,minor);
     $(p+'-key').innerHTML=`In ${KB(s,minor)}${minor?' (harmonic)':''}, ${st.clef} clef, write`;
     $(p+'-prompt').innerHTML=rnHTML(st.rn);$(p+'-prompt').setAttribute('aria-label',rnText(st.rn));
     fbSet($(p+'-fb'));draw();
@@ -1203,6 +1210,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     const size=st.chords==='both'?(Math.random()<.5?3:4):+st.chords;let key,deg,inv;
     do{key=rnd(minor?MIN:MAJ);deg=Math.floor(Math.random()*7);inv=Math.floor(Math.random()*size)}while(key===st.key&&deg===st.deg&&inv===st.inv);
     const s=(minor?MIN:MAJ).indexOf(key)-7,tones=chordAt(key,minor,deg,size),q=quality(tones),ans=[...tones.slice(inv),...tones.slice(0,inv)];
+    stackKey('fb-stk',s,minor);
     Object.assign(st,{key,minor,s,deg,inv,size,tones,q,ans,rn:rnParts(deg,q,inv,size),figs:figRender(figRows(ans,size,inv,s),st.sym==='mix'?(Math.random()<.5?'acc':'alt'):st.sym),notes:[],done:false,picked:null});
     $(p+'-key').innerHTML=`In ${KB(s,minor)}${minor?' (harmonic)':''}, bass clef`;
     $(p+'-prompt').textContent=st.mode==='notes'?'Write the notes above the bass':'Which Roman numeral is this?';
@@ -1627,6 +1635,7 @@ function pwEditor(p){
   let xs=0;
   const yT=i=>Yt-(i-30)*SP,yB=i=>Yb-(i-18)*SP,cx=k=>xs+colW*(k+.5);
   function draw(){
+    stackKey(p+'-stk',E.s,E.minor);
     xs=x0+64+17*Math.abs(E.s)+24;const W=Math.max(520,xs+colW*E.chs.length+12),H=E.H||(E.figs?376:342);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     let h='';
     if(!E.locked)h+=`<rect x="${xs+colW*E.sel.k+5}" y="26" width="${colW-10}" height="${Yb+44-26}" rx="10" fill="var(--sel)" opacity=".08"/>`;
@@ -1790,7 +1799,7 @@ function pwSetup(p,E,st,build){
       const last=chs.length-1,want=type==='pac'?(v=>v.v[0].m===0):type==='iac'?(v=>v.v[0].m!==0):null;
       const sol=solveProg(chs,want);if(sol||++tries>40){Object.assign(st,{type2:type,minor,key,s,chs,sol,checked:false,scored:false,model:false});break}}
     const N=st.chs.length;
-    Object.assign(E,{s:st.s,chs:st.chs,notes:st.sol.map(x=>[null,null,null,{i:x.v[3].i,a:x.v[3].a}]),given:st.chs.map(()=>[0,0,0,1]),sel:{k:0,v:0},marks:null,figs:null,labels:st.chs.map(c=>rnText(c.rn)),locked:false});
+    Object.assign(E,{s:st.s,minor:st.minor,chs:st.chs,notes:st.sol.map(x=>[null,null,null,{i:x.v[3].i,a:x.v[3].a}]),given:st.chs.map(()=>[0,0,0,1]),sel:{k:0,v:0},marks:null,figs:null,labels:st.chs.map(c=>rnText(c.rn)),locked:false});
     $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · bass and Roman numerals given`;
     $(p+'-prompt').textContent=`Write ${art(CWN[st.type2])} ${CWN[st.type2]}`;
     $(p+'-res').innerHTML='';$(p+'-rnrow').innerHTML='';E.draw()}
@@ -1827,7 +1836,7 @@ function pwSetup(p,E,st,build){
       if(sol||++tries>40){Object.assign(st,{minor,key,s,chs,sol,checked:false,scored:false,model:false});break}}
     const fb=st.mode==='fb',N=st.chs.length;
     const figs=fb?st.chs.map(ch=>figRender(figRows([...ch.tones.slice(ch.inv),...ch.tones.slice(0,ch.inv)],ch.sz,ch.inv,st.s),'acc')):null;
-    Object.assign(E,{s:st.s,chs:st.chs,figs,labels:fb?null:st.chs.map(c=>rnText(c.rn)),sel:{k:fb?1:0,v:0},marks:null,locked:false,
+    Object.assign(E,{s:st.s,minor:st.minor,chs:st.chs,figs,labels:fb?null:st.chs.map(c=>rnText(c.rn)),sel:{k:fb?1:0,v:0},marks:null,locked:false,
       notes:st.sol.map((x,k)=>fb?(k===0?x.v.map(n=>({i:n.i,a:n.a})):[null,null,null,{i:x.v[3].i,a:x.v[3].a}]):[null,null,null,null]),
       given:st.chs.map((_,k)=>fb?(k===0?[1,1,1,1]:[0,0,0,1]):[0,0,0,0])});
     $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · ${N} chords`;
@@ -2446,6 +2455,7 @@ function mdGrade(mel,notes){
     const t42=kind==='V'?1:2;let tg=null,vp=null;for(const ti of inv===3?[t42]:[0,1]){const t=pwChord(key,minor,{d:app,sz:3,inv:ti});for(let r=0;r<4&&!vp;r++)vp=voicePair(ch,t);if(vp){tg=t;break}}
     if(!tg)tg=pwChord(key,minor,{d:app,sz:3,inv:inv===3?t42:0});
     Object.assign(st,{key,minor,s,app,kind0:kind,inv0:inv,sz,ch,tg,vp,ans:[...ch.tones.slice(inv),...ch.tones.slice(0,inv)],clef:Math.random()<.5?'treble':'bass',notes:[],done:false});
+    stackKey(p+'-stk',s,minor);
     const name=st.ask==='name';
     $(p+'-spell').classList.toggle('d-none',name);$(p+'-name').classList.toggle('d-none',!name);
     ['check','undo','show'].forEach(b=>$(p+'-'+b).classList.toggle('d-none',name));
