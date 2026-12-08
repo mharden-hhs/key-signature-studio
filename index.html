@@ -573,7 +573,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.6.3 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.7 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1107,7 +1107,7 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
      <p class="text-body-secondary small mb-0">Tap letters to add the notes above the bass, in any order. Tap a note to cycle ♮ → ♯ → ♭ → 𝄪 → 𝄫. Notes follow the key signature.</p>
    </div>
    <div class="choices" id="fb-choices"></div>
-   <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="fb-check">Check</button><button type="button" class="${BTN}" id="fb-undo">Remove last note</button><button type="button" class="${BTN}" id="fb-show">Show answer</button><button type="button" class="${BTN}" id="fb-next">Next</button></div>
+   <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="fb-check">Check</button><button type="button" class="${BTN}" id="fb-undo">Remove last note</button><button type="button" class="${BTN}" id="fb-show">Show answer</button><button type="button" class="${BTN} d-none" id="fb-hear"><i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>Hear it</button><button type="button" class="${BTN}" id="fb-next">Next</button></div>
    <div class="fb" id="fb-fb" aria-live="polite"></div>
   </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
    ${stackHTML('fb-stk','both')}
@@ -1150,8 +1150,14 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
       st.opts=shuffle([...m.values()]);
       $(p+'-choices').innerHTML=st.opts.map((o,k)=>`<button type="button" class="${BTN}" data-k="${k}" aria-label="${rnText(o)}">${rnHTML(o)}</button>`).join('');
     }else $(p+'-choices').innerHTML='';
-    fbSet($(p+'-fb'));draw();
+    $(p+'-hear').classList.add('d-none');fbSet($(p+'-fb'));draw();
   }
+  /* the realization as sound: the bass where it is written, the upper notes close together from about E4 up */
+  function hear(){const b=st.ans[0],bi=stackIdx([b,...up()],'bass')[0],ups=[...up()].sort((x,y)=>ivAbove(b,x)-ivAbove(b,y)),ch=[];
+    let i=30+((ups[0].l-30)%7+7)%7;ups.forEach((n,k)=>{if(k)while(i%7!==n.l||i<=ch[k-1].i)i++;ch.push({i,a:n.a})});
+    return playSATB([[...ch.reverse(),{i:bi,a:b.a}]])}
+  $(p+'-hear').onclick=hear;window.fbDebug={st,hear};
+  const reveal=play=>{$(p+'-hear').classList.remove('d-none');if(play)hear()};
   const same=(a,b)=>a.l===b.l&&a.a===b.a,up=()=>st.ans.slice(1),okNote=n=>up().some(t=>same(t,n));
   function draw(){
     const b=st.ans[0],list=[b,...[...st.notes].sort((x,y)=>ivAbove(b,x)-ivAbove(b,y))],idx=stackIdx(list,'bass');
@@ -1177,8 +1183,8 @@ const ivAbove=(b,t)=>(t.l-b.l+7)%7+1;
     }else{if(st.picked==null)return say('miss','<b>Pick a Roman numeral first.</b>');
       ok=rnText(st.opts[st.picked])===rnText(st.rn);st.done=true;
       $(p+'-choices').querySelectorAll('button').forEach((y,k)=>{y.classList.remove('sel');if(rnText(st.opts[k])===rnText(st.rn))y.classList.add('ok');else if(k===st.picked)y.classList.add('bad')});}
-    score(p,ok);say(ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`)};
-  $(p+'-show').onclick=()=>{if(st.mode==='notes'){st.notes=up().map(t=>({...t}))}st.done=true;draw();
+    score(p,ok);say(ok?'good':'miss',`<b>${ok?'Correct.':'Not quite.'}</b> ${explain()}`);reveal(ok)};
+  $(p+'-show').onclick=()=>{if(st.mode==='notes'){st.notes=up().map(t=>({...t}))}st.done=true;draw();reveal(false);
     if(st.mode==='rn')$(p+'-choices').querySelectorAll('button').forEach((y,k)=>{y.classList.remove('sel');if(rnText(st.opts[k])===rnText(st.rn))y.classList.add('ok')});
     say('miss',`<b>Answer shown</b> (not scored). ${explain()}`)};
   $(p+'-next').onclick=next;
@@ -1669,15 +1675,23 @@ function rnMenu(key,minor,V,vii){const N=rnNames(key,minor),T=[1,3,4,5].filter(t
   if(V)h+=`<optgroup label="Secondary dominants">${T.map(t=>`<option value="V/${t}">V/${nm(t)}</option>`).join('')}</optgroup>`;
   if(vii)h+=`<optgroup label="Secondary leading-tone">${T.map(t=>`<option value="vii/${t}">vii°/${nm(t)}</option>`).join('')}</optgroup>`;
   return h}
+/* play chords of four voices [S,A,T,B] in time, outer voices a little louder; the last chord rings */
+function playSATB(chs){const ev=[],N=chs.length;
+  chs.forEach((v,k)=>v.forEach((n,j)=>{if(n)ev.push({t:k*1.05,m:midi(n.i,n.a),d:k===N-1?2:1,v:j===0||j===v.length-1?.17:.13})}));return AU.play(ev)}
+const HEARBTN=label=>`<div class="mt-2"><button type="button" class="${BTN}" data-hear>${'<i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>'}${label}</button></div>`;
 function pwSetup(p,E,st,build){
-  const svg=$(p+'-svg');
-  E.onEdit=()=>{if(st.checked){st.checked=false;$(p+'-res').innerHTML=''}};
+  const svg=$(p+'-svg'),hear=()=>playSATB(E.notes);
+  (window.pwDebug=window.pwDebug||{})[p]={E,st,hear};
+  E.onEdit=()=>{if(st.checked){st.checked=false;$(p+'-res').innerHTML='';AU.stop()}};
+  $(p+'-res').onclick=e=>{if(e.target.closest('[data-hear]'))hear()};
   $(p+'-check').onclick=()=>{if(st.model)return;const r=build.grade();st.checked=true;E.marks=r.g.bad;E.draw();
-    const perfect=pwResults(p,r.g,st.chs,r.extra);
+    const perfect=pwResults(p,r.g,st.chs,r.extra),done=E.notes.every(v=>v.every(Boolean));
     /* only a finished exercise counts toward the score, so checking work in progress is free */
-    if(!st.scored&&E.notes.every(v=>v.every(Boolean))){st.scored=true;score(p,perfect)}};
+    if(!st.scored&&done){st.scored=true;score(p,perfect)}
+    /* a correct, finished realization is played back */
+    if(perfect&&done){$(p+'-res').querySelector('.alert').insertAdjacentHTML('beforeend',HEARBTN('Hear it again'));hear()}};
   $(p+'-model').onclick=()=>{st.model=true;tStop(p);E.notes=st.sol.map(x=>x.v.map(n=>({i:n.i,a:n.a})));E.marks=E.notes.map(()=>[0,0,0,0]);E.locked=true;E.draw();
-    $(p+'-res').innerHTML=`<div class="fb alert alert-success mt-3 mb-0"><b>One possible answer</b> (not scored). ${build.modelNote?build.modelNote():''} Other correct answers are possible.</div>`;
+    $(p+'-res').innerHTML=`<div class="fb alert alert-success mt-3 mb-0"><b>One possible answer</b> (not scored). ${build.modelNote?build.modelNote():''} Other correct answers are possible.${HEARBTN('Hear it')}</div>`;
     build.showRN&&build.showRN()};
   $(p+'-clear').onclick=()=>{if(E.locked)return;E.notes=E.notes.map((v,k)=>v.map((n,j)=>E.given[k][j]?n:null));E.marks=null;$(p+'-res').innerHTML='';st.checked=false;E.draw()};
   $(p+'-next').onclick=build.next;
@@ -1798,7 +1812,7 @@ const AU={ctx:null,out:null,comp:null,wave:null,timers:[],
     const o=this.out;o.gain.setTargetAtTime(0,this.ctx.currentTime,.02);setTimeout(()=>{try{o.disconnect()}catch(e){}},250);this.fresh()}};
 const midi=(i,a)=>pitch(i,a)+12;   /* pitch(): C4 = 48 */
 const nameOct=(i,a)=>LET[i%7]+SYM[a]+Math.floor(i/7);
-const HALT=[];   /* stop any playback or exam timer when the tab changes */
+const HALT=[()=>AU.stop()];   /* stop any playback or exam timer when the tab changes */
 const cap=w=>w[0].toUpperCase()+w.slice(1);
 const ICO=n=>`<i class="fa-duotone fa-light fa-${n} fa-fw ico" aria-hidden="true"></i>`;
 
