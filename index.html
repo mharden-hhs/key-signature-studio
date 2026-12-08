@@ -573,7 +573,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.7 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.7.1 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1838,21 +1838,28 @@ function dictCtl(p,o){
     $(p+'-prac').classList.toggle('d-none',S.mode!=='practice');$(p+'-exam').classList.toggle('d-none',S.mode!=='exam');
     if(go._p!==S.playing){go._p=S.playing;go.innerHTML=ICO(S.playing?'stop':'play')+`<span>${S.playing?'Stop':'Play'}</span>`}
     go.setAttribute('aria-label',S.playing?'Stop':'Play the whole '+o.what);
-    ex.classList.toggle('d-none',S.phase==='play'||S.phase==='wait'||S.phase==='done');
+    ex.classList.toggle('d-none',S.phase!=='idle');
     ex.querySelector('span').textContent=S.n?`Continue with playing ${S.n+1} of ${N}`:`Start playing 1 of ${N}`;
-    skip.classList.toggle('d-none',S.phase!=='wait');
+    skip.classList.toggle('d-none',S.phase!=='wait'&&S.phase!=='final');
+    skip.lastChild.textContent=S.phase==='final'?"I'm finished":'Play it now';
     stEl.innerHTML=S.phase==='play'?`<b>Playing ${S.n} of ${N}…</b>`:S.phase==='wait'?`Pause. Playing ${S.n+1} of ${N} starts in <b>${mm(S.left)}</b>.`:
-      S.phase==='done'?`<b>All ${N} playings are done.</b> Finish your answer, then check it.`:
-      S.n?`Paused after playing ${S.n} of ${N}.`:`${N} playings, as on the exam: a 30-second pause after the first, then 1-minute pauses.`}
-  function halt(){AU.stop();clearInterval(S.iv);S.playing=false;if(S.phase==='play'||S.phase==='wait')S.phase='idle';paint()}
+      S.phase==='final'?`All ${N} playings are done. Time to finish your answer: <b>${mm(S.left)}</b>.`:
+      S.phase==='review'?`<b>Time is up.</b> Here is the ${o.what} once more. Check your answer as you listen.`:
+      S.phase==='done'?`<b>Time is up.</b> Check your answer.`:
+      S.n?`Paused after playing ${S.n} of ${N}.`:`${N} playings, as on the exam: a 30-second pause after the first, then a 1-minute pause after each of the others, including the last. When time is up, you hear it once more.`}
+  /* stopping during the final minute or the review playing ends the exam; earlier it pauses it */
+  function halt(){AU.stop();clearInterval(S.iv);S.playing=false;if(S.phase==='play'||S.phase==='wait')S.phase='idle';else if(S.phase==='final'||S.phase==='review')S.phase='done';paint()}
+  /* time is up: one more playing to check the answer against */
+  function review(){clearInterval(S.iv);S.phase='review';paint();AU.play(o.full(true),()=>{S.phase='done';paint()})}
   function once(){clearInterval(S.iv);S.phase='play';S.n++;paint();
-    AU.play(o.full(true),()=>{if(S.n>=N){S.phase='done';paint();return}
-      S.phase='wait';S.left=S.n===1?30:60;paint();
-      S.iv=setInterval(()=>{S.left--;if(S.left<=0)once();else paint()},1000)})}
+    AU.play(o.full(true),()=>{const last=S.n>=N;
+      /* as on the exam: 30 seconds after the first playing, then a minute after each of the others, the last one included */
+      S.phase=last?'final':'wait';S.left=S.n===1?30:60;paint();
+      S.iv=setInterval(()=>{S.left--;if(S.left<=0)last?review():once();else paint()},1000)})}
   go.onclick=()=>{if(S.playing){halt();return}S.playing=true;paint();if(!AU.play(o.full(true),()=>{S.playing=false;paint()})){S.playing=false;paint()}};
   $(p+'-tonic').onclick=()=>{S.playing=false;AU.play(o.tonic(),()=>{});paint()};
   $(p+'-prac').querySelectorAll('.dict-x').forEach(b=>b.onclick=()=>{S.playing=true;paint();AU.play(o.extra(b.dataset.x),()=>{S.playing=false;paint()})});
-  ex.onclick=once;skip.onclick=once;
+  ex.onclick=once;skip.onclick=()=>S.phase==='final'?review():once();
   seg(p+'-lmode',()=>S.mode,m=>{halt();S.mode=m;S.n=0;S.phase='idle';paint();o.onMode&&o.onMode(m)});
   HALT.push(halt);
   paint();
@@ -2223,7 +2230,7 @@ function mdGrade(mel,notes){
   </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
     <h3 class="ks-h">Harmonic dictation</h3>
     <p class="mb-0">Hear a four-part progression. Write the soprano and bass, then name every chord with a Roman numeral and its inversion figures.</p>
-    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> nine chords in four parts. You write only the soprano and bass.</li><li><b>Given:</b> the soprano and bass notes of the first chord and its Roman numeral.</li><li><b>Playings:</b> four, with a 30-second pause after the first and 1-minute pauses after the rest.</li><li><b>Numerals:</b> each chord gets a Roman numeral and Arabic figures for its inversion.</li><li><b>What to expect:</b> nearly every progression has a cadential 6/4 (I6/4–V). The second question usually adds an applied chord such as V6/5/V or V4/2/IV, and often ends with a deceptive (V–vi) or half cadence.</li></ul></div>
+    <div class="tip"><h3>On the AP Exam</h3><ul><li><b>Length:</b> nine chords in four parts. You write only the soprano and bass.</li><li><b>Given:</b> the soprano and bass notes of the first chord and its Roman numeral.</li><li><b>Playings:</b> four, with a 30-second pause after the first and 1-minute pauses after the rest. The last minute is your time to finish.</li><li><b>Numerals:</b> each chord gets a Roman numeral and Arabic figures for its inversion.</li><li><b>What to expect:</b> nearly every progression has a cadential 6/4 (I6/4–V). The second question usually adds an applied chord such as V6/5/V or V4/2/IV, and often ends with a deceptive (V–vi) or half cadence.</li></ul></div>
     <div class="tip"><h3>A Listening Plan</h3><ul><li><b>Playing 1:</b> the bass line, as scale degrees.</li><li><b>Playing 2:</b> the soprano line. Listen for the cadence at the end.</li><li><b>Playing 3:</b> Roman numerals. The bass note narrows the choices and the soprano confirms one.</li><li><b>Playing 4:</b> check inversions, the cadence, and any chord you are unsure of.</li></ul></div>
     <div class="tip"><h3>Bass Notes and Likely Chords</h3><div class="scroll"><table class="table ref mb-0"><thead><tr><th>Bass</th><th style="text-align:left">Likely chords</th></tr></thead><tbody>
       <tr><td><span class="sd">1</span></td><td style="text-align:left">I</td></tr>
