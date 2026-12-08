@@ -200,6 +200,14 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .stk-head h3{font-size:20px;margin:0}.stk-key{font-weight:400;color:var(--bs-secondary-color)}
 .stk-minor{color:var(--bad);font-weight:700}
+/* raise / lower buttons beside each member; an altered member is shaded light red */
+.stk-alt{width:30px;min-height:36px;padding:0;font-size:18px;line-height:1;border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-body-bg);color:var(--ink)}
+.stk-alt:hover:not(:disabled){background:var(--panel)}.stk-alt:disabled{opacity:.4}
+.stk-alt:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.stk-alter .stk-row{gap:6px}.stk-alter .stk-row span{width:34px}.stk-alter .stk-row em{width:30px}
+.stk-row.altd .stk-mem,.stk-row.altd.root .stk-mem{background:var(--bs-danger-bg-subtle);border-color:var(--bs-danger-border-subtle);color:var(--bs-danger-text-emphasis)}
+.stk-alter .stk-body{grid-template-columns:minmax(210px,1fr) minmax(150px,1fr);max-width:540px}
+.stk.stk-alter{container-type:inline-size}@container (max-width:470px){.stk-alter .stk-body{grid-template-columns:1fr}}
 .stk-roots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
 .stk-roots .btn{padding:0;font-size:18px;min-height:40px}
 .stk-body{display:grid;grid-template-columns:minmax(130px,1fr) minmax(150px,1.3fr);gap:14px;align-items:center;max-width:500px;margin:0 auto}
@@ -619,7 +627,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.2.1 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1037,10 +1045,11 @@ const stackHTML=(id,size,title='Chord Stack',intro='Tap the root. Each chord mem
  <p class="stk-skip" aria-hidden="true"></p><div class="stk-inv" aria-live="polite"></div></div>`;
 /* give a chord stack the key of the current example */
 function stackKey(id,s,minor){const el=$(id);if(el&&el._key)el._key(s,!!minor)}
-function stackInit(id,size){
-  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false,acc:l=>0,off:false};
+function stackInit(id,size,alter=false){
+  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false,acc:l=>0,off:false,alt:[0,0,0,0]};
+  if(alter)el.classList.add('stk-alter');
   const names=['Root','3rd','5th','7th'],LN=l=>nn(l,S.acc(l));
-  const setKey=(label,minor,accf,sig)=>{if(sig===el.dataset.keyed)return;el.dataset.keyed=sig;S.minor=minor;S.acc=accf;S.off=false;
+  const setKey=(label,minor,accf,sig)=>{if(sig===el.dataset.keyed)return;el.dataset.keyed=sig;S.minor=minor;S.acc=accf;S.off=false;S.alt=[0,0,0,0];
     el.querySelector('.stk-key').textContent='· '+label;
     el.querySelector('.stk-minor').textContent=minor?'In minor, raise the leading tone yourself: it is not in the key signature.':'';
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{b.textContent=LN(+b.dataset.l);b.disabled=false});draw()};
@@ -1049,29 +1058,36 @@ function stackInit(id,size){
   el._keyRoot=(T,minor,label)=>{const st=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
     setKey(label||`${nn(T.l,T.a)} ${minor?'minor':'major'}`,minor,l=>{const d=(l-T.l+7)%7;return((PC[T.l]+T.a+st[d]-PC[l])%12+18)%12-6},T.l+'|'+T.a+'|'+minor+'|'+label)};
   /* no key yet: the root buttons wait, with a message in the heading */
-  el._off=msg=>{S.off=true;S.l=null;S.b=null;el.dataset.keyed='';el.querySelector('.stk-key').textContent='· '+msg;el.querySelector('.stk-minor').textContent='';
+  el._off=msg=>{S.off=true;S.l=null;S.b=null;S.alt=[0,0,0,0];el.dataset.keyed='';el.querySelector('.stk-key').textContent='· '+msg;el.querySelector('.stk-minor').textContent='';
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{b.textContent=LET[+b.dataset.l];b.disabled=true});draw()};
-  el._clear=()=>{S.l=null;S.b=null;draw()};
+  el._clear=()=>{S.l=null;S.b=null;S.alt=[0,0,0,0];draw()};
   el._root=()=>S.l==null?null:{l:S.l,a:S.acc(S.l),tones:[0,2,4].map(o=>{const l=(S.l+o)%7;return{l,a:S.acc(l)}})};
   function draw(){
     const n=S.n,ls=S.l==null?null:[0,2,4,6].slice(0,n).map(o=>(S.l+o)%7);
     if(S.b!=null&&S.b>=n)S.b=null;
-    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?LN(ls[k]):'?',bs=S.b===k;
-      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}"><span>${nm}</span><button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button><em>${bs?'bass':''}</em></div>`}).reverse().join('');
+    /* a member's accidental: the key's, plus any raise or lower the student added (alter stacks only) */
+    const A=k=>Math.max(-2,Math.min(2,S.acc(ls[k])+(S.alt[k]||0))),MN=k=>nn(ls[k],A(k)),names4=()=>ls.map((_,k)=>MN(k));
+    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?MN(k):'?',bs=S.b===k,al=ls&&S.alt[k],
+      ab=(d,sym,verb)=>alter?`<button type="button" class="stk-alt" data-k="${k}" data-d="${d}"${ls?'':' disabled'} aria-label="${verb} the ${MEM[k]}${ls?` (${L})`:''} a half step">${sym}</button>`:'';
+      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,'♭','Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button>${ab(1,'♯','Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
     const sv=el.querySelector('svg'),inv=el.querySelector('.stk-inv');
-    if(ls){const i0=29+(S.l+6)%7;staff(sv,{clef:'treble',bot:104,chord:ls.map((l,k)=>({i:i0+2*k,show:S.acc(l)||null}))});
+    if(ls){const i0=29+(S.l+6)%7,N=names4();staff(sv,{clef:'treble',bot:104,chord:ls.map((l,k)=>({i:i0+2*k,show:A(k)||(S.alt[k]?0:null)}))});
       if(S.b!=null){const cy=104-(i0+2*S.b-30)*SP;sv.insertAdjacentHTML('beforeend',`<circle class="stk-ring" cx="148" cy="${cy}" r="14.5"/>`)}
-      el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+ls.map(LN).join(' ');
-      el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>{const L=LN((S.l+k)%7);return k%2?`<i>${L}</i>`:L}).join(' ');
-      sv.setAttribute('aria-label','Chord stack on a staff: '+ls.map(LN).join(' ')+(S.b!=null?`, with ${LN(ls[S.b])} circled as the bass`:''));
+      el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+N.join(' ');
+      el.querySelector('.stk-skip').innerHTML=Array.from({length:2*n-1},(_,k)=>k%2?`<i>${LN((S.l+k)%7)}</i>`:N[k/2]).join(' ');
+      sv.setAttribute('aria-label','Chord stack on a staff: '+N.join(' ')+(S.b!=null?`, with ${N[S.b]} circled as the bass`:''));
       if(S.b==null)inv.innerHTML='<span class="text-body-secondary">Which note is in the bass? Tap it in the stack to circle it.</span>';
-      else{const k=S.b,f=(n===3?FIG3:FIG4)[k],up=[...ls.slice(k),...ls.slice(0,k)].map(LN).join(' ');
-        inv.innerHTML=`<div><b>${LN(ls[k])}</b> (the ${MEM[k]}) is in the bass: <b>${(n===3?INV3:INV4)[k]}</b>, figure ${f?rnHTML({r:'',f}):'none (5 3)'}</div><div class="text-body-secondary">From the bass up: ${up}</div>`}}
+      else{const k=S.b,f=(n===3?FIG3:FIG4)[k],up=[...N.slice(k),...N.slice(0,k)].join(' ');
+        inv.innerHTML=`<div><b>${N[k]}</b> (the ${MEM[k]}) is in the bass: <b>${(n===3?INV3:INV4)[k]}</b>, figure ${f?rnHTML({r:'',f}):'none (5 3)'}</div><div class="text-body-secondary">From the bass up: ${up}</div>`}}
     else{staff(sv,{clef:'treble',bot:104});el.querySelector('.stk-cap').textContent=S.off?'Build the target chord first':'Pick a root to build the stack';el.querySelector('.stk-skip').innerHTML='&nbsp;';inv.innerHTML=''}
   }
-  el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const l=+b.dataset.l;if(l!==S.l)S.b=null;S.l=l;draw();el._onRoot&&el._onRoot()}};
-  el.querySelector('.stk-ladder').onclick=e=>{const b=e.target.closest('.stk-mem');if(b&&!b.disabled){const k=+b.dataset.k;S.b=S.b===k?null:k;draw()}};
+  el.querySelector('.stk-roots').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){const l=+b.dataset.l;if(l!==S.l){S.b=null;S.alt=[0,0,0,0]}S.l=l;draw();el._onRoot&&el._onRoot()}};
+  el.querySelector('.stk-ladder').onclick=e=>{const a=e.target.closest('.stk-alt');
+    /* raise or lower a member a half step from its key-signature spelling (within a double sharp or flat) */
+    if(a&&!a.disabled){const k=+a.dataset.k,d=+a.dataset.d,cur=S.acc((S.l+2*k)%7)+S.alt[k];if(Math.abs(cur+d)<=2){S.alt[k]+=d;draw()}
+      el.querySelector(`.stk-alt[data-k="${k}"][data-d="${d}"]`)?.focus();return}
+    const b=e.target.closest('.stk-mem');if(b&&!b.disabled){const k=+b.dataset.k;S.b=S.b===k?null:k;draw()}};
   if(size==='both')seg(id+'-sz',()=>String(S.n),v=>{S.n=+v;draw()});
   draw()}
 function chordView(p,size,title){
@@ -2428,7 +2444,7 @@ function mdGrade(mel,notes){
     <div class="fb" id="${p}-fb" aria-live="polite"></div>
   </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
     ${stackHTML(p+'-tstk',3,'1 · Target Chord','Tap the root of the chord after the slash, spelled in the key of the exercise. Its root becomes the temporary tonic.')}
-    <div class="mt-3">${stackHTML(p+'-stk','both','2 · Secondary Chord','Now spell V or vii° in the key of the target: this stack uses the target\'s key signature. Tap the root (a 5th above the target for V, a half step below for vii°).')}</div>
+    <div class="mt-3">${stackHTML(p+'-stk','both','2 · Secondary Chord','Now spell V or vii° in the key of the target: this stack uses the target\'s key signature. Tap the root (a 5th above the target for V, a half step below for vii°). Use ♭ and ♯ beside a member to lower or raise it.')}</div>
     <h3 class="ks-h">Secondary functions</h3>
     <p class="mb-0">The dominant pulls to the tonic more strongly than any other chord. Composers borrow that pull to point at other chords in the key: any major or minor triad can get its own dominant or leading-tone chord, and for a moment it sounds like a tonic. This is <b>tonicization</b>, a temporary home away from home, like a hotel on a road trip. It is brief, has no cadence of its own, and does not change the key.</p>
     <p class="mt-2 mb-0">The chord that does the pointing is a <b>secondary</b> (or <b>applied</b>) chord. Its symbol names the chord, then the target after a slash: V7/V means "V7 of V". Secondary chords may be triads or seventh chords, and they nearly always need accidentals.</p>
@@ -2443,7 +2459,7 @@ function mdGrade(mel,notes){
     <div class="tip"><h3>Part Writing Secondary Chords</h3><ul><li><b>Treat it like the real thing:</b> a secondary dominant follows the rules of a dominant chord, and a secondary leading-tone chord the rules of a leading-tone chord.</li><li><b>Tendency tones:</b> never double the temporary leading tone. It rises to the target's root, and the chordal seventh falls by step.</li><li><b>Root position into root position:</b> a complete V7/x into its target can force parallels; leave out the fifth of one chord, as in a PAC.</li><li><b>Chromatic lines:</b> keep a note and its altered form in the same voice (F to F♯ in the tenor), not split between two voices.</li><li><b>Before it:</b> IV, ii and ii6 make smooth approaches, as do I and vi.</li></ul></div>
     <div class="tip"><h3>On the AP Exam</h3>Several multiple-choice questions involve secondary chords. They also appear in one of the harmonic dictation questions (3 or 4) and in free-response Questions 6 and 7. Practice them under <a href="#harmonic-dictation">Harmonic Dictation</a> and <a href="#part-writing">Part Writing</a>.</div>
   </div></div></div></div>`;
-  stackInit(p+'-tstk',3);stackInit(p+'-stk','both');
+  stackInit(p+'-tstk',3);stackInit(p+'-stk','both',true);
   /* the target stack sets the key of the secondary stack: the key of the triad built there (as the triad stands in this key,
      with the raised leading tone in minor). A diminished triad cannot be a temporary tonic. */
   $(p+'-tstk')._onRoot=()=>{const r=$(p+'-tstk')._root(),S2=$(p+'-stk');if(!r||!st.key)return;
