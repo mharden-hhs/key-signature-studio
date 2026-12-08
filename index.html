@@ -190,7 +190,9 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .legend{font-size:14px;color:var(--soft);margin:12px 0 0}
 /* Roman numerals and figures in a serif, as on the AP Exam and in printed music */
 :root{--rnf:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif}
-.rn,.rnt{font-family:var(--rnf)}.rn{font-weight:700;white-space:nowrap}.rnt{font-weight:600}
+.rn,.rnt{font-family:var(--rnf)}
+/* figures stacked inside running text keep the text's own face and weight */
+.rnt-done .rn.rnt{font-family:inherit;font-weight:inherit}.rn{font-weight:700;white-space:nowrap}.rnt{font-weight:600}
 .staff .rnl{font-family:var(--rnf);font-weight:700}
 .pw-rn select,.hd-c select{font-family:var(--rnf)}
 /* °, ø and + as small superscripts beside the numeral, wherever a Roman numeral appears */
@@ -631,7 +633,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4.1 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4.2 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -2876,6 +2878,20 @@ function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?loca
   /* a dropdown's toggle is highlighted when one of its items is the current tab */
   document.querySelectorAll('#nav-links .dropdown').forEach(d=>d.querySelector('.dropdown-toggle').classList.toggle('active',!!d.querySelector('.dropdown-item.active')));}
 window.addEventListener('hashchange',route);
+/* inversion figures written in text (V6/5/ii, ii6/5, cadential 6/4) are stacked, never shown like fractions.
+   Runs on the page once and then on anything added later (feedback, results). Only 6/5, 4/3, 4/2 and 6/4 are figure
+   pairs here; meters such as 4/4 and 6/8 are left alone. Scripts, styles, SVG and form controls are skipped. */
+const FIGRX=/([IViv]+[°ø+]?)?(6\/5|4\/3|4\/2|6\/4)/g;
+function stackFigs(root){
+  if(!root||root.nodeType!==1&&root.nodeType!==3)return;
+  const skip=n=>n.closest&&n.closest('script,style,svg,select,option,textarea,input,.rn,.rnt-done');
+  const walk=root.nodeType===3?[root]:(()=>{const out=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))out.push(n);return out})();
+  walk.forEach(t=>{const p=t.parentElement;if(!p||skip(p)||!/(6\/5|4\/3|4\/2|6\/4)/.test(t.data))return;FIGRX.lastIndex=0;
+    const span=document.createElement('span');span.className='rnt-done';
+    span.innerHTML=t.data.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(FIGRX,(m,r,f)=>`<span class="rn rnt">${r||''}${figHTML(f.replace('/',''))}</span>`);
+    p.replaceChild(span,t)})}
+stackFigs(document.body);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(stackFigs))).observe(document.body,{childList:true,subtree:true});
 /* ---------- landing page: the nav menus as cards, one per area, each exercise with a line about it ---------- */
 const HM_DESC={notes:'Name notes in treble, bass, alto and tenor clefs, on the staff and on ledger lines.',
   rhythm:'Read rhythms in simple and compound meter with Takadimi syllables.',
