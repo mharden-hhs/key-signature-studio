@@ -614,7 +614,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.1 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.2 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -2840,6 +2840,7 @@ links.forEach(a=>a.addEventListener('click',()=>{const c=$('nav-links');if(c.cla
 /* reset all scores: clears saved scores for every tab, then redraws each score row */
 $('reset-go').onclick=()=>{S={};try{localStorage.removeItem('kss')}catch(e){}
   Object.keys(TV).forEach(k=>{if($(k+'-score'))drawScore(k)});
+  homeDraw();
   const m=$('reset-modal');if(window.bootstrap)bootstrap.Modal.getOrCreateInstance(m).hide();
   const d=$('reset-done');d.textContent='Scores reset.';clearTimeout(d._t);d._t=setTimeout(()=>d.textContent='',4000)};
 drawCircle();drawDetail();nkNew();wsNew();bsNew();route();
