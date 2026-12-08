@@ -627,7 +627,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3.1 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1066,7 +1066,8 @@ function stackInit(id,size,alter=false){
     const n=S.n,ls=S.l==null?null:[0,2,4,6].slice(0,n).map(o=>(S.l+o)%7);
     if(S.b!=null&&S.b>=n)S.b=null;
     /* a member's accidental: the key's, plus any raise or lower the student added (alter stacks only) */
-    const A=k=>Math.max(-2,Math.min(2,S.acc(ls[k])+(S.alt[k]||0))),MN=k=>nn(ls[k],A(k)),names4=()=>ls.map((_,k)=>MN(k));
+    /* a note moved off a key-signature sharp or flat onto its natural is written with ♮, as it would be on the staff */
+    const A=k=>Math.max(-2,Math.min(2,S.acc(ls[k])+(S.alt[k]||0))),MN=k=>A(k)===0&&S.acc(ls[k])!==0?LET[ls[k]]+'♮':nn(ls[k],A(k)),names4=()=>ls.map((_,k)=>MN(k));
     el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?MN(k):'?',bs=S.b===k,al=ls&&S.alt[k],
       ab=(d,sym,verb)=>alter?`<button type="button" class="stk-alt" data-k="${k}" data-d="${d}"${ls?'':' disabled'} aria-label="${verb} the ${MEM[k]}${ls?` (${L})`:''} a half step">${sym}</button>`:'';
       return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,'♭','Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button>${ab(1,'♯','Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
