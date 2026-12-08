@@ -13,7 +13,7 @@ set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{a
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <script src="https://kit.fontawesome.com/824e8933b1.js" crossorigin="anonymous" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Noto+Music&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300&family=Noto+Music&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday learning tool for AP Music Theory students, clear and encouraging
    IDEA a theory workbook page: engraved staves, the circle of fourths, a keyboard strip
@@ -111,7 +111,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .staff .g{font-family:"Noto Music","Bravura","Apple Symbols",serif}
 .staff .you{fill:var(--sel)}
 .staff .okc{fill:var(--ok)}.staff .badc{fill:var(--bad)}
-.staff .figt{font:700 20px var(--lato);fill:var(--ink)}
+.staff .figt{font:700 20px var(--rnf);fill:var(--ink)}
 .staff .step{font:700 13px var(--lato);fill:var(--soft)}
 .staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
 .big{font-weight:700;font-family:var(--lato);font-size:clamp(34px,5vw,48px);line-height:1.05}
@@ -188,7 +188,11 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .kb .b.on{border:3px solid #211d28}
 .pattern{font:700 15px var(--lato);letter-spacing:.04em}
 .legend{font-size:14px;color:var(--soft);margin:12px 0 0}
-.rn{font-weight:700;white-space:nowrap}
+/* Roman numerals and figures in a serif, as on the AP Exam and in printed music */
+:root{--rnf:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif}
+.rn,.rnt{font-family:var(--rnf)}.rn{font-weight:700;white-space:nowrap}.rnt{font-weight:600}
+.staff .rnl{font-family:var(--rnf);font-weight:700}
+.pw-rn select,.hd-c select{font-family:var(--rnf)}
 /* °, ø and + as small superscripts beside the numeral, wherever a Roman numeral appears */
 .rn .qs{font-size:.62em;vertical-align:.62em;line-height:0;margin-right:.04em}
 .fg{display:inline-flex;flex-direction:column;font-size:.5em;line-height:1;vertical-align:.38em;margin-left:.08em;text-align:center}
@@ -627,7 +631,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3.2 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -744,7 +748,7 @@ function staff(svg,o){
     for(let L=10;L<=hi;L+=2)h+=`<line class="ln" x1="${cx-14}" x2="${cx+14+wd}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
     ch.forEach(n=>{h+=`<ellipse class="${n.cls||''}" cx="${cx+n.dx}" cy="${y(n.i)}" rx="9.5" ry="7" style="fill:none;stroke-width:3.2"/>`});
     const cols=[];[...ch].reverse().forEach(n=>{if(n.show==null)return;let c=0;while((cols[c]||[]).some(j=>Math.abs(j-n.i)<6))c++;(cols[c]=cols[c]||[]).push(n.i);h+=acc(n.show,cx-26-c*15,y(n.i),n.cls)});
-    if(lab)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(lab)}</text>`;
+    if(lab)h+=`<text class="step rnl" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(lab)}</text>`;
     if(figs){const fy=Math.max(bot+36,y(ch[0].i)+32);figs.forEach((r,k)=>{const fx=cx+4,yy=fy+k*21,t=r.t??r;h+=`<text class="figt" x="${fx}" y="${yy}" text-anchor="middle">${t}</text>`;
       if(r.sl){const dx=t.length>1?-4:0;h+=r.sl==='back'?`<line x1="${fx+dx-6}" y1="${yy-15}" x2="${fx+dx+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`:`<line x1="${fx+dx-6}" y1="${yy+1}" x2="${fx+dx+6}" y2="${yy-15}" stroke="var(--ink)" stroke-width="2"/>`}})}
   };
@@ -1027,6 +1031,8 @@ const rnHTML=p=>`<span class="rn">${p.r.replace(/[°ø+]/g,'<span class="qs">$&<
 /* the same superscript in staff labels (SVG text, 17px): raise the symbol, then drop back for the figures */
 function svgQ(t){t=String(t??'');const i=t.search(/[°ø+]/);if(i<0)return t;const rest=t.slice(i+1);
   return`${t.slice(0,i)}<tspan dy="-6" style="font-size:11px">${t[i]}</tspan>${rest?`<tspan dy="6">${rest}</tspan>`:''}`}
+/* a Roman numeral inside a sentence: same text, serif face */
+const rnT=p=>`<span class="rnt">${rnText(p)}</span>`;
 const rnText=p=>p.r+(p.f.length===2?p.f[0]+'/'+p.f[1]:p.f)+(p.of?'/'+p.of:'');
 /* stack notes upward from the bass; returns staff indices */
 function stackIdx(ns,clef){let prev=null;return ns.map(n=>{
@@ -1150,7 +1156,7 @@ function chordView(p,size,title){
   $(p+'-chips').onclick=e=>{const b=e.target.closest('button');if(!b||st.done)return;const n=st.notes[+b.dataset.k],cyc=[0,1,-1,2,-2];n.a=cyc[(cyc.indexOf(n.a)+1)%5];draw();$(p+'-chips').querySelector(`[data-k="${b.dataset.k}"]`)?.focus()};
   $(p+'-undo').onclick=()=>{if(st.done)return;st.notes.pop();draw()};
   function explain(){
-    const names=t=>t.map(x=>nn(x.l,x.a)).join(' '),ex=`${rnText(st.rn)} in ${keyName(st.s,st.minor)}`;
+    const names=t=>t.map(x=>nn(x.l,x.a)).join(' '),ex=`${rnT(st.rn)} in ${keyName(st.s,st.minor)}`;
     let t=`${ex}: ${names(st.tones)}, ${art(st.q[0])} ${st.q[0]} ${size===3?'triad':'chord'}. ${(size===3?INV3:INV4)[st.inv0][0].toUpperCase()+(size===3?INV3:INV4)[st.inv0].slice(1)} puts the ${MEM[st.inv0]}, ${nn(st.ans[0].l,st.ans[0].a)}, in the bass: ${names(st.ans)}.`;
     const lt=st.minor&&st.tones.find(x=>x.l===(parse(st.key).l+6)%7);if(lt)t+=` Harmonic minor raises the 7th degree to ${nn(lt.l,lt.a)}.`;
     return t;
@@ -1498,7 +1504,7 @@ function satb(svg,o){
       const sh=n=>n.a!==kSig(o.s,n.l)?n.a:null,s1=sh(hi),s2=sh(lo);
       if(s1!=null)h+=acc(s1,cx-26,y(hi.i),hi.cls);
       if(s2!=null)h+=acc(s2,cx-26-(s1!=null&&hi.i-lo.i<6?15:0),y(lo.i),lo.cls)});
-    if(o.labels)h+=`<text class="step" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(o.labels[k])}</text>`});
+    if(o.labels)h+=`<text class="step rnl" x="${cx+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(o.labels[k])}</text>`});
   svg.innerHTML=h;
   svg.querySelectorAll('ellipse').forEach(e=>{const c=e.getAttribute('class');e.style.stroke=c?`var(--${c==='you'?'sel':c==='okc'?'ok':'bad'})`:'var(--ink)'});
 }
@@ -1568,7 +1574,7 @@ function satb(svg,o){
         if(a.sev&&x.m===3)notes.push(`the chordal seventh ${nm(x)} in the ${VOICE[k]} falls to ${nm(y)}`)});
       const held=[0,1,2].filter(k=>va.v[k].p===vb.v[k].p);
       if(held.length)notes.push(held.length===1?`the ${VOICE[held[0]]} holds the common tone ${nm(va.v[held[0]])}`:`the ${held.map(k=>VOICE[k]).join(' and ')} hold common tones`);
-      if(st.cad===3&&vb.c[1]===2)notes.push(`the ${rnText(b.rn)} chord doubles its third (${nm(b.tones[1])}), the usual result when the leading tone rises`);
+      if(st.cad===3&&vb.c[1]===2)notes.push(`the ${rnT(b.rn)} chord doubles its third (${nm(b.tones[1])}), the usual result when the leading tone rises`);
       if(!vb.c[2]&&!b.sev)notes.push(`after the complete V7 the tonic chord has three roots and a third, which the CED allows`);
       return `${t} Voice leading: ${notes.length?notes.join('; ')+', and':''} no parallel fifths or octaves.`}
     return `${inv?`The bass is ${nm(st.ans[0])}, but stacked in thirds the root is ${nm(r)}`:`The root is ${nm(r)}`}, scale degree ${st.deg+1} of ${keyName(st.s,st.minor)}: the <b>${DEGN[st.deg].toLowerCase()}</b>. The chord is ${rnHTML(st.rn)} (${st.tones.map(nm).join(' ')}), ${art(st.q[0])} ${st.q[0]} ${st.size===3?'triad':'chord'}${inv?` with the ${MEM[inv]} in the bass`:''}. <b>${FUNN[FUN[st.deg]]} function</b>: ${WHY[st.deg]}`}
@@ -1606,9 +1612,9 @@ function pwGrade(chs,notes,o){
     const gv=o.given&&o.given[k]&&o.given[k].every(Boolean);
     if(v.some(n=>!n))e.push(`needs all four voices (${VN.filter((_,j)=>!v[j]).join(', ')} missing)`);
     else{const mem=v.map(n=>memOf(ch,n));
-      mem.forEach((m,j)=>{if(m<0){e.push(`${nm(v[j])} in the ${VN[j]} is not in ${rnText(ch.rn)} (${ch.tones.map(tn).join(' ')})`);mark(k,j)}});
+      mem.forEach((m,j)=>{if(m<0){e.push(`${nm(v[j])} in the ${VN[j]} is not in ${rnT(ch.rn)} (${ch.tones.map(tn).join(' ')})`);mark(k,j)}});
       if(!e.length){const c=[0,0,0,0];mem.forEach(m=>c[m]++);
-        if(mem[3]!==ch.inv){e.push(`the bass should be the ${MEM[ch.inv]} of ${rnText(ch.rn)}, ${tn(ch.tones[ch.inv])}`);mark(k,3)}
+        if(mem[3]!==ch.inv){e.push(`the bass should be the ${MEM[ch.inv]} of ${rnT(ch.rn)}, ${tn(ch.tones[ch.inv])}`);mark(k,3)}
         if(!c[0])e.push(`the root (${tn(ch.tones[0])}) is missing`);
         if(!c[1])e.push(`the third (${tn(ch.tones[1])}) is missing`);
         if(ch.sev&&!c[3])e.push(`the seventh (${tn(ch.tones[3])}) is missing`);
@@ -1690,7 +1696,7 @@ function pwEditor(p){
           if(show)h+=acc(n.a,X-26-(dx?0:(hi&&lo&&Math.abs(hi.i-lo.i)<6&&v===vl2&&hi.a!==kSig(E.s,hi.i%7)?15:0)),ny,c||undefined)})});
       if(E.figs&&E.figs[k]){const fy=Yb+42;E.figs[k].forEach((r,j)=>{const t=r.t??r,yy=fy+j*21;h+=`<text class="figt" x="${X+4}" y="${yy}" text-anchor="middle">${t}</text>`;
         if(r.sl){const d=t.length>1?-4:0;h+=`<line x1="${X+4+d-6}" y1="${yy-15}" x2="${X+4+d+6}" y2="${yy+1}" stroke="var(--ink)" stroke-width="2"/>`}})}
-      if(E.labels)h+=`<text class="step" x="${X+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(E.labels[k])}</text>`});
+      if(E.labels)h+=`<text class="step rnl" x="${X+4}" y="${H-10}" text-anchor="middle" style="font-size:17px;fill:var(--ink)">${svgQ(E.labels[k])}</text>`});
     svg.innerHTML=h;
     $(p+'-voice').querySelectorAll('button').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('active',v===E.sel.v);b.setAttribute('aria-pressed',v===E.sel.v);b.disabled=E.locked||E.given.every(g=>g[v])});
     $(p+'-nudge').querySelectorAll('button').forEach(b=>{b.disabled=E.locked||E.given[E.sel.k]?.[E.sel.v]});
@@ -1748,9 +1754,9 @@ function pwResults(p,g,chs,extra){
   rows.push(`<tr><td>Chord spelling</td>${g.chords.map(c=>`<td>${c.given?'given':cell(c.pts)}</td>`).join('')}<td class="tot">${g.sp}/${g.spMax}</td></tr>`);
   rows.push(`<tr><td>Voice leading</td><td>—</td>${g.conns.map(c=>`<td>${c.pts}</td>`).join('')}<td class="tot">${g.vl}/${g.vlMax}</td></tr>`);
   const msgs=[];
-  g.chords.forEach((c,k)=>{if(c.errs.length)msgs.push(`<li><b>Chord ${k+1}</b> (${rnText(chs[k].rn)}): ${c.errs.join('; ')}.</li>`)});
+  g.chords.forEach((c,k)=>{if(c.errs.length)msgs.push(`<li><b>Chord ${k+1}</b> (${rnT(chs[k].rn)}): ${c.errs.join('; ')}.</li>`)});
   g.conns.forEach((c,k)=>{if(c.errs.length)msgs.push(`<li><b>Chords ${k+1}–${k+2}</b>: ${c.errs.join('; ')}.</li>`)});
-  if(g.rnMax)g.rn.forEach((x,k)=>{if(!x)msgs.push(`<li><b>Chord ${k+1}</b>: the Roman numeral is ${chs[k].c64?`I (cadential 6/4; V is also accepted)`:rnText(chs[k].rn).replace(/[0-9/]+$/,'')}.</li>`)});
+  if(g.rnMax)g.rn.forEach((x,k)=>{if(!x)msgs.push(`<li><b>Chord ${k+1}</b>: the Roman numeral is ${chs[k].c64?`I (cadential 6/4; V is also accepted)`:rnT(chs[k].rn).replace(/[0-9/]+$/,'')}.</li>`)});
   if(g.leapPenalty)msgs.push('<li>More than six leaps in the upper voices: 1 point off voice leading. Keep the upper voices smooth.</li>');
   if(g.conns.some(c=>c.skip))msgs.push('<li>Voice leading into and out of an incorrectly realized chord earns 0 points, as on the AP exam.</li>');
   if(extra)msgs.push(...extra.map(x=>`<li>${x}</li>`));
@@ -2388,7 +2394,7 @@ function mdGrade(mel,notes){
       const errs=[];
       if(!sOK)errs.push(sN?`the soprano is ${nameOct(sol[0].i,sol[0].a)}, not ${nameOct(sN.i,sN.a)}`:`the soprano is ${nameOct(sol[0].i,sol[0].a)}`);
       if(!bOK)errs.push(bN?`the bass is ${nn(sol[3].i%7,sol[3].a)}, not ${nn(bN.i%7,bN.a)}`:`the bass is ${nn(sol[3].i%7,sol[3].a)}`);
-      if(rOK<1)errs.push(`the chord is ${ch.c64?'a cadential 6/4 (I6/4 or V6/4)':rnText(ch.rn)}${rOK?' (the Roman numeral is right; check the figures)':''}`);
+      if(rOK<1)errs.push(`the chord is ${ch.c64?'a cadential 6/4 (I6/4 or V6/4)':rnT(ch.rn)}${rOK?' (the Roman numeral is right; check the figures)':''}`);
       if(errs.length)msgs.push(`<li><b>Chord ${k+1}:</b> ${errs.join('; ')}.</li>`)}
     const sum=a=>a.reduce((x,y)=>x+y,0),S=sum(rows.s),B=sum(rows.b),RN=sum(rows.r),max=3*(N-1),raw=S+B+RN;
     const tot=raw%1?(raw===max-.5?Math.floor(raw):Math.ceil(raw)):raw;
