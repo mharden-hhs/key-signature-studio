@@ -201,7 +201,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-head h3{font-size:20px;margin:0}.stk-key{font-weight:400;color:var(--bs-secondary-color)}
 .stk-minor{color:var(--bad);font-weight:700}
 /* raise / lower buttons beside each member; an altered member is shaded light red */
-.stk-alt{width:30px;min-height:36px;padding:0;font-size:18px;line-height:1;border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-body-bg);color:var(--ink)}
+.stk-alt{width:30px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-body-bg);color:var(--ink)}
 .stk-alt:hover:not(:disabled){background:var(--panel)}.stk-alt:disabled{opacity:.4}
 .stk-alt:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .stk-alter .stk-row{gap:6px}.stk-alter .stk-row span{width:34px}.stk-alter .stk-row em{width:30px}
@@ -627,7 +627,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3.1 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.3.2 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1045,6 +1045,9 @@ const stackHTML=(id,size,title='Chord Stack',intro='Tap the root. Each chord mem
  <p class="stk-skip" aria-hidden="true"></p><div class="stk-inv" aria-live="polite"></div></div>`;
 /* give a chord stack the key of the current example */
 function stackKey(id,s,minor){const el=$(id);if(el&&el._key)el._key(s,!!minor)}
+/* raise / lower arrows for the alteration buttons (drawn inline so they never depend on the icon kit) */
+const STK_ARR={up:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  dn:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function stackInit(id,size,alter=false){
   const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false,acc:l=>0,off:false,alt:[0,0,0,0]};
   if(alter)el.classList.add('stk-alter');
@@ -1070,9 +1073,9 @@ function stackInit(id,size,alter=false){
     const A=k=>Math.max(-2,Math.min(2,S.acc(ls[k])+(S.alt[k]||0))),MN=k=>A(k)===0&&S.acc(ls[k])!==0?LET[ls[k]]+'♮':nn(ls[k],A(k)),names4=()=>ls.map((_,k)=>MN(k));
     el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?MN(k):'?',bs=S.b===k,al=ls&&S.alt[k],
       ab=(d,sym,verb)=>alter?`<button type="button" class="stk-alt" data-k="${k}" data-d="${d}"${ls?'':' disabled'} aria-label="${verb} the ${MEM[k]}${ls?` (${L})`:''} a half step">${sym}</button>`:'';
-      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,'♭','Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button>${ab(1,'♯','Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
+      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,STK_ARR.dn,'Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button>${ab(1,STK_ARR.up,'Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
-    const sv=el.querySelector('svg'),inv=el.querySelector('.stk-inv');
+    const sv=el.querySelector('svg.stk-staff'),inv=el.querySelector('.stk-inv');
     if(ls){const i0=29+(S.l+6)%7,N=names4();staff(sv,{clef:'treble',bot:104,chord:ls.map((l,k)=>({i:i0+2*k,show:A(k)||(S.alt[k]?0:null)}))});
       if(S.b!=null){const cy=104-(i0+2*S.b-30)*SP;sv.insertAdjacentHTML('beforeend',`<circle class="stk-ring" cx="148" cy="${cy}" r="14.5"/>`)}
       el.querySelector('.stk-cap').textContent=(i0%2===0?'All lines':'All spaces')+': '+N.join(' ');
@@ -2445,7 +2448,7 @@ function mdGrade(mel,notes){
     <div class="fb" id="${p}-fb" aria-live="polite"></div>
   </div></div></div><div class="col-lg-6"><div class="card"><div class="card-body">
     ${stackHTML(p+'-tstk',3,'1 · Target Chord','Tap the root of the chord after the slash, spelled in the key of the exercise. Its root becomes the temporary tonic.')}
-    <div class="mt-3">${stackHTML(p+'-stk','both','2 · Secondary Chord','Now spell V or vii° in the key of the target: this stack uses the target\'s key signature. Tap the root (a 5th above the target for V, a half step below for vii°). Use ♭ and ♯ beside a member to lower or raise it.')}</div>
+    <div class="mt-3">${stackHTML(p+'-stk','both','2 · Secondary Chord','Now spell V or vii° in the key of the target: this stack uses the target\'s key signature. Tap the root (a 5th above the target for V, a half step below for vii°). Use the arrows beside a member to lower or raise it a half step.')}</div>
     <h3 class="ks-h">Secondary functions</h3>
     <p class="mb-0">The dominant pulls to the tonic more strongly than any other chord. Composers borrow that pull to point at other chords in the key: any major or minor triad can get its own dominant or leading-tone chord, and for a moment it sounds like a tonic. This is <b>tonicization</b>, a temporary home away from home, like a hotel on a road trip. It is brief, has no cadence of its own, and does not change the key.</p>
     <p class="mt-2 mb-0">The chord that does the pointing is a <b>secondary</b> (or <b>applied</b>) chord. Its symbol names the chord, then the target after a slash: V7/V means "V7 of V". Secondary chords may be triads or seventh chords, and they nearly always need accidentals.</p>
