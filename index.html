@@ -430,7 +430,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
   <div class="row g-4 align-items-start">
     <div class="col-lg-6"><div class="card"><div class="card-body">
       <div class="toolbar">
-        <select class="form-select" id="bs-pick" aria-label="Choose a scale"></select>
+        <div class="d-flex flex-wrap gap-2 align-items-center"><select class="form-select" id="bs-pick" aria-label="Choose a scale"></select><div class="btn-group seg" id="bs-clefseg" role="group" aria-label="Clef"></div></div>
         <div class="score" id="bs-score"></div>
       </div>
       <p class="text-body-secondary mb-0">Add accidentals to spell the major scale</p>
@@ -573,7 +573,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.7.1 · Last updated December 7, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 2.8 · Last updated December 7, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -596,6 +596,8 @@ const SYM={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
 const MAJI=[0,2,4,5,7,9,11,12],MINI=[0,2,3,5,7,8,11,12]; /* minor = harmonic minor (raised 7th) */
 const $=id=>document.getElementById(id);
 const BTN='btn btn-outline-secondary',SEGB='btn btn-outline-primary';
+/* clef choice for the scale builders; Both picks one at random each time */
+const CLEFSEG=[['treble','Treble'],['bass','Bass'],['both','Both']],pickClef=c=>c==='both'?(Math.random()<.5?'treble':'bass'):c;
 /* feedback box: k = 'good' | 'miss' | nothing (hide); uses Bootstrap alerts */
 const fbSet=(el,k,html)=>{el.className=k?'fb alert mt-3 mb-0 '+(k==='good'?'alert-success':'alert-danger'):'fb';if(html!=null)el.innerHTML=html};
 const parse=n=>({l:LET.indexOf(n[0].toUpperCase()),a:n[1]==='#'?1:n[1]==='b'?-1:0});
@@ -892,11 +894,12 @@ seg('ws-mode',()=>ws.mode,m=>{ws.mode=m;wsNew()});
 staff($('ws-ref1'),{clef:'treble',sig:sigList(7)});staff($('ws-ref2'),{clef:'treble',sig:sigList(-7)});
 
 /* ---------- Build the scale ---------- */
-let bs={pick:'random'};
+let bs={pick:'random',clefs:'both'};
+$('bs-clefseg').innerHTML=CLEFSEG.map(([m,t])=>`<button type="button" class="${SEGB}" data-m="${m}">${t}</button>`).join('');
 $('bs-pick').innerHTML='<option value="random">Random major scale</option>'+MAJ.map((k,i)=>`<option value="${k}">${keyName(i-7,false)}</option>`).join('');
 function bsNew(){tStart('bs');
   let key=bs.pick;if(key==='random'){do{key=rnd(MAJ)}while(key===bs.key&&bs.pick==='random')}
-  const clef=Math.random()<.5?'treble':'bass',ans=spell(key,false,clef);
+  const clef=pickClef(bs.clefs),ans=spell(key,false,clef);
   Object.assign(bs,{key,clef,ans,acc:ans.map((n,k)=>k===0||k===7?n.a:0),done:false});
   $('bs-prompt').textContent=keyName(MAJ.indexOf(key)-7,false);$('bs-clef').textContent='in the '+clef+' clef';fbSet($('bs-fb'));bsDraw();
 }
@@ -932,6 +935,7 @@ $('bs-check').onclick=()=>{if(bs.done)return;bs.done=true;const wrong=bs.ans.fil
 $('bs-show').onclick=()=>{tStop('bs');bs.acc=bs.ans.map(n=>n.a);bs.done=true;bsDraw();fbSet($('bs-fb'),'miss',`<b>Answer shown</b> (not scored). Try another scale.`)};
 $('bs-next').onclick=bsNew;
 $('bs-pick').onchange=e=>{bs.pick=e.target.value;bsNew()};
+seg('bs-clefseg',()=>bs.clefs,m=>{bs.clefs=m;bsNew()});
 
 /* ---------- Diatonic chords ---------- */
 const ROM=['I','II','III','IV','V','VI','VII'],FIG3=['','6','64'],FIG4=['7','65','43','42'];
@@ -2674,13 +2678,13 @@ const MN_FORM={natural:{name:'natural minor',top:'Sol Le Te Do · H W W',syl:['D
 /* spell() gives harmonic minor; the other forms change degree 7 (natural) or degree 6 (melodic) */
 function mnSpell(key,form,clef){return spell(key,true,clef).map((n,k)=>{const d=form==='natural'&&k===6?-1:form==='melodic'&&k===5?1:0;return{...n,a:n.a+d,p:n.p+d}})}
 const mnSteps=ns=>ns.slice(1).map((n,k)=>{const d=Math.abs(n.p-ns[k].p);return d===3?'A2':stepName(d)});
-let mn={mode:'build',form:'mix'};
+let mn={mode:'build',form:'mix',clefs:'both'};
 const MN_KEYS=MIN.slice(3,12);   /* f c g d a e b f# c#: up to four sharps or flats */
-$('mn-segs').innerHTML=segHTML('mn-mode','Exercise',[['build','Build'],['id','Identify']])+segHTML('mn-form','Form',[['natural','Natural'],['harmonic','Harmonic'],['melodic','Melodic'],['mix','Mix']]);
+$('mn-segs').innerHTML=segHTML('mn-mode','Exercise',[['build','Build'],['id','Identify']])+segHTML('mn-form','Form',[['natural','Natural'],['harmonic','Harmonic'],['melodic','Melodic'],['mix','Mix']])+segHTML('mn-clefseg','Clef',CLEFSEG);
 $('mn-choices').innerHTML=['natural','harmonic','melodic'].map(f=>`<button type="button" class="${BTN}" data-f="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('');
 function mnNew(){tStart('mn');
   let key,form;do{key=rnd(MN_KEYS);form=mn.form==='mix'||mn.mode==='id'?rnd(['natural','harmonic','melodic']):mn.form}while(key===mn.key&&form===mn.f);
-  const clef=Math.random()<.5?'treble':'bass',ans=mnSpell(key,form,clef),s=MIN.indexOf(key)-7;
+  const clef=pickClef(mn.clefs),ans=mnSpell(key,form,clef),s=MIN.indexOf(key)-7;
   Object.assign(mn,{key,f:form,clef,ans,s,acc:ans.map((n,k)=>k===0||k===7?n.a:0),done:false});
   const id=mn.mode==='id';
   $('mn-task').textContent=id?'Which form of minor is this?':'Add accidentals to spell the minor scale';
@@ -2713,6 +2717,7 @@ $('mn-choices').onclick=e=>{const b=e.target.closest('button');if(!b||mn.done)re
 $('mn-next').onclick=mnNew;
 seg('mn-mode',()=>mn.mode,m=>{mn.mode=m;$('mn-form').classList.toggle('d-none',m==='id');mnNew()});
 seg('mn-form',()=>mn.form,m=>{mn.form=m;mnNew()});
+seg('mn-clefseg',()=>mn.clefs,m=>{mn.clefs=m;mnNew()});
 window.addEventListener('keydown',e=>{if(view!=='minor-scales'||e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Enter'&&mn.mode==='build'&&!mn.done){$('mn-check').click();e.preventDefault()}
   else if(e.key==='Enter'&&mn.done){mnNew();e.preventDefault()}
