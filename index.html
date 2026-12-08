@@ -189,7 +189,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .pattern{font:700 15px var(--lato);letter-spacing:.04em}
 .legend{font-size:14px;color:var(--soft);margin:12px 0 0}
 .rn{font-weight:700;white-space:nowrap}
-/* ° and ø as small superscripts beside the numeral, wherever a Roman numeral appears */
+/* °, ø and + as small superscripts beside the numeral, wherever a Roman numeral appears */
 .rn .qs{font-size:.62em;vertical-align:.62em;line-height:0;margin-right:.04em}
 .fg{display:inline-flex;flex-direction:column;font-size:.5em;line-height:1;vertical-align:.38em;margin-left:.08em;text-align:center}
 .ref .fg{font-size:.7em;vertical-align:.25em}.ref .fg1{font-size:.7em;vertical-align:.6em}
@@ -618,7 +618,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.7 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.0.8 · Last updated December 8, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1014,9 +1014,9 @@ function rnParts(deg,q,inv,size){
   return{r:r+suf,f:(size===3?FIG3:FIG4)[inv]};
 }
 const figHTML=f=>!f?'':f.length===1?`<sup class="fg1">${f}</sup>`:`<span class="fg"><span>${f[0]}</span><span>${f[1]}</span></span>`;
-const rnHTML=p=>`<span class="rn">${p.r.replace(/[°ø]/g,'<span class="qs">$&</span>')}${figHTML(p.f)}${p.of?'/'+p.of:''}</span>`;
+const rnHTML=p=>`<span class="rn">${p.r.replace(/[°ø+]/g,'<span class="qs">$&</span>')}${figHTML(p.f)}${p.of?'/'+p.of:''}</span>`;
 /* the same superscript in staff labels (SVG text, 17px): raise the symbol, then drop back for the figures */
-function svgQ(t){t=String(t??'');const i=t.search(/[°ø]/);if(i<0)return t;const rest=t.slice(i+1);
+function svgQ(t){t=String(t??'');const i=t.search(/[°ø+]/);if(i<0)return t;const rest=t.slice(i+1);
   return`${t.slice(0,i)}<tspan dy="-6" style="font-size:11px">${t[i]}</tspan>${rest?`<tspan dy="6">${rest}</tspan>`:''}`}
 const rnText=p=>p.r+(p.f.length===2?p.f[0]+'/'+p.f[1]:p.f)+(p.of?'/'+p.of:'');
 /* stack notes upward from the bass; returns staff indices */
