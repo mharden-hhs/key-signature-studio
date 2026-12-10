@@ -260,6 +260,14 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .pw-res table td,.pw-res table th{min-width:34px}
 .pw-res .tot{font-weight:900}
 .pw-err{margin:10px 0 0;padding-left:20px}.pw-err li{margin-bottom:4px}
+.staff.hz{min-width:680px;touch-action:manipulation}
+#hz-fig .fg,#hz-fig .fg1{font-size:15px;vertical-align:middle;margin:0;line-height:1.05}
+.hz-pal{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
+.hz-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.hz-lab{font:700 12px var(--lato);color:var(--soft);min-width:76px}
+.rnb{font-family:var(--rnf);min-width:46px;min-height:44px;font-size:17px;padding:4px 8px;line-height:1}
+.rnb .small{font-family:var(--lato);font-size:13px}
+.hz-info{font-size:15px;min-height:1.5em}
 .ivq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
 .ivn{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:6px}
 .ivq .btn,.ivn .btn{padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
@@ -348,6 +356,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
           <ul class="dropdown-menu" aria-labelledby="nav-pw">
             <li><a class="dropdown-item" href="#cadence-writing"><i class="fa-duotone fa-light fa-flag-checkered fa-fw ico" aria-hidden="true"></i>Cadence Writing</a></li>
             <li><a class="dropdown-item" href="#part-writing"><i class="fa-duotone fa-light fa-pen-fancy fa-fw ico" aria-hidden="true"></i>Part Writing</a></li>
+            <li><a class="dropdown-item" href="#harmonization"><i class="fa-duotone fa-light fa-music fa-fw ico" aria-hidden="true"></i>Harmonizing a Melody</a></li>
           </ul>
         </li>
         <li class="nav-item dropdown">
@@ -631,12 +640,13 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 <section id="v-figured-bass" class="view"></section>
 <section id="v-cadence-writing" class="view"></section>
 <section id="v-part-writing" class="view"></section>
+<section id="v-harmonization" class="view"></section>
 <section id="v-melodic-dictation" class="view"></section>
 <section id="v-harmonic-dictation" class="view"></section>
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.7 · Last updated December 10, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.8 · Last updated December 10, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -795,7 +805,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',sf:'secondary',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',sf:'secondary',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',hz:'harmonization',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -2036,6 +2046,357 @@ function pwSetup(p,E,st,build){
   drawScore(p);next();
 }
 
+/* ---------- Harmonizing a Melody (AP Question 7) ----------
+   Eight measures of 4/4 with one chord per beat (31 chords; the last is a half note). Each phrase ends with a fermata on
+   beat 3 of measures 2, 4, 6 and 8, and the next phrase begins on beat 4. As on the exam, phrase 1 and the start of
+   phrase 2 are given with their bass and Roman numerals; the student writes both from measure 4 on, and the work is
+   scored with the CED method for Question 7 (phrase 2: 2 points; phrases 3 and 4: 3 points each; 1 special point). */
+{
+  const p='hz',PH=[[0,6],[7,14],[15,22],[23,30]],G0=12,NB=31;
+  /* chord plans per phrase: phrase 3 always tonicizes V (V/V–V half cadence), phrase 4 ends with a PAC */
+  const HZT=[
+    ['I V6 I IV ii6 V I','I I6 IV V I ii6 V','I V65 I IV I64c V I','I vi IV V I IV V','I V6 vi IV I6 ii6 V','I IV I6 ii6 I64c V I'],
+    ['V I V6 vi IV I64c V I','I IV V I6 IV ii6 V I','V I I6 IV V vi ii6 V','V I IV I6 V I IV V','V I V65 I IV I6 ii6 V','V vi IV I6 ii6 I64c V I'],
+    ['V I V6 vi IV I6 V/V V','I IV I6 ii6 V vi V/V V','I I6 IV V I vi V/V V','V I IV V I6 vi V7/V V','I V6 I ii6 V I V43/V V','V I vi IV I6 I V/V V'],
+    ['V I IV I6 ii6 I64c V I','I vi IV I6 IV I64c V7 I','V I V6 vi ii6 I64c V I','I IV I6 V I ii6 V7 I','V I I6 IV ii6 V V7 I','I V65 I IV I6 ii65 V I']];
+  const FIGS=['','6','64','7','65','43','42'],FINV={'':[3,0],'6':[3,1],'64':[3,2],'7':[4,0],'65':[4,1],'43':[4,2],'42':[4,3]};
+  const P=n=>pitch(n.i,n.a),Lt=n=>n.i!=null?((n.i%7)+7)%7:n.l,same=(x,y)=>!!x&&!!y&&Lt(x)===Lt(y)&&x.a===y.a;
+  const mem=(ch,n)=>ch?ch.tones.findIndex(t=>t.l===Lt(n)&&t.a===n.a):-1,inCh=(ch,n)=>mem(ch,n)>=0;
+  const phOf=k=>PH.findIndex(([a,b])=>k>=a&&k<=b),sameP=(j,k)=>phOf(j)===phOf(k);
+  const strong=k=>k%4===0||k%4===2,where=k=>`m. ${Math.floor(k/4)+1}, beat ${k%4+1}`;
+  const MEL_S=new Set([...MEL_U,'5,8','5,9','7,12']);
+  /* a chord from the palette's choice: {d} or {app,kind}, plus a figure */
+  function hzChord(key,minor,r){if(!r||(r.d==null&&r.app==null))return null;const [sz,inv]=FINV[r.fig||''];
+    return pwChord(key,minor,r.app!=null?{app:r.app,kind:r.kind,sz,inv,c64:false}:{d:r.d,sz,inv,c64:false})}
+  const rnOf=c=>({d:c.app!=null?null:c.d,app:c.app??null,kind:c.app!=null?c.kind:null,fig:(c.sz===4?['7','65','43','42']:['','6','64'])[c.inv]});
+  const sdeg=(n,T)=>(Lt(n)-T.l+7)%7;
+  /* is there a seventh chord (diatonic, or V7/vii°7 of a diatonic target) holding both notes? */
+  function anySev(key,minor,x,y){for(let d=0;d<7;d++){const c=pwChord(key,minor,{d,sz:4,inv:0});if(inCh(c,x)&&inCh(c,y))return true}
+    for(const app of [1,3,4,5])for(const kind of ['V','vii']){const c=pwChord(key,minor,{app,kind,sz:4,inv:0});if(inCh(c,x)&&inCh(c,y))return true}return false}
+  const triadish=ns=>{const pc=[...new Set(ns.map(n=>((P(n)%12)+12)%12))];if(pc.length<2)return true;
+    return pc.some(r=>pc.every(x=>[0,3,4,6,7].includes((x-r+12)%12)))};
+  const ivType=(s,b)=>{const semi=(((P(s)-P(b))%12)+12)%12,dia=((Lt(s)-Lt(b))+7)%7;return dia===2&&(semi===3||semi===4)?3:dia===5&&(semi===8||semi===9)?6:0};
+
+  /* ---- grading: the CED method for Question 7 ---- */
+  function hzGrade(st,bass,rn){
+    const {key,minor}=st,T=st.T,LT=st.LT,chs=rn.map(r=>hzChord(key,minor,r)),errs=[],info=[];
+    const sop=k=>st.mel[k][0],after=k=>st.mel[k].length>1?st.mel[k][1]:k+1<NB?st.mel[k+1][0]:null;
+    const add=(k,cat,sev,msg)=>errs.push({k,cat,sev,msg});
+    const nm=n=>nn(Lt(n),n.a),lab=c=>rnT(c.rn);
+    const vFam=c=>c&&c.app==null&&(c.d===4||c.d===6);
+    const isCad=k=>{const c=chs[k],n=chs[k+1];return c&&c.app==null&&c.d===0&&c.sz===3&&c.inv===2&&n&&sameP(k,k+1)&&vFam(n)&&n.d===4&&n.inv===0};
+    for(let k=G0;k<NB;k++){const ch=chs[k],b=bass[k],s=sop(k),pv=k-1>=PH[phOf(k)][0]?k-1:null,nx=k+1<NB&&sameP(k,k+1)?k+1:null;
+      const cp=pv!=null?chs[pv]:null,bp=pv!=null?bass[pv]:null,sp=pv!=null?sop(pv):null;
+      /* ----- Roman numerals ----- */
+      if(!inCh(ch,s))add(k,'r','E',`${lab(ch)} does not contain the melody note ${nm(s)}.`);
+      if(ch.app==null&&(ch.d===5||ch.d===2)&&ch.sz===3&&ch.inv===1)add(k,'r','E',`${lab(ch)} is a poor chord choice; use ${ch.d===5?'vi':'iii'} in root position.`);
+      if(ch.sz===3&&ch.inv===2&&ch.app==null){
+        const ib=c=>c&&c.tones[c.inv],cad=isCad(k),nxC=nx!=null?chs[nx]:null,
+          pass=cp&&nxC&&(()=>{const a=ib(cp),m=ib(ch),z=ib(nxC),d1=(m.l-a.l+7)%7,d2=(z.l-m.l+7)%7;return(d1===1&&d2===1)||(d1===6&&d2===6)})(),
+          ped=cp&&nxC&&ib(cp).l===ib(ch).l&&ib(nxC).l===ib(ch).l,arp=cp&&cp.d===ch.d&&cp.app==null&&cp.inv!==ch.inv;
+        if(!cad&&!pass&&!ped&&!arp)add(k,'r','E',`${lab(ch)}: a 6/4 chord must be cadential (I6/4 before V on a strong beat), passing or pedal.`);
+        else if(cad&&!strong(k))add(k,'r','m',`The cadential 6/4 falls on a weak beat; put it on beat 1 or 3.`)}
+      if(ch.app==null&&ch.d===6&&ch.inv===0){const n=nx!=null?chs[nx]:null;
+        if(n&&n.app==null&&n.d===0&&n.inv===0)add(k,'r','m',`Root-position ${lab(ch)} moving to I: use vii°6 instead.`);
+        else if(n)add(k,'r','E',`Root-position ${lab(ch)} must move to root-position I.`)}
+      if(cp){const a=cp.app!=null?'a':isCad(pv)?'D':cp.d,z=ch.app!=null?'a':isCad(k)?'D':ch.d;
+        const bad={'1,0':1,'1,2':1,'2,0':1,'2,1':1,'2,6':1,'3,2':1,'4,1':1,'4,2':1,'4,3':ch.inv!==1,'5,0':ch.inv!==1}[a+','+z];
+        if(bad)add(k,'r','E',`${lab(cp)} to ${lab(ch)} is a weak chord succession.`);
+        if(cp.app!=null&&!(ch.app==null&&(ch.d===cp.app||(cp.app===4&&isCad(k))))&&!(ch.app===cp.app&&ch.kind===cp.kind))add(k,'r','E',`${lab(cp)} should resolve to its target, ${rnT(rnParts(cp.app,quality(chordAt(key,minor,cp.app,3)),0,3))}.`);
+        if(strong(k)&&pv!==PH[phOf(k)][0]&&cp.d===ch.d&&cp.app===ch.app&&cp.inv===ch.inv&&cp.sz===ch.sz)add(k,'r','m',`${lab(ch)} is repeated from a weak beat to a strong beat.`)}
+      if(nx!=null){const s2=after(k),c2=chs[nx];
+        if(ch.sz===4&&mem(ch,s)===3&&s2&&!(P(s2)-P(s)===-1||P(s2)-P(s)===-2))add(k,'r','E',`${nm(s)} in the melody would be the seventh of ${lab(ch)}, but the melody does not fall by step from it.`);
+        const lt=ch.app!=null?ch.lt:vFam(ch)?LT:null,goal=ch.app!=null?ch.T1:T;
+        if(lt&&same(s,lt)&&s2&&c2&&(ch.app!=null?c2.app==null&&c2.d===ch.app:c2.app==null&&c2.d===0&&!isCad(nx))&&!(P(s2)-P(s)===1&&Lt(s2)===goal.l))add(k,'r','E',`The leading tone ${nm(s)} in the melody does not rise to ${nn(goal.l,goal.a)}, so ${lab(ch)} to ${lab(c2)} leaves it unresolved.`)}
+      /* ----- bass line ----- */
+      const iv=(((P(s)-P(b))%12)+12)%12,dia=((Lt(s)-Lt(b))+7)%7;
+      if(dia===3&&iv===5){const nb=nx!=null?bass[nx]:null,pb=bp;
+        const cadB=strong(k)&&nb&&P(nb)===P(b),passB=pb&&nb&&Math.sign(P(b)-P(pb))===Math.sign(P(nb)-P(b))&&Math.abs(b.i-pb.i)===1&&Math.abs(nb.i-b.i)===1,pedB=pb&&nb&&P(pb)===P(b)&&P(nb)===P(b);
+        if(!cadB&&!passB&&!pedB&&!anySev(key,minor,s,b)&&!(ch.sz===4&&inCh(ch,b)&&inCh(ch,s)))add(k,'b','E',`${nm(b)} under ${nm(s)} makes a 4th (a 6/4 sound) that is not cadential, passing or pedal.`)}
+      else if([1,2,6,10,11].includes(iv)&&!(inCh(ch,s)&&inCh(ch,b)&&(ch.sz===4||ch.q[1]==='d'))&&!anySev(key,minor,s,b))add(k,'b','E',`${nm(b)} against ${nm(s)} in the melody is a dissonance that is not treated as part of a seventh chord.`);
+      if(same(s,LT)&&same(b,LT))add(k,'b','E',`The leading tone ${nm(b)} is doubled (melody and bass).`);
+      if(ch.app!=null&&same(s,ch.lt)&&same(b,ch.lt))add(k,'b','E',`The temporary leading tone ${nm(b)} is doubled (melody and bass).`);
+      if(nx!=null){const nb=bass[nx],dp=P(nb)-P(b),c2=chs[nx];
+        if(same(b,LT)&&!(dp===1&&Lt(nb)===T.l)&&!(bp&&P(bp)-P(b)===1&&(dp===-1||dp===-2))&&!(vFam(ch)&&vFam(c2)))add(k,'b','E',`The leading tone ${nm(b)} in the bass should rise to ${nn(T.l,T.a)}.`);
+        if(ch.app!=null&&same(b,ch.lt)&&!(dp===1&&Lt(nb)===ch.T1.l)&&!(c2.app===ch.app&&c2.kind===ch.kind))add(k,'b','E',`The temporary leading tone ${nm(b)} in the bass should rise to ${nn(ch.T1.l,ch.T1.a)}.`);
+        if(ch.sz===4&&mem(ch,b)===3&&dp!==-1&&dp!==-2)add(k,'b','E',`${nm(b)} is the seventh of ${lab(ch)}; in the bass it should fall by step.`)}
+      if(bp){const di=b.i-bp.i,dp=P(b)-P(bp),ad=Math.abs(di),ap=Math.abs(dp),key2=ad+','+ap,nb=nx!=null?bass[nx]:null;
+        const SZ={1:[1,2],2:[3,4],3:[5,5],4:[7,7],5:[8,9],7:[12,12]};
+        if(ad>7||(ad===7&&ap!==12))add(k,'b','E',`The bass leaps ${nm(bp)} to ${nm(b)}, a compound interval.`);
+        else if(ad===6)add(k,'b','E',`The bass leaps a seventh (${nm(bp)} to ${nm(b)}).`);
+        else if(ad>0&&SZ[ad]&&ap>SZ[ad][1])add(k,'b','E',`The bass leaps an augmented interval (${nm(bp)} to ${nm(b)}).`);
+        else if(ad>0&&SZ[ad]&&ap<SZ[ad][0]){if(!(nb&&Math.abs(nb.i-b.i)===1&&Math.sign(nb.i-b.i)===-Math.sign(di)))add(k,'b','E',`The bass leaps a diminished interval (${nm(bp)} to ${nm(b)}) without turning back by step.`)}
+        else if(ad===7&&nb&&!(Math.sign(nb.i-b.i)===-Math.sign(di)))add(k,'b','E',`The bass leaps an octave (${nm(bp)} to ${nm(b)}) and does not turn back afterward.`);
+        if(ad>=3&&di<0&&ch.sz===4&&mem(ch,b)===3)add(k,'b','E',`The bass leaps down into the chordal seventh ${nm(b)}.`);
+        const pp=pv!=null&&pv-1>=PH[phOf(k)][0]?bass[pv-1]:null;
+        if(pp&&ad>=2&&Math.abs(bp.i-pp.i)>=2&&Math.sign(di)===Math.sign(bp.i-pp.i)&&!triadish([pp,bp,b]))add(k,'b','E',`Two bass leaps in the same direction (${nm(pp)}, ${nm(bp)}, ${nm(b)}) that do not outline a triad.`);
+        if(ap===0&&strong(k)&&pv!==PH[phOf(k)][0])add(k,'b','m',`The bass repeats ${nm(b)} from a weak beat to a strong beat.`);
+        const i1=(((P(sp)-P(bp))%12)+12)%12,i2=iv,ds=P(s)-P(sp),moved=ds!==0||dp!==0;
+        if(moved&&i1===i2&&(i1===0||i1===7))add(k,'b','E',`Parallel ${i1?'fifths':'octaves'} between the melody and the bass (${nm(sp)}/${nm(bp)} to ${nm(s)}/${nm(b)}).`);
+        else if(i1===6&&i2===7&&((Lt(sp)-Lt(bp)+7)%7)===4)add(k,'b','m',`A diminished fifth moves to a perfect fifth (${nm(sp)}/${nm(bp)} to ${nm(s)}/${nm(b)}).`);
+        else if((i2===0||i2===7)&&ds&&dp&&Math.sign(ds)===Math.sign(dp)&&Math.abs(ds)>2)add(k,'b','m',`Direct ${i2?'fifth':'octave'}: both voices move the same way into it and the melody leaps.`);
+        if((Lt(sp)===Lt(b)&&sp.a!==b.a&&!(Lt(s)===Lt(sp)))||(Lt(bp)===Lt(s)&&bp.a!==s.a&&!(Lt(b)===Lt(bp))))add(k,'b','m',`Cross relation: ${Lt(sp)===Lt(b)&&sp.a!==b.a?`${nm(sp)} in the melody, then ${nm(b)} in the bass`:`${nm(bp)} in the bass, then ${nm(s)} in the melody`}.`)}}
+    /* runs of parallel thirds or sixths */
+    PH.slice(1).forEach(([a,z],j)=>{const lo=Math.max(a,G0);let run=0,typ=0;const all=[];
+      for(let k=lo;k<=z;k++){const t=ivType(sop(k),bass[k]);all.push(t);
+        if(t&&t===typ&&k>lo&&((sop(k).i-sop(k-1).i)*(bass[k].i-bass[k-1].i)>0)){run++;if(run===3)add(k,'b','m',`Four thirds or sixths in a row with the melody: vary the motion.`)}else{run=0;typ=t}}
+      if(j>0&&all.every(Boolean))add(z,'b','E',`The whole phrase moves in thirds and sixths with the melody.`)});
+    /* matching numerals and bass (not scored except at cadences, but worth knowing) */
+    const match=k=>chs[k]&&bass[k]&&same(chs[k].tones[chs[k].inv],bass[k]);
+    for(let k=G0;k<NB;k++)if(!match(k))info.push({k,msg:`${lab(chs[k])} puts ${nn(chs[k].tones[chs[k].inv].l,chs[k].tones[chs[k].inv].a)} in the bass, but your bass is ${nm(bass[k])}. The numeral and its figures should match the bass.`});
+    /* cadences */
+    const cad=z=>{const c1=chs[z-1],c2=chs[z],b1=bass[z-1],b2=bass[z],d1=sdeg(b1,T),d2=sdeg(b2,T),vr=vFam(c1)&&c1.d===4&&c1.inv===0;
+      const auth=vr&&c2.app==null&&c2.d===0&&c2.inv===0,half=c2.app==null&&c2.d===4&&c2.inv===0&&c2.sz===3,dec=vr&&c2.app==null&&c2.d===5&&c2.inv===0,plag=c1.app==null&&c1.d===3&&c1.inv===0&&c2.app==null&&c2.d===0&&c2.inv===0;
+      const rnOK=z===30?auth:auth||half||dec||plag,bOK=z===30?d1===4&&d2===0:(d1===4&&d2===0)||d2===4||(d1===4&&d2===5)||(d1===3&&d2===0);
+      const clean=!errs.some(e=>(e.k===z||e.k===z-1)&&e.sev==='E');return{rnOK,bOK,m:match(z-1)&&match(z),good:rnOK&&bOK&&match(z-1)&&match(z)&&clean}};
+    /* phrase scores */
+    const count=(ks,cat)=>{let E=0,m=0;ks.forEach(k=>{let e=0,mm=0;errs.filter(x=>x.k===k&&x.cat===cat).forEach(x=>{if(x.sev==='E')e++;else mm++});E+=e;m+=mm});return{E,m}};
+    const halfBad=(ks,cat)=>{const c=count(ks,cat);return c.E>0||c.m>=2};
+    const desc=(h1,h2,cat)=>{const a=count(h1,cat),b=count(h2,cat),E=Math.min(2,a.E)+Math.min(2,b.E),m=Math.min(4,a.m)+Math.min(4,b.m),eff=E+m/2;
+      if(eff<=1.5)return'good';if(eff<=2.5)return'fair';if(E>=3&&(!a.E&&!a.m||!b.E&&!b.m))return'fair';return'poor'};
+    const R=n=>Array.from({length:n[1]-n[0]+1},(_,j)=>n[0]+j);
+    const out=[];
+    {const h1=[12],h2=[13,14],bH=+halfBad(h1,'b')+ +halfBad(h2,'b'),r1=halfBad(h1,'r'),r2=halfBad(h2,'r'),c=cad(14);let pts;
+      if(bH===0)pts=!r2&&c.m&&c.rnOK?2:1;else if(bH===1)pts=r1&&r2?0:1;else pts=r1||r2?0:1;
+      out.push({ph:2,pts,max:2,bass:['no errors','one half with an error','both halves with errors'][bH],rn:!r1&&!r2?'no errors':r1&&r2?'both halves with errors':'one half with an error',cad:c})}
+    [[3,R([15,18]),R([19,22]),22],[4,R([23,26]),R([27,30]),30]].forEach(([ph,h1,h2,z])=>{const bd=desc(h1,h2,'b'),rd=desc(h1,h2,'r'),c=cad(z);
+      let pts={good:{good:3,fair:3,poor:2},fair:{good:2,fair:2,poor:1},poor:{good:1,fair:1,poor:0}}[bd][rd];
+      if(c.good)pts=Math.max(1,pts);else pts=Math.min(2,pts);
+      out.push({ph,pts,max:3,bass:bd,rn:rd,cad:c})});
+    const nE=errs.filter(e=>e.sev==='E').length,nm2=errs.filter(e=>e.sev==='m').length;
+    const bonus=nE===0&&nm2<=1&&out.every(x=>x.pts===x.max)?1:0;let total=out.reduce((s,x)=>s+x.pts,0)+bonus;
+    if(total===0&&chs.slice(G0).some((c,j)=>inCh(c,sop(G0+j))))total=1;
+    return{phr:out,bonus,total:Math.min(9,total),errs:errs.sort((a,b)=>a.k-b.k),info,chs}}
+
+  /* ---- generating a melody: plan the chords, then choose bass and melody together (two-voice counterpoint) ---- */
+  function hzGen(minor,key){
+    const chs=HZT.map(L=>rnd(L)).join(' ').split(' ').map(t=>pwChord(key,minor,pwToken(t,minor)));
+    const sc=spell(key,minor,'treble'),T={l:sc[0].l,a:sc[0].a},LT={l:sc[6].l,a:sc[6].a};
+    const opt=(ch,lo,hi,bassOnly)=>{const out=[];for(let i=lo;i<=hi;i++){const m=ch.tones.findIndex(t=>t.l===((i%7)+7)%7);if(m<0||(bassOnly&&m!==ch.inv))continue;out.push({i,a:ch.tones[m].a,m})}return out};
+    const ok1=(ch,b,s,k)=>{const iv=(((P(s)-P(b))%12)+12)%12;
+      if([1,2,5,6,10,11].includes(iv)&&!(ch.sz===4||ch.inv===2||ch.q[1]==='d'))return false;
+      if(ch.inv===2&&ch.sz===3&&iv===5&&!ch.c64)return false;
+      if(same(b,LT)&&same(s,LT))return false;if(ch.app!=null&&same(b,ch.lt)&&same(s,ch.lt))return false;
+      if(k===30&&!(Lt(s)===T.l&&s.a===T.a))return false;
+      /* the tonicization shows in the melody: Fi (V/V's leading tone) on the applied chord, rising to Sol */
+      if(ch.app!=null&&!same(s,ch.lt))return false;return true};
+    /* layers of states {b,s,sd,bd,run,typ,cost,prev} */
+    let layer=[];
+    for(const b of opt(chs[0],16,27,true))for(const s of opt(chs[0],29,38))if(ok1(chs[0],b,s,0))layer.push({b,s,sd:0,bd:0,run:0,typ:ivType(s,b),cost:Math.abs(s.i-34)*.2+Math.random(),prev:null});
+    const L=[layer];
+    for(let k=1;k<NB;k++){const c1=chs[k-1],c2=chs[k],inP=sameP(k-1,k),best=new Map();
+      const Bs=opt(c2,16,27,true),Ss=opt(c2,29,38);
+      for(const st of L[k-1])for(const b of Bs)for(const s of Ss){if(!ok1(c2,b,s,k))continue;
+        const dsi=s.i-st.s.i,dsp=P(s)-P(st.s),dbi=b.i-st.b.i,dbp=P(b)-P(st.b);
+        if(!MEL_S.has(Math.abs(dsi)+','+Math.abs(dsp)))continue;
+        if(Math.abs(dsi)>=5&&dsi<0)continue;
+        if(!MEL_B.has(Math.abs(dbi)+','+Math.abs(dbp))||Math.abs(dbi)===7)continue;
+        if(st.sd&&!(Math.abs(dsi)===1&&Math.sign(dsi)===-st.sd))continue;   /* a leap of a 4th or more turns back by step */
+        if(st.bd&&Math.abs(dbi)>=2&&Math.sign(dbi)===st.bd)continue;        /* no two bass leaps the same way */
+        if(dbp===0&&strong(k)&&k-1!==PH[phOf(k)][0])continue;
+        if(k===30&&Math.abs(dsi)!==1)continue;
+        const i1=(((P(st.s)-P(st.b))%12)+12)%12,i2=(((P(s)-P(b))%12)+12)%12;
+        if((dsp||dbp)&&i1===i2&&(i1===0||i1===7))continue;
+        if(i1===6&&i2===7)continue;
+        if((i2===0||i2===7)&&dsp&&dbp&&Math.sign(dsp)===Math.sign(dbp)&&Math.abs(dsp)>2)continue;
+        if((Lt(st.s)===Lt(b)&&st.s.a!==b.a&&Lt(s)!==Lt(st.s))||(Lt(st.b)===Lt(s)&&st.b.a!==s.a&&Lt(b)!==Lt(st.b)))continue;
+        if(inP){
+          if(c1.sz===4&&st.s.m===3&&!(dsp===-1||dsp===-2))continue;
+          if(c1.sz===4&&st.b.m===3&&!(dbp===-1||dbp===-2))continue;
+          const lt=c1.app!=null?c1.lt:(c1.d===4||c1.d===6)&&!c1.c64?LT:null,goal=c1.app!=null?c1.T1:T,res=c1.app!=null?c2.app==null&&c2.d===c1.app:c2.app==null&&c2.d===0&&!c2.c64;
+          if(lt&&same(st.s,lt)&&res&&!(dsp===1&&Lt(s)===goal.l))continue;
+          if(lt&&same(st.b,lt)&&!(dbp===1&&Lt(b)===goal.l)&&!(c1.app==null&&c2.d===5&&(dbp===-1||dbp===-2))&&!(c1.app==null&&(c2.d===4||c2.d===6)&&c2.app==null))continue;
+          if(c1.c64&&st.s.m<2&&!(dsp===-1||dsp===-2))continue}
+        const t=ivType(s,b),mv=dsi*dbi>0,run=t&&t===st.typ&&mv?st.run+1:0;if(run>=3)continue;
+        const ad=Math.abs(dsi);let cost=st.cost+[2.2,0,.6,1.5,2.2,3.2,4,4.5][ad]+Math.abs(s.i-34)*.07+[.9,.35,.8,.7,.6,2.4,3,3][Math.abs(dbi)]+Math.abs(b.i-21)*.06+Math.random()*1.3;
+        if(dsi*dbi<0)cost-=.6;else if(dsi*dbi>0)cost+=.35+(t?.3:0);
+        if(ad===0&&st.prev&&st.s.i===st.prev.s.i)cost+=3;
+        /* a singable line keeps moving: avoid see-sawing back and forth by step */
+        if(st.prev&&ad===1&&dsi===-(st.s.i-st.prev.s.i))cost+=1.1;
+        const sd=ad>=3?Math.sign(dsi):0,bd=Math.abs(dbi)>=2?Math.sign(dbi):0,id=[b.i,b.a,s.i,s.a,sd,bd,run,t].join();
+        const cur=best.get(id);if(!cur||cur.cost>cost)best.set(id,{b,s,sd,bd,run,typ:t,cost,prev:st})}
+      L.push([...best.values()]);if(!L[k].length)return null}
+    let e=L[NB-1].reduce((m,x)=>!m||x.cost<m.cost?x:m,null);const B=[],S=[];
+    while(e){B.unshift({i:e.b.i,a:e.b.a});S.unshift({i:e.s.i,a:e.s.a});e=e.prev}
+    /* passing eighths fill some melodic thirds inside a phrase */
+    const mel=S.map((n,k)=>[{...n,d:k===NB-1?4:2}]);
+    for(let k=0;k<NB-1;k++){const a=S[k],z=S[k+1];if(!sameP(k,k+1)||Math.abs(z.i-a.i)!==2||Math.random()>.42)continue;
+      const mi=(a.i+z.i)/2,l=((mi%7)+7)%7,ma=kSig(st0s(key,minor),l),m={i:mi,a:ma},d1=Math.abs(P(m)-P(a)),d2=Math.abs(P(z)-P(m));
+      if(minor&&[5,6].includes((l-T.l+7)%7))continue;if(d1<1||d1>2||d2<1||d2>2)continue;
+      mel[k]=[{...a,d:1},{...m,d:1}]}
+    return{chs,bass:B,mel,T,LT,rn:chs.map(rnOf)}}
+  const st0s=(key,minor)=>(minor?MIN:MAJ).indexOf(key)-7;
+
+  /* ---- the page ---- */
+  $('v-harmonization').innerHTML=`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
+    <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-center" id="${p}-segs"></div><div class="score" id="${p}-score"></div></div>
+    <p class="text-body-secondary mb-0" id="${p}-key"></p>
+    <div class="big" style="font-size:clamp(24px,3.2vw,32px)">Harmonize the melody</div>
+    <div class="scroll"><svg class="staff hz tap" id="${p}-svg" viewBox="0 0 1040 640" role="img" aria-label="A melody on the grand staff, with a bass line and Roman numerals to complete"></svg></div>
+    <p class="hz-info mb-2" id="${p}-info" aria-live="polite"></p>
+    <div class="hz-pal">
+      <div class="hz-row"><span class="hz-lab">Chord</span><div class="d-flex flex-wrap gap-1" id="${p}-num" role="group" aria-label="Roman numeral"></div></div>
+      <div class="hz-row"><span class="hz-lab">Inversion</span><div class="d-flex flex-wrap gap-1" id="${p}-fig" role="group" aria-label="Inversion figures">${FIGS.map(f=>`<button type="button" class="${BTN} rnb" data-f="${f}" aria-label="${f?'figures '+f.split('').join(' '):'root position'}">${f?`<span class="rn">${figHTML(f)}</span>`:'<span class="small">root</span>'}</button>`).join('')}</div></div>
+      <div class="hz-row"><span class="hz-lab">Bass note</span><div class="d-flex flex-wrap gap-2 align-items-center">
+        <div class="d-flex gap-1 pw-acc" id="${p}-acc" role="group" aria-label="Accidental for the bass note">${[[-1,'♭'],[0,'♮'],[1,'♯']].map(([a,t])=>`<button type="button" class="${BTN}" data-a="${a}" aria-label="${['flat','natural','sharp'][a+1]}">${t}</button>`).join('')}</div>
+        <div class="btn-group nudge" id="${p}-nudge" role="group" aria-label="Move the bass note"><button type="button" class="${BTN}" data-d="1" aria-label="Move the bass note up a step">▲</button><button type="button" class="${BTN}" data-d="-1" aria-label="Move the bass note down a step">▼</button></div>
+        <button type="button" class="${BTN}" id="${p}-erase">Erase beat</button></div></div>
+    </div>
+    <p class="text-body-secondary small mb-0">Tap a beat on the bass staff to write its bass note, then choose its Roman numeral and inversion. ▲ ▼ (or the arrow keys) move the bass note; ← → change beat. Bass notes follow the key signature; use ♭ ♮ ♯ to change one.</p>
+    <div class="d-flex flex-wrap gap-2 mt-3"><button type="button" class="btn btn-primary" id="${p}-check">Check</button><button type="button" class="${BTN}" id="${p}-model">Show a model answer</button><button type="button" class="${BTN}" id="${p}-clear">Clear my work</button><button type="button" class="${BTN}" id="${p}-next">New exercise</button></div>
+    <div class="d-flex flex-wrap gap-2 mt-2"><button type="button" class="${BTN}" id="${p}-hearm"><i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>Hear the melody</button><button type="button" class="${BTN}" id="${p}-hearb"><i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>Hear it with my bass</button></div>
+    <div id="${p}-res" class="pw-res" aria-live="polite"></div>
+   </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
+    <h3 class="ks-h">Harmonizing a melody</h3>
+    <p class="mb-0">Like AP Question 7: write a bass line in quarter notes and a Roman numeral with its inversion for every beat from <b>Start here</b> to the end. Each phrase needs a cadence; phrase 3 tonicizes V, and the last phrase ends with a perfect authentic cadence.</p>
+    <div class="tip"><h3>A Good Working Order</h3><ol class="mb-0 ps-3"><li>Find the key; build the chord stack and mark the leading tone.</li><li>Sing or label the melody in solfège.</li><li>Write the cadences first. The last two chords of each phrase are in root position.</li><li>Work backward through each phrase: Tonic, Predominant, Dominant, Tonic.</li><li>Keep it simple: root position and first inversion, few sevenths, no vii° in root position, and 6/4 chords only as cadential, passing or pedal chords.</li><li>Move the bass against the melody (contrary motion), then check for parallel fifths and octaves and for leading tones and sevenths that need to resolve.</li></ol></div>
+    <div class="tip"><h3>Choosing Cadences</h3><div class="scroll"><table class="table ref"><thead><tr><th>Melody ends</th><th>Bass</th><th>Cadence</th></tr></thead><tbody>
+      <tr><td>Re–Do, Ti–Do</td><td>Sol–Do</td><td>Authentic: V–I (often IV, ii6 or I6/4 before V)</td></tr>
+      <tr><td>Mi–Re–Do, Do–Ti–Do</td><td>Sol–Sol–Do</td><td>I6/4–V–I</td></tr>
+      <tr><td>Re, Ti or Sol</td><td>ends on Sol</td><td>Half: ends on V</td></tr>
+      <tr><td>Fi–Sol</td><td>Re–Sol</td><td>Half with V/V–V</td></tr>
+      <tr><td>Ti–Do, Re–Do</td><td>Sol–La</td><td>Deceptive: V–vi</td></tr></tbody></table></div>
+      Melody notes and the chords that hold them: <span class="sd">1</span> I, IV, vi · <span class="sd">2</span> V, ii, vii° · <span class="sd">3</span> I, vi · <span class="sd">4</span> IV, ii, V7 · <span class="sd">5</span> I, V · <span class="sd">6</span> IV, ii, vi · <span class="sd">7</span> V, vii° · Fi: V/V.</div>
+    <div class="tip"><h3>How It's Scored (9 points)</h3>As in the CED scoring guidelines, the bass and the Roman numerals are judged separately, by half phrases:<ul><li><b>Phrase 2</b> (its cadence): 2 points.</li><li><b>Phrases 3 and 4:</b> 3 points each, from a good, fair or poor bass and set of numerals. A phrase needs a good cadence, with matching bass and numerals, to earn 3; phrase 4 must end with a PAC.</li><li><b>Egregious errors</b> include parallel fifths or octaves, unresolved leading tones or sevenths, numerals that do not fit the melody, poor chord successions (V–IV, ii–I, vi–I), stray 6/4 chords and awkward leaps. Two <b>minor errors</b> (such as direct fifths, repeated notes into a strong beat or cross relations) count as one.</li><li><b>1 more point</b> for a response with no errors, or only one minor error.</li></ul></div>
+    ${stackHTML(p+'-stk','both')}
+   </div></div></div></div>`;
+  const st={keys:'major',help:'on',key:'C',minor:false,s:0,mel:[],chs:[],sol:null,checked:false,scored:false,model:false};
+  const E={bass:[],rn:[],sel:G0,marks:null,locked:false};
+  $(p+'-segs').innerHTML=segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-help','Helps',[['on',RL('Solfège and chord choices','On')],['off','Off']]);
+  stackInit(p+'-stk','both');
+  const svg=$(p+'-svg'),W=1040,SY=[0,310],H=640;
+  const geo=j=>{const Y0=SY[j],Yt=Y0+108,Yb=Yt+132,hdr=30+64+17*Math.abs(st.s)+(j===0?44:10)+8,mw=(W-14-hdr)/4;return{Y0,Yt,Yb,hdr,mw}};
+  const bx=k=>{const j=k<16?0:1,g=geo(j),m=Math.floor(k/4)%4,b=k%4,bw=(g.mw-22)/4;return{j,g,x:g.hdr+m*g.mw+14+(b+.5)*bw,bw}};
+  const tsg=v=>[...String(v)].map(c=>String.fromCharCode(0xE080+(+c))).join('');
+  const colOf=(k,cat)=>{if(!E.marks)return null;return E.marks[cat].has(k)?'bad':'ok'};
+  function draw(){
+    stackKey(p+'-stk',st.s,st.minor);
+    let h='';const T=st.T;
+    for(let j=0;j<2;j++){const g=geo(j),{Yt,Yb,hdr,mw}=g;
+      for(let q=0;q<5;q++)h+=`<line class="ln" x1="30" x2="${W-8}" y1="${Yt-q*16}" y2="${Yt-q*16}"/><line class="ln" x1="30" x2="${W-8}" y1="${Yb-q*16}" y2="${Yb-q*16}"/>`;
+      {const x=10,y1=Yt-64,y2=Yb,m=(y1+y2)/2,d=y2-y1,Pq=(a,b)=>`${a.toFixed(1)} ${b.toFixed(1)}`;
+        h+=`<path fill="var(--ink)" d="M${Pq(x+13,y1)}C${Pq(x+3,y1+d*.06)} ${Pq(x+9,m-d*.2)} ${Pq(x,m)}C${Pq(x+9,m+d*.2)} ${Pq(x+3,y2-d*.06)} ${Pq(x+13,y2)}C${Pq(x+7.5,y2-d*.08)} ${Pq(x+13.5,m+d*.18)} ${Pq(x+3.5,m)}C${Pq(x+13.5,m-d*.18)} ${Pq(x+7.5,y1+d*.08)} ${Pq(x+13,y1)}Z"/>`}
+      h+=`<line class="ln" x1="30" x2="30" y1="${Yt-64}" y2="${Yb}" style="stroke-width:2"/><g transform="translate(26,0)">${clefSVG('treble',Yt)}${clefSVG('bass',Yb)}</g>`;
+      {let x=30+64;sigList(st.s).forEach(n=>{const it=(n.a>0?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31])[(n.a>0?SH:FL).indexOf(n.l)];h+=acc(n.a,x+5,Yt-(it-30)*SP)+acc(n.a,x+5,Yb-(it-14-18)*SP);x+=17});
+        if(j===0)[Yt,Yb].forEach(B=>{h+=`<text x="${x+18}" y="${B-48}" text-anchor="middle" style="font-family:Bravura;font-size:64px;fill:var(--ink)">${tsg(4)}</text><text x="${x+18}" y="${B-16}" text-anchor="middle" style="font-family:Bravura;font-size:64px;fill:var(--ink)">${tsg(4)}</text>`})}
+      for(let m=1;m<=4;m++){const x=hdr+m*mw,end=j===1&&m===4;
+        h+=end?`<line class="ln" x1="${x-7}" x2="${x-7}" y1="${Yt-64}" y2="${Yb}"/><rect x="${x-4}" y="${Yt-64}" width="4.5" height="${Yb-Yt+64}" fill="var(--ink)"/>`:`<line class="ln" x1="${x}" x2="${x}" y1="${Yt-64}" y2="${Yb}"/>`;
+        h+=`<text class="step" x="${hdr+(m-1)*mw+6}" y="${Yt-76}">${j*4+m}</text>`}}
+    /* selection */
+    if(!E.locked&&E.sel>=G0){const {g,x,bw}=bx(E.sel);h+=`<rect x="${x-bw/2+2}" y="${g.Yt-86}" width="${bw-4}" height="${g.Yb-g.Yt+86+62}" rx="9" fill="var(--sel)" opacity=".09"/>`}
+    {const {g,x}=bx(G0);h+=`<text class="step" x="${x}" y="${g.Yt-100}" text-anchor="middle" style="fill:var(--ink)">Start here</text><path d="M${x} ${g.Yt-94}v12m-4.5 -5 4.5 5 4.5-5" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`}
+    /* notes, with accidentals as they carry through each measure */
+    const carry=[{},{}];let meas=-1;
+    const note=(n,x,y,dur,col,up,staffI,ledgerBase,ys)=>{let s='';const top=ledgerBase+10;
+      for(let Lq=ledgerBase-2;Lq>=n.i;Lq-=2)s+=`<line class="ln" x1="${x-12}" x2="${x+12}" y1="${ys(Lq)}" y2="${ys(Lq)}"/>`;
+      for(let Lq=top;Lq<=n.i;Lq+=2)s+=`<line class="ln" x1="${x-12}" x2="${x+12}" y1="${ys(Lq)}" y2="${ys(Lq)}"/>`;
+      const c=carry[staffI],kk=n.i,want=n.a,had=c[kk]!==undefined?c[kk]:kSig(st.s,((n.i%7)+7)%7);
+      if(want!==had)s+=acc(want,x-19,y);c[kk]=want;
+      s+=dur>=4?`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="5.4" transform="rotate(-22 ${x} ${y})" style="fill:none;stroke:${col};stroke-width:2.2"/>`:`<ellipse cx="${x}" cy="${y}" rx="7.4" ry="5.4" transform="rotate(-22 ${x} ${y})" fill="${col}"/>`;
+      return s};
+    const stem=(x,y,up,len,col)=>{const sx=up?x+6.6:x-6.6;return{svg:`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${up?y-len:y+len}" stroke="${col}" stroke-width="1.6"/>`,sx,end:up?y-len:y+len}};
+    for(let k=0;k<NB;k++){const {g,x,bw}=bx(k),m=Math.floor(k/4);if(m!==meas){meas=m;carry[0]={};carry[1]={}}
+      const yT=i=>g.Yt-(i-30)*SP,yB=i=>g.Yb-(i-18)*SP;
+      /* melody */
+      const ns=st.mel[k];
+      if(ns.length===1){const n=ns[0],y=yT(n.i),up=n.i<34;h+=note(n,x,y,n.d,'var(--ink)',up,0,30,yT);const s=stem(x,y,up,34,'var(--ink)');h+=s.svg}
+      else{const xs=[x-bw*.2,x+bw*.22],ys=ns.map(n=>yT(n.i)),up=(ns[0].i+ns[1].i)/2<34;
+        ns.forEach((n,q)=>{h+=note(n,xs[q],ys[q],1,'var(--ink)',up,0,30,yT)});
+        const e=up?Math.min(...ys)-32:Math.max(...ys)+32,sx=xs.map(v=>up?v+6.6:v-6.6);
+        ns.forEach((n,q)=>{h+=`<line x1="${sx[q]}" x2="${sx[q]}" y1="${ys[q]}" y2="${e}" stroke="var(--ink)" stroke-width="1.6"/>`});
+        h+=`<rect x="${sx[0]-.8}" y="${up?e:e-4.6}" width="${sx[1]-sx[0]+1.6}" height="4.6" fill="var(--ink)"/>`}
+      if(PH.some(([,z])=>z===k)){const top=Math.min(g.Yt-64,...ns.map(n=>yT(n.i)-38));h+=`<text x="${x}" y="${top-4}" text-anchor="middle" style="font-family:Bravura;font-size:30px;fill:var(--ink)">\u{E4C0}</text>`}
+      if(st.help==='on')h+=`<text class="step" x="${x}" y="${g.Yt+32}" text-anchor="middle" style="font-size:13px">${ns.map(n=>solf(T,{l:Lt(n),a:n.a})).join(' ')}</text>`;
+      /* bass */
+      const b=E.bass[k];
+      if(b){const giv=k<G0,cl=giv?'var(--ink)':E.marks?`var(--${colOf(k,'b')})`:'var(--sel)',y=yB(b.i),up=b.i<22;
+        h+=note(b,x,y,k===NB-1?4:2,cl,up,1,18,yB);h+=stem(x,y,up,34,cl).svg}
+      /* Roman numeral */
+      const c=hzChord(st.key,st.minor,E.rn[k]);
+      if(c){const giv=k<G0,cl=giv?'var(--ink)':E.marks?`var(--${colOf(k,'r')})`:'var(--sel)';
+        h+=`<text class="rnl" x="${x+3}" y="${g.Yb+58}" text-anchor="middle" style="font-size:16px;fill:${cl}">${svgQ(rnText(c.rn))}</text>`}
+      else if(E.rn[k]&&E.rn[k].fig&&k>=G0)h+=`<text class="step" x="${x}" y="${g.Yb+58}" text-anchor="middle">?</text>`}
+    svg.innerHTML=h;paint()}
+  function paint(){const r=E.rn[E.sel]||{},on=!E.locked&&E.sel>=G0;
+    $(p+'-num').querySelectorAll('button').forEach(b=>{const v=b.dataset.v,act=v.includes('/')?r.app!=null&&`${r.kind}/${r.app}`===v:r.app==null&&r.d!=null&&String(r.d)===v;b.classList.toggle('active',!!act);b.setAttribute('aria-pressed',!!act);b.disabled=!on});
+    $(p+'-fig').querySelectorAll('button').forEach(b=>{const act=(r.d!=null||r.app!=null||r.fig!=null)&&(r.fig||'')===b.dataset.f;b.classList.toggle('active',act);b.setAttribute('aria-pressed',act);b.disabled=!on});
+    const bn=E.bass[E.sel];$(p+'-acc').querySelectorAll('button').forEach(b=>{b.disabled=!on||!bn;b.classList.toggle('sel',!!bn&&+b.dataset.a===bn.a)});
+    $(p+'-nudge').querySelectorAll('button').forEach(b=>{b.disabled=!on});$(p+'-erase').disabled=!on;
+    const k=E.sel,ns=st.mel[k]||[],n=ns[0];let t=`<b>${where(k)}</b>`;
+    if(n){t+=` · melody ${nn(Lt(n),n.a)}${st.help==='on'?` (${solf(st.T,{l:Lt(n),a:n.a})})`:''}`;
+      if(st.help==='on'){const fits=[];for(let d=0;d<7;d++){if(st.minor&&d===2)continue;const c=pwChord(st.key,st.minor,{d,sz:3,inv:0});if(inCh(c,n))fits.push(rnT(c.rn))}
+        const v7=pwChord(st.key,st.minor,{d:4,sz:4,inv:0});if(mem(v7,n)===3)fits.push(rnT(v7.rn));
+        if(n.a!==kSig(st.s,Lt(n)))for(const app of [1,3,4,5])for(const kind of ['V','vii']){const c=pwChord(st.key,st.minor,{app,kind,sz:3,inv:0});if(inCh(c,n))fits.push(rnT(c.rn))}
+        t+=` · chords that hold it: ${fits.join(', ')}`}}
+    $(p+'-info').innerHTML=t}
+  function setNum(){const N=rnNames(st.key,st.minor),T4=[1,3,4,5].filter(t=>!/°/.test(N[t])),nm=t=>N[t].replace('+','');
+    $(p+'-num').innerHTML=N.map((r,d)=>`<button type="button" class="${BTN} rnb" data-v="${d}"><span class="rn">${rnHTML({r,f:'',of:''})}</span></button>`).join('')+
+      T4.map(t=>`<button type="button" class="${BTN} rnb" data-v="V/${t}"><span class="rn">V/${nm(t)}</span></button>`).join('')+`<button type="button" class="${BTN} rnb" data-v="vii/4"><span class="rn">vii<span class="qs">°</span>/V</span></button>`}
+  const edited=()=>{E.marks=null;if(st.checked){st.checked=false;$(p+'-res').innerHTML='';AU.stop()}};
+  const ed=k=>!E.locked&&k>=G0&&k<NB;
+  function placeBass(k,i){E.bass[k]={i,a:kSig(st.s,((i%7)+7)%7)};E.sel=k;edited();draw()}
+  svg.addEventListener('click',e=>{if(E.locked)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const j=q.y<SY[1]?0:1;let k=null;for(let kk=j*16;kk<Math.min(NB,j*16+16);kk++){const b=bx(kk);if(Math.abs(q.x-b.x)<=b.bw/2)k=kk}
+    if(k==null||!ed(k))return;const g=geo(j);
+    if(q.y>g.Yt+38&&q.y<g.Yb+34)placeBass(k,Math.max(11,Math.min(31,Math.round(18+(g.Yb-q.y)/SP))));else{E.sel=k;draw()}});
+  $(p+'-num').onclick=e=>{const b=e.target.closest('button');if(!b||!ed(E.sel))return;const v=b.dataset.v,old=E.rn[E.sel]||{fig:''};
+    E.rn[E.sel]=v.includes('/')?{d:null,app:+v.split('/')[1],kind:v.split('/')[0],fig:old.fig||''}:{d:+v,app:null,kind:null,fig:old.fig||''};edited();draw()};
+  $(p+'-fig').onclick=e=>{const b=e.target.closest('button');if(!b||!ed(E.sel))return;E.rn[E.sel]={...(E.rn[E.sel]||{d:null,app:null}),fig:b.dataset.f};edited();draw()};
+  $(p+'-acc').onclick=e=>{const b=e.target.closest('button'),n=E.bass[E.sel];if(!b||!n||!ed(E.sel))return;n.a=+b.dataset.a;edited();draw()};
+  $(p+'-nudge').onclick=e=>{const b=e.target.closest('button');if(b)key({key:b.dataset.d==='1'?'ArrowUp':'ArrowDown'})};
+  $(p+'-erase').onclick=()=>{if(!ed(E.sel))return;E.bass[E.sel]=null;E.rn[E.sel]=null;edited();draw()};
+  /* on a narrow screen the score scrolls sideways: keep the selected beat in view */
+  function reveal(){const sc=svg.parentElement;if(sc.scrollWidth<=sc.clientWidth+2)return;const x=bx(E.sel).x/W*sc.scrollWidth;
+    if(x<sc.scrollLeft+40||x>sc.scrollLeft+sc.clientWidth-40)sc.scrollLeft=Math.max(0,x-sc.clientWidth/3)}
+  function key(e){if(E.locked)return false;const K=e.key,k=E.sel;
+    if(K==='ArrowLeft'||K==='ArrowRight'){E.sel=Math.max(G0,Math.min(NB-1,k+(K==='ArrowLeft'?-1:1)));draw();reveal();return true}
+    if((K==='ArrowUp'||K==='ArrowDown')&&ed(k)){const n=E.bass[k];placeBass(k,Math.max(11,Math.min(31,(n?n.i:E.bass[k-1]?E.bass[k-1].i:21)+(n?(K==='ArrowUp'?1:-1):0))));return true}
+    if((K==='Backspace'||K==='Delete')&&ed(k)){E.bass[k]=null;E.rn[k]=null;edited();draw();return true}
+    return false}
+  window.addEventListener('keydown',e=>{if(view!==TV[p]||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;if(key(e))e.preventDefault()});
+  /* playback: melody (with its eighths) and the bass, one beat = 0.62 s */
+  const BEAT=.62;
+  function events(withBass){const ev=[];for(let k=0;k<NB;k++){let t=k*BEAT;st.mel[k].forEach(n=>{const d=n.d/2*BEAT;ev.push({t,m:midi(n.i,n.a),d:k===NB-1?2.2:d*.95,v:.17});t+=d});
+      const b=withBass&&E.bass[k];if(b)ev.push({t:k*BEAT,m:midi(b.i,b.a),d:k===NB-1?2.2:BEAT*.95,v:.15})}return ev}
+  $(p+'-hearm').onclick=()=>AU.play(events(false));
+  $(p+'-hearb').onclick=()=>AU.play(events(true));
+  $(p+'-res').onclick=e=>{if(e.target.closest('[data-hear]'))AU.play(events(true))};
+  function results(g){const D=x=>x[0].toUpperCase()+x.slice(1);
+    const rows=g.phr.map(x=>`<tr><td>Phrase ${x.ph}</td><td style="text-align:left">${D(x.bass)}</td><td style="text-align:left">${D(x.rn)}</td><td style="text-align:left">${x.cad.good?'Good':'Needs work'}</td><td class="tot">${x.pts}/${x.max}</td></tr>`).join('')+
+      `<tr><td>Special point</td><td colspan="3" style="text-align:left">${g.bonus?'No errors, or only one minor error':'Earned when every phrase has full credit with no errors, or only one minor error'}</td><td class="tot">${g.bonus}/1</td></tr><tr><td class="tot">Total</td><td colspan="3"></td><td class="tot">${g.total}/9</td></tr>`;
+    const msgs=g.errs.map(e=>`<li><b>${where(e.k)}</b> <span class="text-body-secondary">(${e.cat==='b'?'bass':'Roman numeral'}, ${e.sev==='E'?'egregious':'minor'})</span>: ${e.msg}</li>`);
+    g.phr.forEach(x=>{const z=PH[x.ph-1][1];if(!x.cad.good)msgs.push(`<li><b>Phrase ${x.ph} cadence</b>: ${x.ph===4?'end with a perfect authentic cadence: V(7)–I, both in root position, with Sol–Do in the bass.':!x.cad.m?'the last two Roman numerals must match the last two bass notes (inversions included).':!x.cad.rnOK||!x.cad.bOK?'end with an authentic (V–I), half (ends on V), deceptive (V–vi) or plagal (IV–I) cadence, in root position.':'fix the errors in the last two chords.'}</li>`)});
+    const perfect=g.total===9;
+    $(p+'-res').innerHTML=`<div class="fb alert mt-3 mb-0 ${perfect?'alert-success':'alert-danger'}"><b>${perfect?'Full credit':'Score'}: ${g.total}/9.</b>${perfect?' Every phrase follows the CED guidelines.':''}
+      <div class="scroll"><table class="table ref mt-2 mb-1"><thead><tr><th></th><th style="text-align:left">Bass</th><th style="text-align:left">Roman numerals</th><th style="text-align:left">Cadence</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${msgs.length?`<ol class="pw-err">${msgs.join('')}</ol>`:''}
+      ${g.info.length?`<p class="mb-1 mt-2"><b>Also check</b> (not scored except at cadences):</p><ul class="pw-err">${g.info.map(x=>`<li><b>${where(x.k)}</b>: ${x.msg}</li>`).join('')}</ul>`:''}</div>`;
+    return perfect}
+  $(p+'-check').onclick=()=>{if(st.model)return;const miss=[];for(let k=G0;k<NB;k++)if(!E.bass[k]||!hzChord(st.key,st.minor,E.rn[k]))miss.push(k);
+    if(miss.length){E.marks=null;draw();$(p+'-res').innerHTML=`<div class="fb alert alert-danger mt-3 mb-0">Write a bass note and a Roman numeral on every beat from <b>Start here</b> to the end. Still missing: ${miss.map(where).join('; ')}.</div>`;return}
+    const g=hzGrade(st,E.bass,E.rn);st.checked=true;
+    E.marks={b:new Set(g.errs.filter(e=>e.cat==='b').map(e=>e.k)),r:new Set([...g.errs.filter(e=>e.cat==='r').map(e=>e.k),...g.info.map(x=>x.k)])};draw();
+    const perfect=results(g);if(!st.scored){st.scored=true;score(p,perfect)}
+    if(perfect){$(p+'-res').querySelector('.alert').insertAdjacentHTML('beforeend',HEARBTN('Hear it again'));AU.play(events(true))}};
+  $(p+'-model').onclick=()=>{st.model=true;tStop(p);E.bass=st.sol.bass.map(n=>({...n}));E.rn=st.sol.rn.map(r=>({...r}));E.marks=null;E.locked=true;draw();
+    $(p+'-res').innerHTML=`<div class="fb alert alert-success mt-3 mb-0"><b>One possible answer</b> (not scored). Other good harmonizations are possible.${HEARBTN('Hear it')}</div>`};
+  $(p+'-clear').onclick=()=>{if(E.locked)return;for(let k=G0;k<NB;k++){E.bass[k]=null;E.rn[k]=null}E.marks=null;$(p+'-res').innerHTML='';st.checked=false;draw()};
+  function next(){tStart(p);let sol=null,minor,key,tries=0;
+    while(!sol&&tries++<400){minor=st.keys==='both'?Math.random()<.5:st.keys==='minor';key=rnd((minor?MIN:MAJ).filter(k=>Math.abs((minor?MIN:MAJ).indexOf(k)-7)<=5));
+      const g=hzGen(minor,key);if(!g)continue;
+      const st2={key,minor,T:g.T,LT:g.LT,mel:g.mel},r=hzGrade(st2,g.bass,g.rn);if(r.total===9&&!r.errs.length&&!r.info.length)sol=g}
+    Object.assign(st,{key,minor,s:st0s(key,minor),mel:sol.mel,T:sol.T,LT:sol.LT,sol,checked:false,scored:false,model:false});
+    E.bass=sol.bass.map((n,k)=>k<G0?{...n}:null);E.rn=sol.rn.map((r,k)=>k<G0?{...r}:null);E.sel=G0;E.marks=null;E.locked=false;
+    $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · 4/4 · phrase 1 and the start of phrase 2 are given`;
+    $(p+'-res').innerHTML='';setNum();draw();reveal()}
+  svg._f=()=>{if(st.mel.length)draw()};
+  $(p+'-next').onclick=next;
+  seg(p+'-keys',()=>st.keys,m=>{st.keys=m;next()});
+  seg(p+'-help',()=>st.help,m=>{st.help=m;draw()});
+  window.hzDebug={st,E,hzGrade,hzGen,hzChord,draw,next,PH,G0,NB};
+  drawScore(p);next();
+}
+
 /* ---------- Dictation: a small built-in piano (Web Audio) ----------
    Additive harmonics with a decaying envelope, so nothing is loaded from the network. */
 const AU={ctx:null,out:null,comp:null,wave:null,timers:[],
@@ -2993,7 +3354,7 @@ $('mn-ref-key').onchange=mnRef;mnRef();mnNew();
 window.mnDebug=mn;
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['home','notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','melodic-dictation','harmonic-dictation'];
+const VIEWS=['home','notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','harmonization','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   if(was!==view){HALT.forEach(f=>f());window.scrollTo({top:0,behavior:'instant'})}
@@ -3037,6 +3398,7 @@ const HM_DESC={notes:'Name notes in treble, bass, alto and tenor clefs, on the s
   'figured-bass':'Realize figured bass and find the Roman numeral it stands for.',
   'cadence-writing':'Write authentic, half, Phrygian, plagal and deceptive cadences in four parts.',
   'part-writing':'Write four-part progressions from Roman numerals or figured bass.',
+  harmonization:'Write a bass line and Roman numerals for a melody, as in Question 7.',
   'melodic-dictation':'Hear a melody and write it down, as in Questions 1 and 2.',
   'harmonic-dictation':'Hear a progression and write the bass, soprano and Roman numerals.'};
 const VT=Object.fromEntries(Object.entries(TV).map(([k,v])=>[v,k]));
