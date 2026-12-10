@@ -210,7 +210,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-alt{width:30px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:1px solid var(--bs-border-color);border-radius:8px;background:var(--bs-body-bg);color:var(--ink)}
 .stk-alt:hover:not(:disabled){background:var(--panel)}.stk-alt:disabled{opacity:.4}
 .stk-alt:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
-.stk-alter .stk-row{gap:6px}.stk-alter .stk-row span{width:34px}.stk-alter .stk-row em{width:30px}
+.stk-alter .stk-row{gap:6px}.stk-alter .stk-row>span{width:34px}.stk-alter .stk-row>em{width:30px}
 .stk-row.altd .stk-mem,.stk-row.altd.root .stk-mem{background:var(--bs-danger-bg-subtle);border-color:var(--bs-danger-border-subtle);color:var(--bs-danger-text-emphasis)}
 .stk-alter .stk-body{grid-template-columns:minmax(210px,1fr) minmax(150px,1fr);max-width:540px}
 .stk.stk-alter{container-type:inline-size}@container (max-width:470px){.stk-alter .stk-body{grid-template-columns:1fr}}
@@ -220,14 +220,16 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .stk-roots .btn.active,.stk-roots .btn.active:hover{background:var(--goldd);border-color:var(--goldd);color:#1b2a38;font-weight:700}
 .stk-ladder{display:flex;flex-direction:column;gap:6px}
 .stk-row{display:flex;align-items:center;gap:10px}
-.stk-row span{width:42px;text-align:right;font-size:14px;color:var(--bs-secondary-color)}
+.stk-row>span{width:42px;text-align:right;font-size:14px;color:var(--bs-secondary-color)}
 .stk-mem{flex:1;max-width:84px;min-height:42px;text-align:center;font-family:inherit;font-size:22px;font-weight:700;line-height:1;padding:7px 0;border:2px solid var(--bs-border-color);border-radius:10px;background:var(--bs-body-bg);color:var(--bs-body-color);transition:border-radius .15s,box-shadow .15s}
 .stk-row.on .stk-mem{border-color:var(--goldd);cursor:pointer}
+.stk-mem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stk-mem .sy{font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.8}
 .stk-mem:disabled{color:var(--bs-secondary-color)}
 .stk-row.root .stk-mem{background:var(--goldd);border-color:var(--goldd);color:#1b2a38}
 .stk-row.bass .stk-mem{border-radius:999px;box-shadow:0 0 0 3px var(--bs-body-bg),0 0 0 6px var(--sel)}
 .stk-mem:focus-visible{outline:3px solid var(--sel);outline-offset:3px}
-.stk-row em{width:34px;font-style:normal;font-size:13px;font-weight:700;color:var(--sel)}
+.stk-row>em{width:34px;font-style:normal;font-size:13px;font-weight:700;color:var(--sel)}
 .staff .stk-ring{fill:none;stroke:var(--sel);stroke-width:2.6}
 .stk-inv{text-align:center;font-size:15px;margin-top:8px;min-height:2.6em}
 .stk-inv .rn{font-size:1.3em;vertical-align:-.15em}
@@ -633,7 +635,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.4.2 · Last updated December 8, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.5 · Last updated December 10, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1058,27 +1060,30 @@ const KEYSEG=[['major','Major'],['minor','Minor'],['both','Both']];
 const RL=(full,short)=>`<span class="d-none d-md-inline">${full}</span><span class="d-md-none">${short}</span>`;
 /* chord stack: the student taps a root and the stack fills in every other letter, with the sharps or flats
    of the current exercise's key signature (set by stackKey). Other accidentals the student adds. */
-const stackHTML=(id,size,title='Chord Stack',intro='Tap the root. Each chord member skips a letter and takes its sharp or flat from the key signature. For an inversion, tap the member in the bass to circle it.')=>`<div class="stk" id="${id}"><div class="stk-head"><h3>${title} <span class="stk-key"></span></h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
+const stackHTML=(id,size,title='Chord Stack',intro='Tap the root. Each chord member skips a letter and takes its sharp or flat from the key signature; its solfège syllable is shown under it. For an inversion, tap the member in the bass to circle it.')=>`<div class="stk" id="${id}"><div class="stk-head"><h3>${title} <span class="stk-key"></span></h3>${size==='both'?segHTML(id+'-sz','Chord size',[['3','Triad'],['4','Seventh']]):''}</div>
  <p class="small text-body-secondary mb-0">${intro} <span class="stk-minor"></span></p>
  <div class="stk-roots" role="group" aria-label="Choose a root">${[...LET].map((L,i)=>`<button type="button" class="${BTN}" data-l="${i}" aria-pressed="false">${L}</button>`).join('')}</div>
  <div class="stk-body"><div class="stk-ladder" role="group" aria-label="Chord members. Tap one to circle it as the bass note"></div><div><svg class="staff stk-staff" viewBox="0 0 200 142" aria-label="The chord stacked on a staff"></svg><p class="stk-cap"></p></div></div>
  <p class="stk-skip" aria-hidden="true"></p><div class="stk-inv" aria-live="polite"></div></div>`;
 /* give a chord stack the key of the current example */
 function stackKey(id,s,minor){const el=$(id);if(el&&el._key)el._key(s,!!minor)}
+/* movable-do syllable of note n in the key whose tonic is T (do-based minor: Me, Le, Te), with chromatic forms Di Ri Fi Si Li / Ra Me Se Le Te */
+const SOLF_T=[['Do','Re','Mi','Fa','Sol','La','Ti'],['Di','Ri','Mi','Fi','Si','Li','Ti'],['Do','Ra','Me','Fa','Se','Le','Te']];
+function solf(T,n){const dg=(n.l-T.l+7)%7,semi=((PC[n.l]+n.a-PC[T.l]-T.a)%12+12)%12,df=((semi-PC[dg])%12+18)%12-6;return Math.abs(df)>1?'':SOLF_T[df===1?1:df===-1?2:0][dg]}
 /* raise / lower arrows for the alteration buttons (drawn inline so they never depend on the icon kit) */
 const STK_ARR={up:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   dn:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function stackInit(id,size,alter=false){
-  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false,acc:l=>0,off:false,alt:[0,0,0,0]};
+  const el=$(id);if(!el)return;const S={l:null,b:null,n:size==='both'?3:size,s:0,minor:false,acc:l=>0,off:false,alt:[0,0,0,0],T:null};
   if(alter)el.classList.add('stk-alter');
   const names=['Root','3rd','5th','7th'],LN=l=>nn(l,S.acc(l));
   const setKey=(label,minor,accf,sig)=>{if(sig===el.dataset.keyed)return;el.dataset.keyed=sig;S.minor=minor;S.acc=accf;S.off=false;S.alt=[0,0,0,0];
     el.querySelector('.stk-key').textContent='· '+label;
     el.querySelector('.stk-minor').textContent=minor?'In minor, raise the leading tone yourself: it is not in the key signature.':'';
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{b.textContent=LN(+b.dataset.l);b.disabled=false});draw()};
-  el._key=(s,minor)=>{S.s=s;setKey(keyName(s,minor),minor,l=>kSig(s,l),s+'|'+minor)};
+  el._key=(s,minor)=>{S.s=s;const tl=((4*s+(minor?5:0))%7+7)%7;S.T={l:tl,a:kSig(s,tl)};setKey(keyName(s,minor),minor,l=>kSig(s,l),s+'|'+minor)};
   /* a key named by its tonic: each letter's accidental from the major or natural minor scale above it */
-  el._keyRoot=(T,minor,label)=>{const st=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+  el._keyRoot=(T,minor,label)=>{S.T={l:T.l,a:T.a};const st=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
     setKey(label||`${nn(T.l,T.a)} ${minor?'minor':'major'}`,minor,l=>{const d=(l-T.l+7)%7;return((PC[T.l]+T.a+st[d]-PC[l])%12+18)%12-6},T.l+'|'+T.a+'|'+minor+'|'+label)};
   /* no key yet: the root buttons wait, with a message in the heading */
   el._off=msg=>{S.off=true;S.l=null;S.b=null;S.alt=[0,0,0,0];el.dataset.keyed='';el.querySelector('.stk-key').textContent='· '+msg;el.querySelector('.stk-minor').textContent='';
@@ -1091,9 +1096,9 @@ function stackInit(id,size,alter=false){
     /* a member's accidental: the key's, plus any raise or lower the student added (alter stacks only) */
     /* a note moved off a key-signature sharp or flat onto its natural is written with ♮, as it would be on the staff */
     const A=k=>Math.max(-2,Math.min(2,S.acc(ls[k])+(S.alt[k]||0))),MN=k=>A(k)===0&&S.acc(ls[k])!==0?LET[ls[k]]+'♮':nn(ls[k],A(k)),names4=()=>ls.map((_,k)=>MN(k));
-    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?MN(k):'?',bs=S.b===k,al=ls&&S.alt[k],
+    el.querySelector('.stk-ladder').innerHTML=names.slice(0,n).map((nm,k)=>{const L=ls?MN(k):'?',bs=S.b===k,al=ls&&S.alt[k],sy=ls&&S.T?solf(S.T,{l:ls[k],a:A(k)}):'',
       ab=(d,sym,verb)=>alter?`<button type="button" class="stk-alt" data-k="${k}" data-d="${d}"${ls?'':' disabled'} aria-label="${verb} the ${MEM[k]}${ls?` (${L})`:''} a half step">${sym}</button>`:'';
-      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,STK_ARR.dn,'Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}">${L}</button>${ab(1,STK_ARR.up,'Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
+      return`<div class="stk-row${ls?' on':''}${k===0&&ls?' root':''}${bs?' bass':''}${al?' altd':''}"><span>${nm}</span>${ab(-1,STK_ARR.dn,'Lower')}<button type="button" class="stk-mem" data-k="${k}"${ls?'':' disabled'} aria-pressed="${bs}" aria-label="${ls?`${L}${sy?` (${sy})`:''}, the ${MEM[k]}${al?', altered from the key':''}${bs?', circled as the bass':''}`:nm+': pick a root first'}"><span class="nm">${L}</span>${sy?`<small class="sy">${sy}</small>`:''}</button>${ab(1,STK_ARR.up,'Raise')}<em>${bs?'bass':''}</em></div>`}).reverse().join('');
     el.querySelectorAll('.stk-roots .btn').forEach(b=>{const on=+b.dataset.l===S.l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
     const sv=el.querySelector('svg.stk-staff'),inv=el.querySelector('.stk-inv');
     if(ls){const i0=29+(S.l+6)%7,N=names4();staff(sv,{clef:'treble',bot:104,chord:ls.map((l,k)=>({i:i0+2*k,show:A(k)||(S.alt[k]?0:null)}))});
