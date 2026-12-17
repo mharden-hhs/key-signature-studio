@@ -268,6 +268,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .rnb{font-family:var(--rnf);min-width:46px;min-height:44px;font-size:17px;padding:4px 8px;line-height:1}
 .rnb .small{font-family:var(--lato);font-size:13px}
 .hz-info{font-size:15px;min-height:1.5em}
+.pw-free{margin:6px 0 10px}.pw-free label{display:flex;flex-direction:column;gap:3px}
 svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{font:700 12px var(--lato);fill:var(--soft)}
 .ivq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
 .ivn{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:6px}
@@ -647,7 +648,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.9 · Last updated December 17, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.10 · Last updated December 17, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1980,7 +1981,8 @@ function pwSetup(p,E,st,build){
     if(!st.scored&&done){st.scored=true;score(p,perfect)}
     /* a correct, finished realization is played back */
     if(perfect&&done){$(p+'-res').querySelector('.alert').insertAdjacentHTML('beforeend',HEARBTN('Hear it again'));hear()}};
-  $(p+'-model').onclick=()=>{st.model=true;tStop(p);E.notes=st.sol.map(x=>x.v.map(n=>({i:n.i,a:n.a})));E.marks=E.notes.map(()=>[0,0,0,0]);E.locked=true;E.draw();
+  $(p+'-model').onclick=()=>{if(!st.sol){$(p+'-res').innerHTML=`<div class="fb alert alert-danger mt-3 mb-0">The app couldn't find a voicing of this progression that follows all of its rules. Try another inversion or chord.</div>`;return}
+    st.model=true;tStop(p);E.notes=st.sol.map(x=>x.v.map(n=>({i:n.i,a:n.a})));E.marks=E.notes.map(()=>[0,0,0,0]);E.locked=true;E.draw();
     $(p+'-res').innerHTML=`<div class="fb alert alert-success mt-3 mb-0"><b>One possible answer</b> (not scored). ${build.modelNote?build.modelNote():''} Other correct answers are possible.${HEARBTN('Hear it')}</div>`;
     build.showRN&&build.showRN()};
   $(p+'-clear').onclick=()=>{if(E.locked)return;E.notes=E.notes.map((v,k)=>v.map((n,j)=>E.given[k][j]?n:null));E.marks=null;$(p+'-res').innerHTML='';st.checked=false;E.draw()};
@@ -2040,13 +2042,53 @@ function pwSetup(p,E,st,build){
     <p class="mb-0"><b>Roman numerals</b> (like AP Question 6): the first chord is given in four voices; write the rest, continuing logically from its spacing. <b>Figured bass</b> (like AP Question 5): the first chord and the bass are given; add the soprano, alto and tenor, continue logically from the spacing of the first chord, and choose a Roman numeral for every chord.</p>
     <div class="tip"><h3>How It's Scored</h3><b>Roman numerals (Question 6), 18 points:</b> 1 point for each chord after the given first chord and 2 points for each connection, scored as below.<br><b>Figured bass (Question 5)</b> uses the same rules plus the Roman numerals:<ul><li><b>Roman numerals:</b> 1 point each.</li><li><b>Spelling, spacing and doubling:</b> 1 point per chord; ½ with one doubling, spacing or crossing error.</li><li><b>Voice leading:</b> 2 points per connection; 1 with one minor error (such as hidden fifths or overlapping); 0 for parallels, unresolved tendency tones or uncharacteristic leaps.</li><li><b>Total:</b> a full seven-chord figured bass is worth 25 points.</li></ul></div>
     ${PW_SIDE_RULES}
+    <div class="tip"><h3>Free Write</h3>Choose <b>Free write</b> to type any progression in any key and write all four voices yourself. It's handy for demonstrating with the solfège matrix open. Check and the model answer work as usual, but nothing is scored.</div>
     <div class="tip"><h3>Past AP Exams</h3>Choose <b>AP exam</b> under Chords to practice the actual progressions from 2010–2019: Question 6 in Roman numeral mode and Question 5 in figured bass mode, each moved to a new key. Most Question 5s are in minor, so choose Minor or Both for figured bass.</div>
     <div class="tip"><h3>Embellishments</h3>With Embellishments on, a chord can take two beats while one upper voice moves down a step and the others hold:<ul><li><b>4–3 suspension</b> (V4–3): the tonic from the chord before is held over V as a 4th above the bass, then falls to the leading tone.</li><li><b>8–7 passing seventh</b> (V8–7): an upper voice doubling V's root passes down to the seventh, which then resolves as usual.</li><li><b>9–8 suspension</b> (I9–8): Re is held over from V as a 9th above the bass, then falls to Do. Keep Do out of the upper voices until it resolves.</li><li><b>Prepare and resolve:</b> a suspension is held over in the same voice from the chord before; the bass holds through both beats.</li></ul></div>
     <div class="tip"><h3>A Good Working Order</h3>Spell every chord first. Write the bass (if it is not given), then a smooth soprano that moves against it, then fill in the alto and tenor, keeping common tones and moving by step.</div>`);
   const st={mode:'rn',keys:'major',chords:'dia',emb:'off',chs:[],sol:null};
-  $(p+'-segs').innerHTML=segHTML(p+'-mode','Exercise',[['rn','Roman numerals'],['fb','Figured bass']])+segHTML(p+'-chords','Chords',[['dia','Diatonic'],['V',RL('Secondary dominants','V/x')],['vii',RL('Secondary leading tone','vii°/x')],['ap',RL('AP exam','AP')]])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-emb','Embellishments',[['off','Off'],['on',RL('4–3, 8–7, 9–8','On')]]);
+  $(p+'-segs').innerHTML=segHTML(p+'-mode','Exercise',[['rn','Roman numerals'],['fb','Figured bass'],['free','Free write']])+segHTML(p+'-chords','Chords',[['dia','Diatonic'],['V',RL('Secondary dominants','V/x')],['vii',RL('Secondary leading tone','vii°/x')],['ap',RL('AP exam','AP')]])+segHTML(p+'-keys','Keys to practice',KEYSEG)+segHTML(p+'-emb','Embellishments',[['off','Off'],['on',RL('4–3, 8–7, 9–8','On')]]);
   const E=pwEditor(p),rnrow=$(p+'-rnrow');
-  function next(){tStart(p);
+  /* Free write: any key and any progression typed as Roman numerals; all four voices are written (by a teacher demonstrating,
+     or a student exploring), checked with the same rules, but not scored */
+  const KNM=k=>`${k[0].toUpperCase()}${k.slice(1).replace('#','♯').replace(/^b/,'♭')}`;
+  const KOPT=[...MAJ.map(k=>[`M:${k}`,`${KNM(k)} major`]),...MIN.map(k=>[`m:${k}`,`${KNM(k)} minor`])];
+  $(p+'-prompt').insertAdjacentHTML('afterend',`<div class="pw-free" id="${p}-free" hidden>
+    <div class="d-flex flex-wrap gap-2 align-items-end">
+      <label class="small fw-bold">Key<select class="form-select" id="${p}-fkey">${KOPT.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+      <label class="small fw-bold flex-grow-1" style="min-width:220px">Roman numerals<input type="text" class="form-control" id="${p}-ftxt" value="I IV ii6 V7 I" spellcheck="false" autocomplete="off" aria-describedby="${p}-fhelp"></label>
+      <button type="button" class="btn btn-primary" id="${p}-fset">Write it</button>
+      <button type="button" class="${BTN}" id="${p}-fhear"><i class="fa-duotone fa-light fa-volume fa-fw ico" aria-hidden="true"></i>Hear my writing</button></div>
+    <p class="small text-body-secondary mt-1 mb-0" id="${p}-fhelp">Separate chords with spaces (up to 12). Inversions: I6, I64, V7, V65, V43, V42 (slashes are fine too). Secondary chords: V/V, V7/ii, vii°7/V. Suspensions: V(43), V(87), I(98). Qualities follow the key, so V is major in minor keys.</p>
+    <p class="small mb-0 mt-1" id="${p}-ferr" style="color:var(--bad)" aria-live="polite"></p></div>`);
+  st.fk='M:C';st.ftxt='I IV ii6 V7 I';
+  function freeParse(txt){const raw=txt.trim().split(/[\s,–—]+/).filter(Boolean),bad=[];
+    const toks=raw.map(t=>t.replace(/6\/4/g,'64').replace(/6\/5/g,'65').replace(/4\/3/g,'43').replace(/4\/2/g,'42').replace(/6\/3/g,'6').replace(/5\/3/g,'').replace(/^(vii)o/i,'$1°'));
+    toks.forEach((t,j)=>{if(!/^(vii|iii|ii|iv|vi|v|i)([°ø])?(64c|64|65|43|42|7|6)?(?:\/(ii|iii|iv|v|vi))?(?:\((43|87|98)\))?$/i.test(t))bad.push(raw[j])});
+    /* I6/4 before V is the cadential six-four */
+    toks.forEach((t,j)=>{if(/^i64$/i.test(t)&&toks[j+1]&&/^v7?(\(\d+\))?$/i.test(toks[j+1]))toks[j]=t+'c'});
+    return{tpl:toks.join(' '),bad,n:toks.length}}
+  function freeSet(){const [m,key]=st.fk.split(':'),minor=m==='m',r=freeParse(st.ftxt);let chs=null,err='';
+    if(r.n<2)err='Type at least two Roman numerals.';else if(r.bad.length)err=`The app couldn't read: ${r.bad.join(', ')}.`;else if(r.n>12)err='Use 12 chords or fewer.';
+    else try{chs=progChords(r.tpl,key,minor);if(chs.some(c=>!c||!c.tones||c.tones.length<3))throw 0}catch(e){chs=null;err="The app couldn't build that progression."}
+    $(p+'-ferr').textContent=err;if(!chs)return false;
+    const s=(minor?MIN:MAJ).indexOf(key)-7;let sol=null;try{sol=solveProg(chs)}catch(e){}
+    Object.assign(st,{minor,key,s,chs,sol,year:null,checked:false,scored:true,model:false});return true}
+  $(p+'-fkey').value=st.fk;
+  $(p+'-fkey').onchange=e=>{st.fk=e.target.value;next()};
+  $(p+'-ftxt').addEventListener('keydown',e=>{if(e.key==='Enter'){st.ftxt=e.target.value;next()}});
+  $(p+'-fset').onclick=()=>{st.ftxt=$(p+'-ftxt').value;next()};
+  $(p+'-fhear').onclick=()=>playSATB(E.notes,E.chs.map(c=>!!c.beat));
+  function next(){const free=st.mode==='free';$(p+'-free').hidden=!free;
+    ['chords','keys','emb'].forEach(x=>$(p+'-'+x).querySelectorAll('button').forEach(b=>{b.disabled=free||(x==='emb'&&st.chords==='ap')}));
+    if(free){tStop(p);const ok=freeSet();if(!ok&&st.free0)return;if(!ok){st.ftxt='I IV ii6 V7 I';$(p+'-ftxt').value=st.ftxt;freeSet()}st.free0=1;
+      let pn=0;const pos=st.chs.map(c=>c.beat===2?'':++pn);
+      Object.assign(E,{s:st.s,minor:st.minor,chs:st.chs,figs:null,figLink:null,pos,labels:st.chs.map(c=>c.beat===2?c.lab:rnText(c.rn)),sel:{k:0,v:0},marks:null,locked:false,
+        notes:st.chs.map(()=>[null,null,null,null]),given:st.chs.map(()=>[0,0,0,0])});
+      $(p+'-key').innerHTML=`In ${KB(st.s,st.minor)} · ${pn} chords · free write (not scored)`;
+      $(p+'-prompt').textContent='Write any progression in four voices';
+      rnrow.innerHTML='';$(p+'-res').innerHTML='';E.draw();return}
+    tStart(p);
     let tries=0;
     for(;;){let minor=st.keys==='both'?Math.random()<.5:st.keys==='minor',year=null,base;
       if(st.chords==='ap'){/* a past exam progression for this mode (Q6 Roman numerals, Q5 figured bass), keeping its own mode */
