@@ -648,7 +648,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.10 · Last updated December 17, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.10.1 · Last updated December 17, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -1472,10 +1472,10 @@ function susChord(key,minor,spec,type){const c=pwChord(key,minor,{...spec,sz:3,i
   const t=[...c.tones,step((c.tones[0].l+1)%7)];   /* 9–8: the ninth is member 3 */
   return{...c,tones:t,sus:'98',susM:3,beat:1,emb:'98',sev:false,q:'sus',rn:{r:c.rn.r,f:'9'}}}
 /* expand a progression string (with optional embellished tokens) into its chord columns */
-function progChords(tpl,key,minor){const out=[];
+function progChords(tpl,key,minor,keep){const out=[];
   tpl.replace(/^[mM]:/,'').split(' ').forEach(tok=>{const m=tok.match(/^(.+)\((43|87|98)\)$/);
-    if(!m){out.push(pwChord(key,minor,pwToken(tok,minor)));return}
-    const base=pwToken(m[1],minor),type=m[2],b2=pwChord(key,minor,type==='87'?{...base,sz:4,inv:0}:{...base,sz:3,inv:0}),r=b2.rn.r.replace(/\d+$/,'');
+    if(!m){out.push(pwChord(key,minor,pwToken(tok,minor,keep)));return}
+    const base=pwToken(m[1],minor,keep),type=m[2],b2=pwChord(key,minor,type==='87'?{...base,sz:4,inv:0}:{...base,sz:3,inv:0}),r=b2.rn.r.replace(/\d+$/,'');
     const b1=type==='87'?{...pwChord(key,minor,{...base,sz:3,inv:0}),beat:1,emb:'87',rn:{r,f:'8'}}:susChord(key,minor,base,type);
     const posRn={r:`${r}${type[0]}–${type[1]}`,f:''};
     out.push({...b1,posRn},{...b2,beat:2,emb:type,lab:'—'+type[1]})});
@@ -1945,11 +1945,11 @@ function pwResults(p,g,chs,extra){
   return perfect}
 const PW_SIDE_RULES=`<div class="tip"><h3>Voice-Leading Checklist (CED)</h3><ul><li><b>Doubling:</b> double the root when possible. Never double the leading tone or a chordal seventh. In 6/4 chords, double the bass.</li><li><b>Tendency tones:</b> the leading tone in an outer voice rises to the tonic. Chordal sevenths fall by step. In a cadential 6/4, the 6th and 4th fall by step.</li><li><b>Secondary chords:</b> treat V/x and vii°/x like the real dominant. The temporary leading tone is not doubled and rises to the target's root; the seventh falls by step.</li><li><b>Parallels:</b> no parallel fifths or octaves, even by contrary motion.</li><li><b>Hidden fifths and octaves:</b> the outer voices may move into a perfect interval by similar motion only if the soprano moves by step.</li><li><b>Spacing:</b> no overlapping or crossed voices. Adjacent upper voices stay within an octave.</li><li><b>Leaps:</b> in the upper voices, no augmented or diminished leaps and nothing larger than a fifth.</li></ul></div>`;
 /* tokens like V65/V, vii°7/vi, viiø43/V (° or ø picks the seventh's quality; without one it follows the target) */
-function pwToken(tok,minor){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)([°ø])?(64c|64|65|43|42|7|6)?(?:\/(vii|iii|ii|iv|vi|v|i))?$/i),f=m[3]||'';
+function pwToken(tok,minor,keep){const m=tok.match(/^(vii|iii|ii|iv|vi|v|i)([°ø])?(64c|64|65|43|42|7|6)?(?:\/(vii|iii|ii|iv|vi|v|i))?$/i),f=m[3]||'';
   if(m[4]){const app={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[4].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3;
     return{app,kind:m[1].toLowerCase()==='v'?'V':'vii',half:m[2]==='ø'?true:m[2]==='°'?false:undefined,sz,inv:{'':0,'6':1,'64':2,'7':0,'65':1,'43':2,'42':3}[f],c64:false}}
   let d={i:0,ii:1,iii:2,iv:3,v:4,vi:5,vii:6}[m[1].toLowerCase()],sz=['7','65','43','42'].includes(f)?4:3,inv={'':0,'6':1,'64':2,'64c':2,'7':0,'65':1,'43':2,'42':3}[f];
-  if(minor&&d===1&&inv===0)inv=1;   /* ii° is used in first inversion in minor */
+  if(minor&&d===1&&inv===0&&!keep)inv=1;   /* ii° is used in first inversion in minor (Free write keeps what was typed) */
   return{d,sz,inv,c64:f==='64c'}}
 /* seven-chord progressions with secondary (applied) chords, shared by Part Writing and Harmonic Dictation; M: major only, m: minor only */
 const SEC_T={V:['M:I IV V65/V V I6 V7 I','M:I I6 V7/IV IV ii6 V7 I','M:I V42/IV IV6 V43 I6 V7 I','M:I V65/ii ii V65 I V7 I','M:I V7/vi vi ii6 I64c V7 I',
@@ -2070,7 +2070,7 @@ function pwSetup(p,E,st,build){
     return{tpl:toks.join(' '),bad,n:toks.length}}
   function freeSet(){const [m,key]=st.fk.split(':'),minor=m==='m',r=freeParse(st.ftxt);let chs=null,err='';
     if(r.n<2)err='Type at least two Roman numerals.';else if(r.bad.length)err=`The app couldn't read: ${r.bad.join(', ')}.`;else if(r.n>12)err='Use 12 chords or fewer.';
-    else try{chs=progChords(r.tpl,key,minor);if(chs.some(c=>!c||!c.tones||c.tones.length<3))throw 0}catch(e){chs=null;err="The app couldn't build that progression."}
+    else try{chs=progChords(r.tpl,key,minor,true);if(chs.some(c=>!c||!c.tones||c.tones.length<3))throw 0}catch(e){chs=null;err="The app couldn't build that progression."}
     $(p+'-ferr').textContent=err;if(!chs)return false;
     const s=(minor?MIN:MAJ).indexOf(key)-7;let sol=null;try{sol=solveProg(chs)}catch(e){}
     Object.assign(st,{minor,key,s,chs,sol,year:null,checked:false,scored:true,model:false});return true}
