@@ -21,7 +21,7 @@ set();mq.addEventListener?.('change',set);new MutationObserver(set).observe(r,{a
    COLOUR school colours: gold banner, solid navy navbar, navy and pale gold circle, link blue for "your answer", green/red for checks
    TYPE Lato throughout (matches the teacher's class materials); Noto Music for clefs and accidentals
    LAYOUT Bootstrap 5.3: gold banner over a collapsing navbar; each tab is a row of two cards; lg: two columns, below: stacked */
-:root{--bg:light-dark(#ffffff,#12101a);--ink:light-dark(#17151c,#ece9f2);--soft:light-dark(#5d5866,#aaa4b6);--line:light-dark(#d9d4df,#34303f);--panel:light-dark(#f7f4f8,#1b1825);--wine:light-dark(#24435c,#2c4a63);--wine2:light-dark(#35607f,#5d8db0);--rose:light-dark(#fdecc9,#3b3221);--gold:#fbb954;--goldd:light-dark(#d9962c,#fbb954);--sel:light-dark(#1f6fd1,#6aa8ff);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c8102e,#ff6b81);--okbg:light-dark(#e6f6ec,#14301f);--badbg:light-dark(#fde8ec,#3a141d);--lato:Lato,"Helvetica Neue",Arial,sans-serif}
+:root{--bg:light-dark(#ffffff,#12101a);--ink:light-dark(#17151c,#ece9f2);--soft:light-dark(#5d5866,#aaa4b6);--line:light-dark(#d9d4df,#34303f);--panel:light-dark(#f7f4f8,#1b1825);--wine:light-dark(#24435c,#2c4a63);--wine2:light-dark(#35607f,#5d8db0);--rose:light-dark(#fdecc9,#3b3221);--gold:#fbb954;--goldd:light-dark(#d9962c,#fbb954);--sel:light-dark(#1f6fd1,#6aa8ff);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#c8102e,#ff6b81);--half:light-dark(#9333ea,#c084fc);--okbg:light-dark(#e6f6ec,#14301f);--badbg:light-dark(#fde8ec,#3a141d);--lato:Lato,"Helvetica Neue",Arial,sans-serif}
 @font-face{font-family:'Bravura';src:url(https://cdn.jsdelivr.net/npm/@fontsource/bravura@5.3.1/files/bravura-latin-400-normal.woff2) format('woff2'),url(https://cdn.jsdelivr.net/npm/@fontsource/bravura@5.3.1/files/bravura-latin-400-normal.woff) format('woff');font-display:block}
 .smufl{font-family:Bravura;font-weight:400;font-size:1.55em;line-height:0;letter-spacing:0;vertical-align:-.02em;padding:0 .06em}
 :root,[data-bs-theme=light]{color-scheme:light}[data-bs-theme=dark]{color-scheme:dark}
@@ -113,7 +113,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .staff .okc{fill:var(--ok)}.staff .badc{fill:var(--bad)}
 .staff .figt{font:700 20px var(--rnf);fill:var(--ink)}
 .staff .step{font:700 13px var(--lato);fill:var(--soft)}
-.staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
+.staff .step.half{fill:var(--half)}.staff .step.you{fill:var(--sel)}.staff .step.okc{fill:var(--ok)}.staff .step.badc{fill:var(--bad)}
 .big{font-weight:700;font-family:var(--lato);font-size:clamp(34px,5vw,48px);line-height:1.05}
 .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .choices .btn{--bs-btn-font-weight:400;font-size:20px;min-height:56px}
@@ -167,6 +167,7 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .tetra div+span+div{grid-column:6/10}
 .tetra span{grid-column:5;text-align:center;font:700 13px var(--lato);color:var(--soft);padding-bottom:5px}
 .tet{display:inline-flex;gap:6px;flex-wrap:wrap}
+.notes .st{align-self:center;font:700 12px var(--lato);color:var(--soft);padding:0;border:0;background:none}.notes .st.hs{color:var(--half);font-size:14px}.notes span.hn{border-color:var(--half);box-shadow:inset 0 -3px 0 var(--half)}
 .tet+.tet{margin-left:4px;padding-left:10px;border-left:2px solid var(--goldd)}
 .degs .btn{padding:4px 0;--bs-btn-font-weight:400;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}
 .degs .btn small,.chips .btn small{font:700 11px var(--lato);color:var(--soft)}
@@ -648,7 +649,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.10.1 · Last updated December 17, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.11 · Last updated December 27, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -746,8 +747,8 @@ function staff(svg,o){
     h+=acc(n.a,x+5,y(i),n.cls||o.sigCls);x+=17});
   const notes=o.notes||[];
   if(notes.length){
-    const x0=Math.max(x+28,92),dx=(W-24-x0)/(o.slots||notes.length);
-    notes.forEach((n,k)=>{const nx=x0+dx*k+dx/2,ny=y(n.i),d=n.i-base,c=n.cls||'';
+    const x0=Math.max(x+28,92),dx=(W-24-x0)/(o.slots||notes.length),at=[];
+    notes.forEach((n,k)=>{const nx=x0+dx*k+dx/2,ny=y(n.i),d=n.i-base,c=n.cls||'';at.push([nx,ny]);
       for(let L=-2;L>=d;L-=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
       for(let L=10;L<=d;L+=2)h+=`<line class="ln" x1="${nx-14}" x2="${nx+14}" y1="${y(base+L)}" y2="${y(base+L)}"/>`;
       h+=`<ellipse class="${c}" cx="${nx}" cy="${ny}" rx="9.5" ry="7" fill="currentColor" style="fill:none;stroke-width:3.2" stroke="${c?'':'currentColor'}"/>`;
@@ -756,6 +757,10 @@ function staff(svg,o){
       if(o.labels&&o.labels[k]){const L=o.labels[k],c2=L.cls?' '+L.cls:'';h+=`<text class="step${c2}" x="${nx}" y="${H-30}" text-anchor="middle" style="font-size:17px${L.cls?'':';fill:var(--ink)'}">${L.t}</text><text class="step${c2}" x="${nx}" y="${H-10}" text-anchor="middle">${L.s}</text>`}
       if(o.steps&&k>0){const st=o.steps[k-1];h+=`<text class="step${st.cls?' '+st.cls:''}" x="${nx-dx/2}" y="${H-8}" text-anchor="middle">${st.t}</text>`}
     });
+    /* half steps: a purple double-headed arc over the two notes, marked H */
+    (o.half||[]).forEach(k=>{const [x1,y1]=at[k-1],[x2,y2]=at[k],top=Math.max(Math.min(y1,y2)-26,28),m=(x1+x2)/2,ap=top-12;
+      const ah=(px,py)=>`<path d="M${px-4} ${py-6}L${px} ${py}L${px+4} ${py-6}" stroke="var(--half)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      h+=`<path d="M${x1} ${y1-11}V${top}Q${m} ${ap} ${x2} ${top}V${y2-11}" stroke="var(--half)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${ah(x1,y1-11)}${ah(x2,y2-11)}<text class="step half" x="${m}" y="${ap-2}" text-anchor="middle" style="font-size:14px">H</text>`});
   }
   const drawChord=(chord,cx,figs,lab)=>{
     const ch=[...chord].sort((p,q)=>p.i-q.i);let prev=null;
@@ -901,6 +906,12 @@ function keyAnim(play){
 }
 $('detail').addEventListener('click',e=>{if(e.target.closest('#d-replay'))keyAnim(true);
   const b=e.target.closest('[data-rs]');if(b){sel={s:+b.dataset.rs,minor:b.dataset.rm==='1'};drawCircle();drawDetail()}});
+/* the scale as note chips with the step between each pair; half steps (and their notes) in purple */
+function chipRow(sc8,minor){const hs=k=>k>0&&k<sc8.length&&sc8[k].p-sc8[k-1].p===1,chip=k=>`<span class="${hs(k)||hs(k+1)?'hn':''}">${nn(sc8[k].l,sc8[k].a)}</span>`,
+    step=k=>`<span class="st${hs(k)?' hs':''}">${stepName(sc8[k].p-sc8[k-1].p)}</span>`;
+  if(minor)return sc8.map((n,k)=>(k?step(k):'')+chip(k)).join('');
+  const grp=ks=>`<div class="tet">${ks.map((k,j)=>(j?step(k):'')+chip(k)).join('')}</div>`;
+  return grp([0,1,2,3])+step(4)+grp([4,5,6,7])}
 function drawDetail(){
   const {s,minor}=sel,name=minor?MIN[s+7]:MAJ[s+7],sc8=spell(name,minor,'treble');
   const rel=minor?keyName(s,false):keyName(s,true);
@@ -912,7 +923,7 @@ function drawDetail(){
     <div class="rk-list">${relatedKeys(s,minor).map(k=>`<span class="rn">${k.r}</span><button type="button" class="btn btn-outline-secondary btn-sm" data-rs="${k.s}" data-rm="${+k.minor}"><b>${keyName(k.s,k.minor)}</b> · ${k.f.toLowerCase()} · ${count(k.s)}</button>`).join('')}</div>
     <div class="row g-2"><div class="col-sm-6"><svg class="staff" id="d-t" viewBox="0 0 260 170"></svg></div><div class="col-sm-6"><svg class="staff" id="d-b" viewBox="0 0 260 170"></svg></div></div>
     <h3 style="font-size:20px;margin-top:8px">${minor?'Harmonic Minor':'Major'} Scale</h3>
-    <div class="notes">${minor?sc8.map(n=>`<span>${nn(n.l,n.a)}</span>`).join(''):[sc8.slice(0,4),sc8.slice(4)].map(g=>`<div class="tet">${g.map(n=>`<span>${nn(n.l,n.a)}</span>`).join('')}</div>`).join('')}</div>${minor?'':'<p class="text-body-secondary small" style="margin:-4px 0 8px">Two W W H tetrachords joined by a whole step.</p>'}
+    <div class="notes">${chipRow(sc8,minor)}</div><p class="text-body-secondary small" style="margin:-4px 0 8px">${minor?'Half steps (<b style="color:var(--half)">H</b>) between 2–3, 5–6 and 7–8, with an augmented second (W+H) from Le up to Ti.':'Two W W H tetrachords joined by a whole step. The half steps (<b style="color:var(--half)">H</b>) fall between 3–4 and 7–8.'}</p>
     <svg class="staff" id="d-s" viewBox="0 0 520 160" aria-label="The scale in treble clef"></svg>
     <svg class="staff" id="d-s2" viewBox="0 0 520 185" aria-label="The scale in bass clef, with whole and half steps"></svg>
     <div class="tip"><h3>How to Recognize It</h3>
@@ -921,9 +932,9 @@ function drawDetail(){
       ${trick(s,minor)}</div>`;
   const sig=sigList(s);
   staff($('d-t'),{clef:'treble',sig});staff($('d-b'),{clef:'bass',sig});
-  const steps=sc8.slice(1).map((n,k)=>({t:stepName(n.p-sc8[k].p)}));
-  staff($('d-s'),{clef:'treble',notes:sc8,bot:126});
-  staff($('d-s2'),{clef:'bass',notes:spell(name,minor,'bass'),steps,bot:126});
+  const steps=sc8.slice(1).map((n,k)=>({t:stepName(n.p-sc8[k].p),cls:n.p-sc8[k].p===1?'half':''})),half=steps.map((x,k)=>x.cls?k+1:0).filter(Boolean);
+  staff($('d-s'),{clef:'treble',notes:sc8,bot:126,half});
+  staff($('d-s2'),{clef:'bass',notes:spell(name,minor,'bass'),steps,half,bot:126});
   keyAnim(view==='learn');
 }
 window.addEventListener('keydown',e=>{if(view!=='learn'||e.target.closest('input,select'))return;
