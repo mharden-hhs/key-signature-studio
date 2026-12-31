@@ -264,13 +264,24 @@ h1,h2,h3{font-family:var(--lato);font-weight:700;line-height:1.05;letter-spacing
 .pw-res .tot{font-weight:900}
 .pw-err{margin:10px 0 0;padding-left:20px}.pw-err li{margin-bottom:4px}
 .staff.hz{min-width:680px;touch-action:manipulation}
-#hz-fig .fg,#hz-fig .fg1{font-size:15px;vertical-align:middle;margin:0;line-height:1.05}
+#hz-fig .fg,#hz-fig .fg1,#pl-fig .fg,#pl-fig .fg1{font-size:15px;vertical-align:middle;margin:0;line-height:1.05}
 .hz-pal{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
 .hz-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .hz-lab{font:700 12px var(--lato);color:var(--soft);min-width:76px}
 .rnb{font-family:var(--rnf);min-width:46px;min-height:44px;font-size:17px;padding:4px 8px;line-height:1}
 .rnb .small{font-family:var(--lato);font-size:13px}
 .hz-info{font-size:15px;min-height:1.5em}
+.pl-lab{display:flex;flex-direction:column;gap:3px}
+.pl-pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.pl-col{border:1px solid var(--line);border-top:4px solid var(--fc);border-radius:10px;padding:6px 8px 8px;background:var(--bg)}.pl-col>b{display:block;font-size:13px;margin-bottom:4px}
+:is(.pl-col,.pl-card,.pl-c,.pl-fun span).t{--fc:var(--wine2)}:is(.pl-col,.pl-card,.pl-c,.pl-fun span).pd{--fc:var(--goldd)}:is(.pl-col,.pl-card,.pl-c,.pl-fun span).d{--fc:var(--sel)}
+.pl-c{border-color:var(--fc)!important;background:color-mix(in srgb,var(--fc) 10%,var(--bg))}
+.pl-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:84px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
+.pl-card{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:4px 8px 8px;border:2px solid var(--fc);border-top-width:6px;border-radius:10px;background:color-mix(in srgb,var(--fc) 12%,var(--bg));color:var(--ink);cursor:grab}
+.pl-card small{font:700 11px var(--lato);color:var(--soft)}.pl-card .rn{font-size:24px;line-height:1.1}
+.pl-card.sel{outline:3px solid var(--ink);outline-offset:2px}.pl-card.now{box-shadow:0 0 0 4px color-mix(in srgb,var(--fc) 55%,transparent);transform:translateY(-3px)}
+.pl-card.bad{border-color:var(--bad)}.pl-arr{color:var(--soft);font-weight:700}.pl-arr.bad{color:var(--bad)}
+.pl-fun{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:700 13px var(--lato);color:var(--soft)}.pl-fun span[class]{padding:2px 7px;border-radius:6px;color:#fff;background:var(--fc)}
 .pw-free{margin:6px 0 10px}.pw-free label{display:flex;flex-direction:column;gap:3px}
 svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{font:700 12px var(--lato);fill:var(--soft)}
 .ivq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 6px}
@@ -352,6 +363,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
             <li><a class="dropdown-item" href="#triads"><i class="fa-duotone fa-light fa-layer-group fa-fw ico" aria-hidden="true"></i>Triads</a></li>
             <li><a class="dropdown-item" href="#sevenths"><i class="fa-duotone fa-light fa-cubes-stacked fa-fw ico" aria-hidden="true"></i>Seventh Chords</a></li>
             <li><a class="dropdown-item" href="#functions"><i class="fa-duotone fa-light fa-diagram-project fa-fw ico" aria-hidden="true"></i>Functional Harmony</a></li>
+            <li><a class="dropdown-item" href="#progressions"><i class="fa-duotone fa-light fa-flask fa-fw ico" aria-hidden="true"></i>Progression Lab</a></li>
             <li><a class="dropdown-item" href="#secondary"><i class="fa-duotone fa-light fa-route fa-fw ico" aria-hidden="true"></i>Secondary Functions</a></li>
             <li><a class="dropdown-item" href="#figured-bass"><i class="fa-duotone fa-light fa-list-ol fa-fw ico" aria-hidden="true"></i>Figured Bass</a></li>
           </ul>
@@ -602,6 +614,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
 </section>
 <section id="v-triads" class="view"></section>
 <section id="v-sevenths" class="view"></section>
+<section id="v-progressions" class="view"></section>
 <section id="v-functions" class="view">
   <div class="row g-4 align-items-start">
     <div class="col-lg-6"><div class="card"><div class="card-body">
@@ -651,7 +664,7 @@ svg.mx text{font-family:var(--lato)}svg.mx .rnl{font-family:var(--rnf)}.mx-l{fon
 
 </main>
 <footer class="border-top py-3 small text-body-secondary"><div class="container-xl d-flex flex-wrap gap-3 align-items-center justify-content-between">
-  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.11.1 · Last updated December 27, 2026</span></div>
+  <div style="max-width:80ch"><strong>Note:</strong> Scores are saved in this browser only. This app was developed by <a href="mailto:mharden@hanoverschools.org">Matt Harden</a>.<br><span id="app-version">Version 3.12 · Last updated December 31, 2026</span></div>
   <div class="d-flex align-items-center gap-2"><span id="reset-done" class="text-body-secondary" aria-live="polite"></span><button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#reset-modal"><i class="fa-duotone fa-light fa-rotate-left fa-fw ico" aria-hidden="true"></i>Reset all scores</button></div>
 </div></footer>
 
@@ -818,7 +831,7 @@ let S={};try{S=JSON.parse(localStorage.getItem('kss')||'{}')}catch(e){}
 const sc=k=>S[k]||(S[k]={r:0,t:0,st:0,best:0});
 /* stopwatch: runs from when a question appears until it is checked, only while its tab is showing */
 let view='notes';
-const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',sf:'secondary',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',hz:'harmonization',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
+const TV={nr:'notes',rh:'rhythm',nk:'name-key',ws:'write-sig',bs:'build-scale',mn:'minor-scales',iv:'intervals',tr:'triads',sv:'sevenths',fh:'functions',pl:'progressions',sf:'secondary',fb:'figured-bass',cw:'cadence-writing',pw:'part-writing',hz:'harmonization',md:'melodic-dictation',hd:'harmonic-dictation'},T={};
 const tOn=k=>TV[k]===view&&!document.hidden;
 const tMs=k=>{const t=T[k];return t?t.acc+(t.since!=null?performance.now()-t.since:0):0};
 function tStart(k){T[k]={acc:0,since:tOn(k)?performance.now():null,stopped:false};tPaint(k)}
@@ -3469,7 +3482,167 @@ $('mn-ref-key').onchange=mnRef;mnRef();mnNew();
 window.mnDebug=mn;
 
 /* ---------- routing (hash tabs in a Bootstrap navbar) ---------- */
-const VIEWS=['home','notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','secondary','figured-bass','cadence-writing','part-writing','harmonization','melodic-dictation','harmonic-dictation'];
+/* ---------- Progression Lab: build progressions by function, hear them, and check them against common-practice habits ---------- */
+{
+  const p='pl',MAXC=12,FIGS=['','6','64','7','65','43','42'],FINV={'':[3,0],'6':[3,1],'64':[3,2],'7':[4,0],'65':[4,1],'43':[4,2],'42':[4,3]};
+  const FUN=[0,1,1,1,2,0,2],FN=['Tonic','Predominant','Dominant'],FK=['T','PD','D'],FC=['t','pd','d'],RN=['I','ii','iii','IV','V','vi','vii'];
+  const PRE=[
+    ['Basic phrase: I–IV–V–I','M','I IV V I'],['Pop: I–V–vi–IV','M','I V vi IV'],['1950s: I–vi–IV–V','M','I vi IV V'],
+    ['Pachelbel: I–V–vi–iii–IV–I–IV–V','M','I V vi iii IV I IV V'],['ii–V–I with sevenths','M','I ii7 V7 I'],
+    ['Cadential 6/4','M','I IV I64 V I'],['Deceptive cadence','M','I IV V vi ii6 V7 I'],['Circle of fifths','M','I IV vii°6 iii vi ii V I'],
+    ['Tonicizing V','M','I vi V65/V V I'],['Minor: i–iv–V–i','m','i iv V i'],['Minor with VI','m','i VI iv V7 i'],['Phrygian half cadence','m','i iv6 V']];
+  const CH=[
+    ['tpdt','Build a four-chord phrase that goes Tonic → Predominant → Dominant → Tonic.'],
+    ['auth','Write a phrase of 6 to 8 chords with no weak moves that ends with an authentic cadence (V or V7 to I, both in root position).'],
+    ['half','Write a phrase of at least 4 chords that ends with a half cadence on V.'],
+    ['dec','End a phrase of at least 4 chords with a deceptive cadence (V–vi).'],
+    ['c64','Approach an authentic cadence with a cadential 6/4: I6/4–V–I.'],
+    ['tonV','Tonicize the dominant: put V/V (or vii°/V) right before V.'],
+    ['pd7','Use a predominant seventh chord (ii7, ii6/5 or IV7) on the way to V.'],
+    ['minor','In a minor key, write a phrase with iv and V that ends with an authentic cadence.']];
+  const st={key:'C',minor:false,bpm:84,loop:false,ch:'tpdt',playing:false},L=[];let sel=-1,playIx=-1;
+  const KNM=k=>`${k[0].toUpperCase()}${k.slice(1).replace('#','♯').replace(/^b/,'♭')}`;
+  $('v-progressions').innerHTML=`<div class="row g-4 align-items-start"><div class="col-xl-8"><div class="card"><div class="card-body">
+    <div class="toolbar"><div class="d-flex flex-wrap gap-2 align-items-end">
+      <label class="small fw-bold pl-lab">Key<select class="form-select" id="${p}-key">${[...MAJ.map(k=>[`M:${k}`,`${KNM(k)} major`]),...MIN.map(k=>[`m:${k}`,`${KNM(k)} minor`])].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+      <label class="small fw-bold pl-lab">Start from<select class="form-select" id="${p}-pre"><option value="">Choose a progression…</option>${PRE.map((x,j)=>`<option value="${j}">${x[0]}</option>`).join('')}</select></label>
+    </div><div class="score" id="${p}-score"></div></div>
+    <p class="text-body-secondary mb-0" id="${p}-keyline"></p>
+    <div class="big" style="font-size:clamp(24px,3.2vw,32px)">Build a progression</div>
+    <div class="pl-pal" id="${p}-pal"></div>
+    <div class="hz-row mt-2"><span class="hz-lab">Position</span><div class="d-flex flex-wrap gap-1" id="${p}-fig" role="group" aria-label="Inversion of the selected chord">${FIGS.map(f=>`<button type="button" class="${BTN} rnb" data-f="${f}" aria-label="${f?'figures '+f.split('').join(' '):'root position'}">${f?`<span class="rn">${figHTML(f)}</span>`:'<span class="small">root</span>'}</button>`).join('')}</div></div>
+    <p class="text-body-secondary small mt-1 mb-2">Tap a chord to add it after the selected one. Then use Position to change the selected chord's inversion or add a seventh.</p>
+    <div class="pl-line" id="${p}-line" aria-live="polite"></div>
+    <div class="d-flex flex-wrap gap-2 mt-2" id="${p}-edit"><button type="button" class="${BTN}" id="${p}-left" aria-label="Move the selected chord left">◀ Move</button><button type="button" class="${BTN}" id="${p}-right" aria-label="Move the selected chord right">Move ▶</button><button type="button" class="${BTN}" id="${p}-del">Remove</button><button type="button" class="${BTN}" id="${p}-clear">Clear all</button></div>
+    <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+      <button type="button" class="btn btn-primary" id="${p}-play"><i class="fa-duotone fa-light fa-play fa-fw ico" aria-hidden="true"></i><span>Play</span></button>
+      <div class="btn-group seg" id="${p}-loop" role="group" aria-label="Loop"><button type="button" class="${SEGB}" data-m="0">Once</button><button type="button" class="${SEGB}" data-m="1">Loop</button></div>
+      <label class="small d-flex align-items-center gap-2 mb-0">Tempo<input type="range" class="form-range" id="${p}-bpm" min="50" max="140" step="2" value="84" style="width:130px;accent-color:var(--sel)" aria-label="Tempo in beats per minute"><span id="${p}-bpmv">84</span></label>
+      <button type="button" class="${BTN}" id="${p}-pw"><i class="fa-duotone fa-light fa-pen-fancy fa-fw ico" aria-hidden="true"></i>Write it in Part Writing</button></div>
+    <div id="${p}-ana" class="mt-3" aria-live="polite"></div>
+    <div class="tip mt-3"><h3>Challenge</h3><select class="form-select mb-2" id="${p}-ch" aria-label="Choose a challenge">${CH.map(([v,t],j)=>`<option value="${v}">${j+1}. ${t}</option>`).join('')}</select>
+      <button type="button" class="btn btn-primary" id="${p}-check">Check my progression</button><div id="${p}-chres" aria-live="polite"></div></div>
+   </div></div></div><div class="col-xl-4"><div class="card"><div class="card-body">
+    <h3 class="ks-h">Progression Lab</h3>
+    <p class="mb-0">Put chords in order and hear how they work together. Each chord is colored by its function, and weak moves are flagged as you build.</p>
+    <div class="tip"><h3>The Basic Plan</h3><div class="pl-fun mb-1"><span class="t">T</span><span aria-hidden="true">→</span><span class="pd">PD</span><span aria-hidden="true">→</span><span class="d">D</span><span aria-hidden="true">→</span><span class="t">T</span></div>
+      <b>Tonic</b> (I, vi) is home. <b>Predominant</b> (IV, ii, and the rare iii) leads away toward <b>Dominant</b> (V, vii°, the cadential I6/4 and secondary dominants), which pulls back to the tonic. A phrase can skip the predominant (I–V–I) or repeat the plan.</div>
+    <div class="tip"><h3>Weak Moves</h3>Common-practice phrases move forward through the functions. The lab flags these:<ul class="mb-0"><li><b>Retrogressions:</b> V–IV, V–ii, vii°–ii, vii°–IV (dominant back to predominant). V–IV6 is fine.</li><li><b>Backing up to tonic:</b> ii–I, and vi–I (vi–I6 is fine).</li><li><b>The mediant:</b> iii–I, iii–ii, IV–iii and similar.</li><li><b>Secondary chords</b> that don't resolve to their target.</li><li><b>6/4 chords</b> that aren't cadential, passing or pedal; root-position vii° that doesn't go to I; vi6 and iii6.</li></ul></div>
+    <div class="tip"><h3>Cadences</h3><b>Authentic:</b> V(7)–I · <b>Half:</b> ends on V · <b>Deceptive:</b> V–vi · <b>Plagal:</b> IV–I. The lab names the cadence at the end of your progression.</div>
+    <div class="tip"><h3>Hearing It</h3>Playback is voice-led in four parts, the way you'd write it in Part Writing. <b>Write it in Part Writing</b> opens the progression in Free write so you can realize it yourself.</div>
+   </div></div></div></div>`;
+  /* chords */
+  const spec=r=>{const [sz,inv]=FINV[r.fig||''];return r.app!=null?{app:r.app,kind:r.kind,sz,inv,c64:false}:{d:r.d,sz,inv,c64:false}};
+  const isV=c=>c&&c.app==null&&c.d===4&&c.inv===0;
+  function chords(){return L.map((r,k)=>{const n=L[k+1],c64=r.app==null&&r.d===0&&r.fig==='64'&&n&&n.app==null&&n.d===4&&['','7'].includes(n.fig||'');
+    const c=pwChord(st.key,st.minor,{...spec(r),c64});c.c64=c64;return c})}
+  const fun=c=>c.app!=null||c.c64?2:FUN[c.d];
+  const tok=r=>r.app!=null?`${r.kind==='V'?'V':'vii°'}${r.fig||''}/${RN[r.app]}`:`${RN[r.d]}${r.fig||''}`,tokC=c=>rnText(c.rn).replace(/[+]/g,'');
+  function parse(txt){return txt.split(/\s+/).filter(Boolean).map(t=>{const m=t.match(/^(vii|iii|ii|iv|vi|v|i)[°ø+]?(64|65|43|42|7|6)?(?:\/(ii|iii|iv|v|vi))?$/i);
+    const d=RN.findIndex(x=>x.toLowerCase()===m[1].toLowerCase()),fig=m[2]||'';
+    return m[3]?{d:null,app:RN.findIndex(x=>x.toLowerCase()===m[3].toLowerCase()),kind:d===6?'vii':'V',fig}:{d,app:null,kind:null,fig}})}
+  /* weak moves and cadence */
+  function analyze(chs){const flags=[],lab=c=>rnT(c.rn);
+    chs.forEach((c,k)=>{const a=chs[k-1];
+      if(c.app==null&&(c.d===5||c.d===2)&&c.sz===3&&c.inv===1)flags.push({k,m:`${lab(c)} is rare; use ${RN[c.d]} in root position.`});
+      if(c.app==null&&c.sz===3&&c.inv===2&&!c.c64){const n=chs[k+1],b=x=>x.tones[x.inv].l,pass=a&&n&&(((b(c)-b(a)+7)%7===1&&(b(n)-b(c)+7)%7===1)||((b(a)-b(c)+7)%7===1&&(b(c)-b(n)+7)%7===1)),ped=a&&n&&b(a)===b(c)&&b(n)===b(c);
+        if(!pass&&!ped)flags.push({k,m:`${lab(c)}: use a 6/4 chord as a cadential (I6/4 before V), passing or pedal chord.`})}
+      if(c.app==null&&c.d===6&&c.inv===0&&chs[k+1]&&!(chs[k+1].app==null&&chs[k+1].d===0&&chs[k+1].inv===0))flags.push({k:k+1,m:`Root-position ${lab(c)} should go to root-position I (or use vii°6).`});
+      if(!a)return;
+      if(a.app!=null&&!(c.app==null&&(c.d===a.app||(a.app===4&&c.c64)))&&!(c.app===a.app))flags.push({k,m:`${lab(a)} should resolve to its target chord.`});
+      const x=a.app!=null?'a':a.c64?'c':a.d,y=c.app!=null?'a':c.c64?'c':c.d;
+      const W={'1,0':'Predominant back to tonic (ii–I) stalls the phrase; go on to V or I6/4.','4,1':'Retrogression: dominant back to predominant (V–ii).','4,3':c.inv===1?null:'Retrogression: dominant back to predominant (V–IV). V–IV6 is fine.',
+        '6,1':'Retrogression: dominant back to predominant (vii°–ii).','6,3':'Retrogression: dominant back to predominant (vii°–IV).','5,0':c.inv===1?null:'vi–I backs up to the tonic; try vi–ii, vi–IV or vi–I6.',
+        '2,0':'iii–I is weak; the mediant usually moves to vi or IV.','2,1':'iii–ii is weak; the mediant usually moves to vi or IV.','1,2':'ii–iii moves away from the dominant.','3,2':'IV–iii is a retrogression.','4,2':'V–iii is a retrogression.','2,6':'iii–vii° is weak.'}[x+','+y];
+      if(W)flags.push({k,m:`${lab(a)} → ${lab(c)}: ${W}`})});
+    let cad=null;const n=chs.length;
+    if(n>=2){const a=chs[n-2],z=chs[n-1],dom=a.app==null&&(a.d===4||a.d===6);
+      if(dom&&z.app==null&&z.d===0)cad=isV(a)&&z.inv===0?'Authentic cadence (V–I, both in root position)':'Imperfect authentic cadence';
+      else if(z.app==null&&z.d===4&&z.inv===0&&z.sz===3&&!isV(a))cad='Half cadence (ends on V)';
+      else if(isV(a)&&z.app==null&&z.d===5)cad='Deceptive cadence (V–vi)';
+      else if(a.app==null&&a.d===3&&z.app==null&&z.d===0&&z.inv===0)cad='Plagal cadence (IV–I)'}
+    return{flags,cad}}
+  /* drawing */
+  function pal(){const N=rnNames(st.key,st.minor),T4=[1,3,4,5].filter(t=>!/°/.test(N[t])),b=(v,html,f)=>`<button type="button" class="${BTN} rnb pl-c ${f}" data-v="${v}"><span class="rn">${html}</span></button>`;
+    $(p+'-pal').innerHTML=[0,1,2].map(f=>`<div class="pl-col ${FC[f]}"><b>${FN[f]}</b><div class="d-flex flex-wrap gap-1">${[0,5,2,1,3,4,6].filter(d=>FUN[d]===f).map(d=>b(d,rnHTML({r:N[d],f:'',of:''}),FC[f])).join('')}</div></div>`).join('')+
+      `<div class="pl-col d sec"><b>Secondary</b><div class="d-flex flex-wrap gap-1">${T4.map(t=>b(`V/${t}`,`V/${N[t].replace('+','')}`,'d')).join('')}${T4.map(t=>b(`vii/${t}`,`vii<span class="qs">°</span>/${N[t].replace('+','')}`,'d')).join('')}</div></div>`}
+  function draw(){const chs=chords(),{flags,cad}=analyze(chs),bad=new Set(flags.map(f=>f.k));
+    $(p+'-keyline').innerHTML=`In ${KB((st.minor?MIN:MAJ).indexOf(st.key)-7,st.minor)} · ${L.length} of ${MAXC} chords`;
+    $(p+'-line').innerHTML=L.length?chs.map((c,k)=>{const f=fun(c);return `${k?`<span class="pl-arr${bad.has(k)?' bad':''}" aria-hidden="true">${bad.has(k)?'⚠':'→'}</span>`:''}<button type="button" class="pl-card ${FC[f]}${k===sel?' sel':''}${k===playIx?' now':''}${bad.has(k)?' bad':''}" data-k="${k}" draggable="true" aria-pressed="${k===sel}" aria-label="Chord ${k+1}: ${rnText(c.rn)}, ${c.c64?'cadential six-four, dominant function':FN[f].toLowerCase()}"><small>${c.c64?'D (6/4)':c.app!=null?'D of '+RN[c.app]:FK[f]}</small><span class="rn">${rnHTML(c.rn)}</span></button>`}).join(''):'<p class="text-body-secondary mb-0">Your progression appears here. Start with a tonic chord, or choose a progression to start from.</p>';
+    $(p+'-fig').querySelectorAll('button').forEach(b=>{const on=sel>=0;b.disabled=!on;const act=on&&(L[sel].fig||'')===b.dataset.f;b.classList.toggle('active',act);b.setAttribute('aria-pressed',act)});
+    ['left','right','del'].forEach(x=>$(p+'-'+x).disabled=sel<0);$(p+'-left').disabled=sel<=0;$(p+'-right').disabled=sel<0||sel>=L.length-1;$(p+'-clear').disabled=!L.length;
+    $(p+'-play').disabled=L.length<1;$(p+'-pw').disabled=L.length<2;
+    $(p+'-pal').querySelectorAll('button').forEach(b=>b.disabled=L.length>=MAXC);
+    $(p+'-ana').innerHTML=L.length?`<div class="pl-fun">${chs.map(c=>`<span class="${FC[fun(c)]}">${FK[fun(c)]}</span>`).join('<span aria-hidden="true">→</span>')}</div>
+      <p class="mb-1 mt-2"><b>Ending:</b> ${cad||'no cadence yet'}</p>
+      ${flags.length?`<p class="mb-1"><b style="color:var(--bad)">Weak moves</b></p><ul class="pw-err mt-0">${flags.map(f=>`<li><b>Chord ${f.k+1}</b>: ${f.m}</li>`).join('')}</ul>`:L.length>1?'<p class="mb-0" style="color:var(--ok)"><b>No weak moves.</b> Every chord moves forward through the functions.</p>':''}`:''}
+  /* editing */
+  const changed=()=>{stop();$(p+'-chres').innerHTML='';draw()};
+  $(p+'-pal').onclick=e=>{const b=e.target.closest('button');if(!b||L.length>=MAXC)return;const v=b.dataset.v,r=v.includes('/')?{d:null,app:+v.split('/')[1],kind:v.split('/')[0],fig:''}:{d:+v,app:null,kind:null,fig:''};
+    const at=sel>=0?sel+1:L.length;L.splice(at,0,r);sel=at;changed();
+    const ch=chords();AU.play(voice(ch.slice(Math.max(0,at-1),at+1)).ev)};
+  $(p+'-fig').onclick=e=>{const b=e.target.closest('button');if(!b||sel<0)return;L[sel].fig=b.dataset.f;changed()};
+  $(p+'-line').onclick=e=>{const b=e.target.closest('.pl-card');if(!b)return;sel=+b.dataset.k===sel?-1:+b.dataset.k;draw();if(sel>=0){const ch=chords();AU.play(voice([ch[sel]]).ev)}};
+  const mv=d=>{if(sel<0)return;const j=sel+d;if(j<0||j>=L.length)return;[L[sel],L[j]]=[L[j],L[sel]];sel=j;changed()};
+  $(p+'-left').onclick=()=>mv(-1);$(p+'-right').onclick=()=>mv(1);
+  $(p+'-del').onclick=()=>{if(sel<0)return;L.splice(sel,1);sel=Math.min(sel,L.length-1);changed()};
+  $(p+'-clear').onclick=()=>{L.length=0;sel=-1;changed()};
+  let dragK=null;
+  $(p+'-line').addEventListener('dragstart',e=>{const b=e.target.closest('.pl-card');if(!b)return;dragK=+b.dataset.k;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(dragK))}catch(x){}});
+  $(p+'-line').addEventListener('dragover',e=>{if(dragK!=null&&e.target.closest('.pl-card'))e.preventDefault()});
+  $(p+'-line').addEventListener('drop',e=>{const b=e.target.closest('.pl-card');if(!b||dragK==null)return;e.preventDefault();const to=+b.dataset.k,[r]=L.splice(dragK,1);L.splice(to,0,r);sel=to;dragK=null;changed()});
+  $(p+'-line').addEventListener('dragend',()=>{dragK=null});
+  window.addEventListener('keydown',e=>{if(view!==TV[p]||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,select,textarea'))return;
+    if((e.key==='Backspace'||e.key==='Delete')&&sel>=0){e.preventDefault();$(p+'-del').click()}
+    else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&L.length){e.preventDefault();sel=Math.max(0,Math.min(L.length-1,(sel<0?0:sel)+(e.key==='ArrowLeft'?-1:1)));draw()}});
+  $(p+'-key').onchange=e=>{const [m,k]=e.target.value.split(':');Object.assign(st,{key:k,minor:m==='m'});pal();changed()};
+  $(p+'-pre').onchange=e=>{const x=PRE[+e.target.value];e.target.value='';if(!x)return;const minor=x[1]==='m';
+    if(minor!==st.minor){const T=(st.minor?MIN:MAJ).indexOf(st.key),par=minor?st.key.toLowerCase():st.key[0].toUpperCase()+st.key.slice(1),list=minor?MIN:MAJ;
+      st.key=list.includes(par)?par:list[T];st.minor=minor;$(p+'-key').value=(minor?'m:':'M:')+st.key;pal()}
+    L.length=0;L.push(...parse(x[2]));sel=-1;changed();play()};
+  /* voice-led playback: the part-writing solver, or the smoothest voicings when it can't follow every rule */
+  function voice(chs){let notes=null;try{const s=solveProg(chs);if(s)notes=s.map(x=>x.v)}catch(e){}
+    if(!notes){notes=[];let prev=null;chs.forEach(c=>{const V=voicings(c);if(!V.length){notes.push(prev||[]);return}
+      const best=V.reduce((m,v)=>{const cost=v.pen*2+(prev&&prev.length?v.v.reduce((s,n,j)=>s+Math.abs(n.p-prev[j].p),0):Math.abs(v.v[0].p-60));return!m||cost<m.cost?{v,cost}:m},null);prev=best.v.v;notes.push(prev)})}
+    const B=60/st.bpm,ev=[];notes.forEach((v,k)=>v.forEach((n,j)=>ev.push({t:k*B,m:midi(n.i,n.a),d:B*(k===notes.length-1?1.6:.96),v:j===0||j===3?.17:.13})));return{ev,B,N:notes.length}}
+  function stop(){if(st.playing){st.playing=false;AU.stop()}playIx=-1;setBtn()}
+  function setBtn(){const b=$(p+'-play');b.querySelector('span').textContent=st.playing?'Stop':'Play';b.querySelector('i').className=`fa-duotone fa-light fa-${st.playing?'stop':'play'} fa-fw ico`}
+  function play(){if(!L.length)return;const chs=chords(),{ev,B,N}=voice(chs);st.playing=true;setBtn();
+    const go=()=>{AU.play(ev,()=>{if(st.playing&&st.loop)go();else{st.playing=false;playIx=-1;setBtn();draw()}});
+      for(let k=0;k<N;k++)AU.timers.push(setTimeout(()=>{playIx=k;draw()},k*B*1000+120));AU.timers.push(setTimeout(()=>{playIx=-1;draw()},N*B*1000+400))};go()}
+  $(p+'-play').onclick=()=>{if(st.playing)stop();else play()};
+  seg(p+'-loop',()=>st.loop?'1':'0',m=>{st.loop=m==='1'});
+  $(p+'-bpm').oninput=e=>{st.bpm=+e.target.value;$(p+'-bpmv').textContent=st.bpm};
+  HALT.push(()=>{st.playing=false;playIx=-1;setBtn()});
+  /* send to Part Writing (Free write) */
+  $(p+'-pw').onclick=()=>{if(L.length<2)return;stop();const txt=chords().map(tokC).join(' '),kv=(st.minor?'m:':'M:')+st.key;location.hash='#part-writing';
+    setTimeout(()=>{const m=document.querySelector('#pw-mode [data-m="free"]');if(m&&!m.classList.contains('active'))m.click();
+      const ks=$('pw-fkey');ks.value=kv;ks.dispatchEvent(new Event('change'));$('pw-ftxt').value=txt;$('pw-fset').click()},60)};
+  /* challenges */
+  function checkCh(){const chs=chords(),{flags,cad}=analyze(chs),n=chs.length,f=chs.map(fun),need=[],last=chs[n-1],pen=chs[n-2];
+    const auth=n>=2&&isV(pen)&&last.app==null&&last.d===0&&last.inv===0;
+    if(!n)need.push('Add some chords first.');
+    else switch(st.ch){
+      case'tpdt':if(n!==4)need.push('Use exactly four chords.');else if(f.join()!=='0,1,2,0')need.push(`The functions go ${f.map(x=>FK[x]).join(' → ')}; aim for T → PD → D → T.`);break;
+      case'auth':if(n<6||n>8)need.push('Use 6 to 8 chords.');if(!auth)need.push('End with V (or V7) to I, both in root position.');break;
+      case'half':if(n<4)need.push('Use at least 4 chords.');if(!(last.app==null&&last.d===4&&last.inv===0&&last.sz===3&&!isV(pen)))need.push('End on a root-position V triad, approached from another chord.');break;
+      case'dec':if(n<4)need.push('Use at least 4 chords.');if(!(isV(pen)&&last.app==null&&last.d===5))need.push('End with V (or V7) to vi.');break;
+      case'c64':if(!(n>=3&&chs[n-3].c64&&auth))need.push('End with I6/4, V (or V7) and I.');break;
+      case'tonV':if(!chs.some((c,k)=>c.app===4&&chs[k+1]&&(isV(chs[k+1])||chs[k+1].c64||(chs[k+1].app==null&&chs[k+1].d===4))))need.push('Put V/V (or vii°/V, with or without a seventh) right before V.');break;
+      case'pd7':if(!chs.some((c,k)=>c.app==null&&(c.d===1||c.d===3)&&c.sz===4&&chs[k+1]&&(chs[k+1].d===4||chs[k+1].c64)&&chs[k+1].app==null))need.push('Put ii7, ii6/5 or IV7 right before V (or before I6/4–V).');break;
+      case'minor':if(!st.minor)need.push('Choose a minor key.');if(!chs.some(c=>c.app==null&&c.d===3))need.push('Include iv.');if(!auth)need.push('End with V (or V7) to i, both in root position.');break}
+    if(n&&flags.length)need.push(`Fix the weak move${flags.length>1?'s':''} flagged above.`);
+    const ok=!need.length;score(p,ok);
+    $(p+'-chres').innerHTML=`<div class="fb alert mt-2 mb-0 ${ok?'alert-success':'alert-danger'}">${ok?`<b>Challenge complete!</b> ${cad?cad+'.':''}`:`<b>Not yet.</b><ul class="mb-0 mt-1">${need.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div>`;
+    if(ok)play()}
+  $(p+'-ch').onchange=e=>{st.ch=e.target.value;$(p+'-chres').innerHTML=''};
+  $(p+'-check').onclick=checkCh;
+  $(p+'-key').value='M:C';
+  window.plDebug={st,L,chords,analyze,voice,parse,draw,tok,get sel(){return sel},set sel(v){sel=v}};
+  drawScore(p);pal();draw();
+}
+
+const VIEWS=['home','notes','rhythm','learn','name-key','write-sig','build-scale','minor-scales','intervals','triads','sevenths','functions','progressions','secondary','figured-bass','cadence-writing','part-writing','harmonization','melodic-dictation','harmonic-dictation'];
 const links=[...document.querySelectorAll('#nav-links a[href^="#"]:not(.dropdown-toggle)')];
 function route(){const was=view;view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   if(was!==view){HALT.forEach(f=>f());window.scrollTo({top:0,behavior:'instant'})}
@@ -3509,6 +3682,7 @@ const HM_DESC={notes:'Name notes in treble, bass, alto and tenor clefs, on the s
   triads:'Spell and identify triads by quality, root and inversion.',
   sevenths:'Spell and identify seventh chords by quality and inversion.',
   functions:'Roman numerals, scale-degree names, chord functions and cadences.',
+  progressions:'Put chords in order by function, hear them, and take on progression challenges.',
   secondary:'Spell and name secondary dominants and secondary leading-tone chords.',
   'figured-bass':'Realize figured bass and find the Roman numeral it stands for.',
   'cadence-writing':'Write authentic, half, Phrygian, plagal and deceptive cadences in four parts.',
